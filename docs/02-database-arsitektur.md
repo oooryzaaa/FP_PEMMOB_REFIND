@@ -1,7 +1,7 @@
 # ReFind — Struktur Database & Arsitektur Aplikasi
 
 Stack: **Android native Java** + **Firebase** (Auth, Firestore, Storage) + **ML Kit** (image
-labeling on-device) + sensor **GPS, NFC, Fingerprint** + **Google Maps SDK**.
+labeling on-device) + sensor **GPS, NFC, Fingerprint** + **osmdroid (OpenStreetMap)**.
 
 ## 1. Arsitektur Aplikasi
 
@@ -357,16 +357,17 @@ Keputusan desain:
 
 ## 4. Arsitektur Sensor
 
-### 4.1 GPS + Google Maps
+### 4.1 GPS + OpenStreetMap (osmdroid)
 
 | Komponen | Detail |
 |---|---|
 | Permission | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` |
-| API | `FusedLocationProviderClient` (`play-services-location`) |
+| API lokasi | `FusedLocationProviderClient` (`play-services-location`) |
 | Default | kampus ITS `-7.2819, 112.7951` bila izin ditolak |
-| Peta | `com.google.android.gms.maps.MapView` / `SupportMapFragment` |
-| Navigasi | Intent `google.navigation:q=lat,lng` / `geo:lat,lng` |
-| API key | `local.properties` → `MAPS_API_KEY` → manifest placeholder |
+| Peta | `org.osmdroid.views.MapView`, tile source `TileSourceFactory.MAPNIK` |
+| Atribusi | `CopyrightOverlay` — © OpenStreetMap contributors (wajib) |
+| Navigasi | Intent `geo:lat,lng`; fallback ke openstreetmap.org |
+| API key | **tidak perlu** (tile OSM publik, butuh internet + User-Agent) |
 
 ### 4.2 NFC
 

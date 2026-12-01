@@ -248,7 +248,7 @@ disarankan untuk Found. Saat simpan: progress "Menganalisis foto & mencari kecoc
 │ ▭ [img] Kunci motor  92%     │
 │                              │
 │ ★ [     Ini Barang Saya   ]  │
-│ [ Buka di Google Maps ]      │
+│ [ Buka di Peta ]             │
 └──────────────────────────────┘
 ```
 

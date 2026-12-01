@@ -54,7 +54,7 @@ dependencies {
     implementation libs.firebase.firestore
     implementation libs.firebase.storage
 
-    implementation libs.play.services.maps
+    implementation libs.osmdroid
     implementation libs.play.services.location
     implementation libs.biometric
     implementation libs.mlkit.image.labeling

@@ -91,7 +91,7 @@ flowchart TD
     AB -->|Tidak| AC[Laporan Tetap Aktif untuk Matching Berikutnya]
     AC --> J
     AB -->|Ya| S
-    S --> AD[Pemilik Lihat Detail dan Lokasi di Google Maps]
+    S --> AD[Pemilik Lihat Detail dan Lokasi di Peta]
     AD --> AE[Pemilik Ajukan Klaim]
     AE --> AF[Pemilik Jawab Pertanyaan Verifikasi]
     AF --> AG{Jawaban Sesuai?}
@@ -212,7 +212,7 @@ Ambang kandidat: **0.55**. Kandidat terbaik disimpan sebagai `matches/{matchId}`
 > Matching dijalankan di klien pembuat laporan (tanpa Cloud Functions). Lihat `docs/02` bagian
 > Arsitektur untuk alasan dan batasannya.
 
-### 3.5 Flow E — GPS & Google Maps
+### 3.5 Flow E — GPS & OpenStreetMap (osmdroid)
 
 ```mermaid
 flowchart TD
@@ -233,10 +233,10 @@ flowchart TD
     L -->|Tidak| M[Geser Pin Manual di Peta]
     L -->|Ya| N[Simpan Koordinat]
     M --> N
-    N --> O[Tampilkan Lokasi pada Google Maps]
+    N --> O[Tampilkan Lokasi pada Peta OSM]
     O --> P[Pengguna Melihat Peta]
     P --> Q{Ingin Navigasi?}
-    Q -->|Ya| R[Buka Google Maps Navigation]
+    Q -->|Ya| R[Buka Navigasi Eksternal]
     Q -->|Tidak| S([End])
     R --> S
 ```

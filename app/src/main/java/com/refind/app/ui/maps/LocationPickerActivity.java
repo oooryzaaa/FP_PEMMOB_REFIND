@@ -10,24 +10,22 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.Marker;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.refind.app.R;
 import com.refind.app.databinding.ActivityLocationPickerBinding;
 import com.refind.app.sensor.LocationHelper;
 import com.refind.app.util.Constants;
 
-public class LocationPickerActivity extends AppCompatActivity implements OnMapReadyCallback {
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.CopyrightOverlay;
+import org.osmdroid.views.overlay.Marker;
+
+public class LocationPickerActivity extends AppCompatActivity {
 
     private static final int REQUEST_LOCATION = 701;
 
     private ActivityLocationPickerBinding binding;
-    private GoogleMap googleMap;
     private Marker marker;
     private double latitude;
     private double longitude;
@@ -43,11 +41,21 @@ public class LocationPickerActivity extends AppCompatActivity implements OnMapRe
         latitude = getIntent().getDoubleExtra(Constants.EXTRA_LATITUDE, Constants.DEFAULT_LATITUDE);
         longitude = getIntent().getDoubleExtra(Constants.EXTRA_LONGITUDE, Constants.DEFAULT_LONGITUDE);
 
-        SupportMapFragment mapFragment = SupportMapFragment.newInstance();
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.mapContainer, mapFragment)
-                .commit();
-        mapFragment.getMapAsync(this);
+        MapView mapView = binding.mapView;
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        mapView.setMultiTouchControls(true);
+
+        GeoPoint initial = new GeoPoint(latitude, longitude);
+        mapView.getController().setZoom(16.0);
+        mapView.getController().setCenter(initial);
+        mapView.getOverlays().add(new CopyrightOverlay(this));
+
+        marker = new Marker(mapView);
+        marker.setPosition(initial);
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        marker.setDraggable(true);
+        mapView.getOverlays().add(marker);
+        mapView.invalidate();
 
         binding.btnSave.setOnClickListener(v -> saveLocation());
         binding.btnMyLocation.setOnClickListener(v -> {
@@ -62,31 +70,13 @@ public class LocationPickerActivity extends AppCompatActivity implements OnMapRe
         });
     }
 
-    @Override
-    public void onMapReady(@NonNull GoogleMap map) {
-        googleMap = map;
-        googleMap.getUiSettings().setZoomControlsEnabled(false);
-
-        LatLng initial = new LatLng(latitude, longitude);
-        marker = googleMap.addMarker(new MarkerOptions()
-                .position(initial)
-                .draggable(true));
-        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(initial, 16f));
-
-        googleMap.setOnCameraIdleListener(() -> {
-            if (marker != null) {
-                marker.setPosition(googleMap.getCameraPosition().target);
-            }
-        });
-    }
-
     private void saveLocation() {
-        LatLng selected = marker != null
+        GeoPoint selected = marker != null && marker.getPosition() != null
                 ? marker.getPosition()
-                : new LatLng(latitude, longitude);
+                : new GeoPoint(latitude, longitude);
         Intent data = new Intent();
-        data.putExtra(Constants.EXTRA_LATITUDE, selected.latitude);
-        data.putExtra(Constants.EXTRA_LONGITUDE, selected.longitude);
+        data.putExtra(Constants.EXTRA_LATITUDE, selected.getLatitude());
+        data.putExtra(Constants.EXTRA_LONGITUDE, selected.getLongitude());
         setResult(RESULT_OK, data);
         Toast.makeText(this, R.string.location_saved, Toast.LENGTH_SHORT).show();
         finish();
@@ -98,14 +88,17 @@ public class LocationPickerActivity extends AppCompatActivity implements OnMapRe
     }
 
     private void centerOnMyLocation() {
-        if (googleMap == null) {
-            return;
-        }
         locationHelper.getCurrentLocation(new LocationHelper.Callback() {
             @Override
             public void onLocation(double lat, double lng) {
-                if (googleMap != null) {
-                    googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(lat, lng), 17f));
+                if (binding != null) {
+                    GeoPoint point = new GeoPoint(lat, lng);
+                    binding.mapView.getController().animateTo(point);
+                    binding.mapView.getController().setZoom(17.0);
+                    if (marker != null) {
+                        marker.setPosition(point);
+                        binding.mapView.invalidate();
+                    }
                 }
             }
 
@@ -124,5 +117,29 @@ public class LocationPickerActivity extends AppCompatActivity implements OnMapRe
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             centerOnMyLocation();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (binding != null) {
+            binding.mapView.onResume();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (binding != null) {
+            binding.mapView.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (binding != null) {
+            binding.mapView.onDetach();
+        }
+        super.onDestroy();
     }
 }

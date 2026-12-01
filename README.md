@@ -6,7 +6,7 @@ FP PEMMOB — bagian 2: **flow aplikasi, rancangan database & arsitektur, UI/UX,
 Fitur utama:
 1. Lost & Found Reporting (foto, kategori, warna, deskripsi, waktu, lokasi).
 2. AI Object Recognition & Matching — ML Kit Image Labeling + warna dominan + skor kemiripan.
-3. GPS & Google Maps — pin GPS, geser pin di peta, marker laporan, navigasi.
+3. GPS & OpenStreetMap (osmdroid) — pin GPS, geser pin di peta, marker laporan, navigasi ke aplikasi peta.
 4. NFC Item Identification — daftarkan barang + tulis/baca tag NFC.
 5. Smart Matching Notification — notifikasi in-app realtime (Firestore listener).
 6. Item Claim & Verification — pertanyaan rahasia (maks 3 percobaan) + fingerprint
@@ -71,16 +71,12 @@ Mockup: buka `mockups/refind-mockup.html` di browser, atau deploy ke Surge denga
 Tanpa `google-services.json`, aplikasi menampilkan dialog
 "Firebase belum dikonfigurasi" saat dibuka — ini disengaja agar build tetap jalan.
 
-## 3. Google Maps API Key
+## 3. Peta (OpenStreetMap — tanpa API key)
 
-1. Buka [Google Cloud Console](https://console.cloud.google.com) → aktifkan
-   **Maps SDK for Android**.
-2. Buat API key, batasi ke package `com.refind.app` + SHA-1 debug.
-3. Ganti nilai di `app/src/main/res/values/strings.xml`:
-   ```xml
-   <string name="google_maps_key">API_KEY_KAMU</string>
-   ```
-4. Sync + run. Tanpa key, aplikasi tetap jalan; peta hanya tampil kosong.
+Peta memakai **osmdroid** dengan tile OpenStreetMap (`TileSourceFactory.MAPNIK`).
+Tidak perlu API key atau billing account. Aplikasi hanya butuh internet untuk memuat
+tile, dan atribusi `© OpenStreetMap contributors` ditampilkan otomatis lewat
+`CopyrightOverlay`. Tile yang sudah pernah dimuat tersimpan di cache osmdroid.
 
 ## 4. Build & Run
 

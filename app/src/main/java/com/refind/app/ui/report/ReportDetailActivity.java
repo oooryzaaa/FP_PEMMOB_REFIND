@@ -10,11 +10,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.refind.app.R;
@@ -29,6 +24,12 @@ import com.refind.app.util.Constants;
 import com.refind.app.util.DateUtils;
 import com.refind.app.util.RepositoryCallback;
 
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.CopyrightOverlay;
+import org.osmdroid.views.overlay.Marker;
+
 public class ReportDetailActivity extends AppCompatActivity {
 
     private ActivityReportDetailBinding binding;
@@ -37,8 +38,7 @@ public class ReportDetailActivity extends AppCompatActivity {
     private ListenerRegistration registration;
     private String reportId;
     private Report currentReport;
-    private GoogleMap googleMap;
-    private boolean isMapReady = false;
+    private MapView mapView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +52,13 @@ public class ReportDetailActivity extends AppCompatActivity {
             return;
         }
 
+        mapView = binding.mapView;
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        mapView.setMultiTouchControls(false);
+        mapView.setClickable(false);
+        mapView.getController().setZoom(16.0);
+        mapView.getOverlays().add(new CopyrightOverlay(this));
+
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnOpenMaps.setOnClickListener(v -> openMaps());
         binding.btnClaim.setOnClickListener(v -> {
@@ -60,18 +67,6 @@ public class ReportDetailActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
-
-        SupportMapFragment mapFragment = SupportMapFragment.newInstance();
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.mapContainer, mapFragment)
-                .commit();
-        mapFragment.getMapAsync(map -> {
-            googleMap = map;
-            isMapReady = true;
-            googleMap.getUiSettings().setZoomControlsEnabled(false);
-            googleMap.getUiSettings().setAllGesturesEnabled(false);
-            updateMap();
-        });
 
         registration = reportRepository.listenReport(reportId, new RepositoryCallback<Report>() {
             @Override
@@ -129,13 +124,22 @@ public class ReportDetailActivity extends AppCompatActivity {
     }
 
     private void updateMap() {
-        if (!isMapReady || googleMap == null || currentReport == null) {
+        if (mapView == null || currentReport == null) {
             return;
         }
-        LatLng position = new LatLng(currentReport.getLatitude(), currentReport.getLongitude());
-        googleMap.clear();
-        googleMap.addMarker(new MarkerOptions().position(position).title(currentReport.getItemName()));
-        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(position, 16f));
+        for (int i = mapView.getOverlays().size() - 1; i >= 0; i--) {
+            if (mapView.getOverlays().get(i) instanceof Marker) {
+                mapView.getOverlays().remove(i);
+            }
+        }
+        GeoPoint position = new GeoPoint(currentReport.getLatitude(), currentReport.getLongitude());
+        Marker marker = new Marker(mapView);
+        marker.setPosition(position);
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        marker.setTitle(currentReport.getItemName());
+        mapView.getOverlays().add(marker);
+        mapView.getController().setCenter(position);
+        mapView.invalidate();
     }
 
     private void openMaps() {
@@ -148,7 +152,14 @@ public class ReportDetailActivity extends AppCompatActivity {
                     + "(" + Uri.encode(currentReport.getItemName()) + ")");
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (Exception e) {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            try {
+                Uri web = Uri.parse("https://www.openstreetmap.org/?mlat="
+                        + currentReport.getLatitude() + "&mlon=" + currentReport.getLongitude()
+                        + "#map=17/" + currentReport.getLatitude() + "/" + currentReport.getLongitude());
+                startActivity(new Intent(Intent.ACTION_VIEW, web));
+            } catch (Exception ignored) {
+                Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
@@ -197,9 +208,28 @@ public class ReportDetailActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (binding != null) {
+            binding.mapView.onResume();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (binding != null) {
+            binding.mapView.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         if (registration != null) {
             registration.remove();
+        }
+        if (binding != null) {
+            binding.mapView.onDetach();
         }
         super.onDestroy();
     }

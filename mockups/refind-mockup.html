@@ -395,10 +395,10 @@
     register: { t: 'Register', d: 'Pembuatan akun baru dengan nama, email, dan password.', l: ['Nama minimal 3 karakter', 'Password minimal 6 karakter', 'Simpan profil ke Firestore users/{uid}', 'Kembali ke Login setelah sukses'] },
     dashboard: { t: 'Dashboard', d: 'Pusat aktivitas: ringkasan statistik, aksi cepat, dan laporan milik pengguna.', l: ['Sapaan pengguna + badge notifikasi', 'Statistik aktif & match', '4 aksi cepat: Hilang, Temuan, Barang, Scan NFC', 'RecyclerView laporan saya'] },
     reports: { t: 'Laporan (Feed)', d: 'Daftar seluruh laporan aktif dengan filter jenis.', l: ['Filter chip Semua / Hilang / Temuan', 'Kartu laporan: foto, nama, kategori, jarak, waktu, badge', 'Tap kartu → Detail Laporan', 'Empty state jika tidak ada data'] },
-    maps: { t: 'Peta', d: 'Sebaran laporan aktif pada Google Maps.', l: ['MapView full screen', 'Marker merah = Hilang, hijau = Temuan', 'Tombol lokasi saya', 'Tap marker → ringkasan + Detail'] },
+    maps: { t: 'Peta', d: 'Sebaran laporan aktif pada peta OpenStreetMap.', l: ['MapView full screen', 'Marker merah = Hilang, hijau = Temuan', 'Tombol lokasi saya', 'Tap marker → ringkasan + Detail'] },
     form: { t: 'Form Laporan', d: 'Form terpadu untuk laporan Lost dan Found.', l: ['Upload foto (opsional Lost, disarankan Found)', 'Nama, kategori, warna, deskripsi, waktu', 'Pin lokasi GPS + tombol geser pin', 'Khusus Found: pertanyaan & jawaban verifikasi', 'Progress “AI menganalisis & matching…”'] },
     picker: { t: 'Pilih Lokasi', d: 'Pengguna menggeser peta untuk menyesuaikan titik barang.', l: ['Pin tetap di tengah peta', 'Simpan koordinat ke form', 'Tombol gunakan lokasi saat ini'] },
-    detail: { t: 'Detail Laporan', d: 'Informasi lengkap laporan + kandidat match + aksi klaim.', l: ['Foto besar, nama, badge, kategori', 'Peta lokasi & tombol navigasi Google Maps', 'Kartu kandidat match dengan skor', 'CTA “Ini Barang Saya” untuk pemilik'] },
+    detail: { t: 'Detail Laporan', d: 'Informasi lengkap laporan + kandidat match + aksi klaim.', l: ['Foto besar, nama, badge, kategori', 'Peta lokasi & tombol buka aplikasi peta', 'Kartu kandidat match dengan skor', 'CTA “Ini Barang Saya” untuk pemilik'] },
     nfc: { t: 'Scan NFC', d: 'Membaca tag NFC pada barang temuan atau simulasi untuk demo.', l: ['Animasi pulse + instruksi tap tag', 'Foreground dispatch NfcAdapter', 'ID tag → lookup Firestore items', 'Tombol simulasi scan tanpa tag fisik'] },
     claim: { t: 'Klaim & Verifikasi', d: 'Pemilik menjawab pertanyaan rahasia penemu (maks 3 percobaan).', l: ['Pertanyaan verifikasi dari laporan FOUND', 'Counter percobaan 1/3', 'Jawaban benar → BiometricPrompt', 'Salah 3× → klaim ditolak'] },
     notifications: { t: 'Notifikasi', d: 'Notifikasi realtime kandidat match, klaim, dan serah terima.', l: ['Daftar notifikasi + status belum dibaca', 'Tap → Detail laporan terkait', 'Tombol tandai semua dibaca', 'Badge angka di bottom navigation'] },
@@ -577,7 +577,7 @@
             <div class="tiny" style="color:#0f766e;margin-top:4px">Kunci motor ditemukan di Gedung A.</div>
           </div>`}
           <button class="btn" style="margin-top:6px" data-action="claim" ${state.currentReport.mine ? 'disabled style="opacity:.45"' : ''}>Ini Barang Saya</button>
-          <button class="btn ghost small" style="margin-top:10px" data-action="openMaps">Buka di Google Maps</button>
+          <button class="btn ghost small" style="margin-top:10px" data-action="openMaps">Buka di Peta</button>
         </div>
       </div>`;
     },
@@ -770,7 +770,7 @@
       setTimeout(() => { toast('Laporan tersimpan · 1 kandidat match ditemukan'); go('detail', { currentReport: REPORTS[0] }); }, 1300);
     }
     if (action === 'claim') go('claim', { attempts: 0 });
-    if (action === 'openMaps') toast('Membuka Google Maps Navigation…');
+    if (action === 'openMaps') toast('Membuka aplikasi peta…');
     if (action === 'scanNfc') {
       const btn = actionEl; btn.innerHTML = '<span class="spin"></span>&nbsp; Membaca tag…';
       setTimeout(() => { toast('NFC tag terdaftar: Dompet hitam'); go('detail', { currentReport: REPORTS[0] }); }, 1400);

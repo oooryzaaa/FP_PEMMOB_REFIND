@@ -15,13 +15,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.Marker;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.refind.app.R;
 import com.refind.app.data.model.Report;
@@ -32,14 +25,19 @@ import com.refind.app.ui.report.ReportDetailActivity;
 import com.refind.app.util.Constants;
 import com.refind.app.util.RepositoryCallback;
 
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.CopyrightOverlay;
+import org.osmdroid.views.overlay.Marker;
+
 import java.util.List;
 
-public class MapsFragment extends Fragment implements OnMapReadyCallback {
+public class MapsFragment extends Fragment {
 
     private static final int REQUEST_LOCATION = 501;
 
     private FragmentMapsBinding binding;
-    private GoogleMap googleMap;
     private final ReportRepository reportRepository = new ReportRepository();
     private ListenerRegistration registration;
 
@@ -53,34 +51,16 @@ public class MapsFragment extends Fragment implements OnMapReadyCallback {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        SupportMapFragment mapFragment = SupportMapFragment.newInstance();
-        getChildFragmentManager()
-                .beginTransaction()
-                .replace(R.id.mapContainer, mapFragment)
-                .commit();
-        mapFragment.getMapAsync(this);
+        MapView mapView = binding.mapView;
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        mapView.setMultiTouchControls(true);
+        mapView.getController().setZoom(14.0);
+        mapView.getController().setCenter(
+                new GeoPoint(Constants.DEFAULT_LATITUDE, Constants.DEFAULT_LONGITUDE));
+        mapView.getOverlays().add(new CopyrightOverlay(requireContext()));
+        mapView.invalidate();
 
         binding.btnMyLocation.setOnClickListener(v -> ensureLocationPermission());
-    }
-
-    @Override
-    public void onMapReady(@NonNull GoogleMap map) {
-        googleMap = map;
-        googleMap.getUiSettings().setZoomControlsEnabled(false);
-        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(
-                new LatLng(Constants.DEFAULT_LATITUDE, Constants.DEFAULT_LONGITUDE), 14f));
-
-        if (hasLocationPermission()) {
-            googleMap.setMyLocationEnabled(true);
-        }
-
-        googleMap.setOnMarkerClickListener(marker -> {
-            Object tag = marker.getTag();
-            if (tag instanceof Report) {
-                showReportDialog((Report) tag);
-            }
-            return true;
-        });
 
         registration = reportRepository.listenActiveReports(null, new RepositoryCallback<List<Report>>() {
             @Override
@@ -95,22 +75,36 @@ public class MapsFragment extends Fragment implements OnMapReadyCallback {
     }
 
     private void renderMarkers(List<Report> reports) {
-        if (googleMap == null) {
+        if (binding == null) {
             return;
         }
-        googleMap.clear();
-        if (reports == null) {
-            return;
+        MapView mapView = binding.mapView;
+        clearMarkers(mapView);
+        if (reports != null) {
+            for (Report report : reports) {
+                Marker marker = new Marker(mapView);
+                marker.setPosition(new GeoPoint(report.getLatitude(), report.getLongitude()));
+                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+                marker.setTitle(report.getItemName());
+                marker.setSnippet(Report.TYPE_LOST.equals(report.getType())
+                        ? "Barang hilang" : "Barang temuan");
+                marker.setRelatedObject(report);
+                marker.setOnMarkerClickListener((clicked, map) -> {
+                    if (clicked.getRelatedObject() instanceof Report) {
+                        showReportDialog((Report) clicked.getRelatedObject());
+                    }
+                    return true;
+                });
+                mapView.getOverlays().add(marker);
+            }
         }
-        for (Report report : reports) {
-            LatLng position = new LatLng(report.getLatitude(), report.getLongitude());
-            String snippet = Report.TYPE_LOST.equals(report.getType()) ? "Barang hilang" : "Barang temuan";
-            Marker marker = googleMap.addMarker(new MarkerOptions()
-                    .position(position)
-                    .title(report.getItemName())
-                    .snippet(snippet));
-            if (marker != null) {
-                marker.setTag(report);
+        mapView.invalidate();
+    }
+
+    private void clearMarkers(MapView mapView) {
+        for (int i = mapView.getOverlays().size() - 1; i >= 0; i--) {
+            if (mapView.getOverlays().get(i) instanceof Marker) {
+                mapView.getOverlays().remove(i);
             }
         }
     }
@@ -150,9 +144,6 @@ public class MapsFragment extends Fragment implements OnMapReadyCallback {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_LOCATION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                if (googleMap != null) {
-                    googleMap.setMyLocationEnabled(true);
-                }
                 centerOnMyLocation();
             } else {
                 Toast.makeText(requireContext(), R.string.location_permission_denied, Toast.LENGTH_SHORT).show();
@@ -161,15 +152,15 @@ public class MapsFragment extends Fragment implements OnMapReadyCallback {
     }
 
     private void centerOnMyLocation() {
-        if (googleMap == null) {
+        if (binding == null) {
             return;
         }
         new LocationHelper(requireContext()).getCurrentLocation(new LocationHelper.Callback() {
             @Override
             public void onLocation(double latitude, double longitude) {
-                if (googleMap != null) {
-                    googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
-                            new LatLng(latitude, longitude), 16f));
+                if (binding != null) {
+                    binding.mapView.getController().animateTo(new GeoPoint(latitude, longitude));
+                    binding.mapView.getController().setZoom(16.0);
                 }
             }
 
@@ -181,11 +172,29 @@ public class MapsFragment extends Fragment implements OnMapReadyCallback {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (binding != null) {
+            binding.mapView.onResume();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        if (binding != null) {
+            binding.mapView.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
     public void onDestroyView() {
         if (registration != null) {
             registration.remove();
         }
-        googleMap = null;
+        if (binding != null) {
+            binding.mapView.onDetach();
+        }
         super.onDestroyView();
         binding = null;
     }
