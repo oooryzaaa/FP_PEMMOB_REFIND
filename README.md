@@ -46,6 +46,8 @@ Deploy ulang ke Surge: `mockups/deploy-surge.ps1` (instruksi di komentar script)
 ## Alur Kerja Tim
 
 - Daftar penugasan: https://github.com/oooryzaaa/FP_PEMMOB_REFIND/issues
+  - Desain Figma: filter label `figma`
+  - Aplikasi Android: filter label `aplikasi`
 - Checklist keseluruhan: issue **#14 [Tracking] Daftar penugasan FP PEMMOB**
 - Setiap tugas dikerjakan di branch sendiri, lalu merge lewat Pull Request.
 - Aturan lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md).
