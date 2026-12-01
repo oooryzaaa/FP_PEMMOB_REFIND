@@ -11,4 +11,9 @@
 .cxx
 local.properties
 /mockups/.surge-build
+/exports/.edge-profile
+/exports/build.md
+/exports/body.html
+/exports/document.html
+/exports/diagrams/
 /app/google-services.json

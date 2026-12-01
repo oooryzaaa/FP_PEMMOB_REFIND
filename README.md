@@ -43,6 +43,13 @@ Mockup live: https://refind-pemmob.surge.sh
 Mockup lokal: `mockups/refind-mockup.html` (bisa dibuka offline).
 Deploy ulang ke Surge: `mockups/deploy-surge.ps1` (instruksi di komentar script).
 
+## Dokumen Siap Unduh
+
+- [Rancangan lengkap - DOCX](exports/ReFind-Rancangan-FP-PEMMOB.docx)
+- [Rancangan lengkap - PDF](exports/ReFind-Rancangan-FP-PEMMOB.pdf)
+
+Isi: cover, flow aplikasi, struktur database & arsitektur, UI/UX, dan lampiran diagram.
+
 ## Alur Kerja Tim
 
 - Daftar penugasan: https://github.com/oooryzaaa/FP_PEMMOB_REFIND/issues
