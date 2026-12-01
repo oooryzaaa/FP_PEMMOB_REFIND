@@ -43,6 +43,13 @@ Mockup live: https://refind-pemmob.surge.sh
 Mockup lokal: `mockups/refind-mockup.html` (bisa dibuka offline).
 Deploy ulang ke Surge: `mockups/deploy-surge.ps1` (instruksi di komentar script).
 
+## Alur Kerja Tim
+
+- Daftar penugasan: https://github.com/oooryzaaa/FP_PEMMOB_REFIND/issues
+- Checklist keseluruhan: issue **#14 [Tracking] Daftar penugasan FP PEMMOB**
+- Setiap tugas dikerjakan di branch sendiri, lalu merge lewat Pull Request.
+- Aturan lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## 1. Buka Project
 
 1. Android Studio → **Open** → pilih folder `FP-PEMMOB`.
