@@ -1,0 +1,15 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.commandcode/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+/mockups/.surge-build
+/app/google-services.json
+/app/src/main/res/values/google_maps_key.xml

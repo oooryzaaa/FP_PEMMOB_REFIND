@@ -1,0 +1,111 @@
+package com.refind.app.ui.dashboard;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.refind.app.R;
+import com.refind.app.data.model.Report;
+import com.refind.app.databinding.FragmentDashboardBinding;
+import com.refind.app.ui.MainActivity;
+import com.refind.app.ui.item.ItemsActivity;
+import com.refind.app.ui.nfc.NfcScanActivity;
+import com.refind.app.ui.report.ReportAdapter;
+import com.refind.app.ui.report.ReportDetailActivity;
+import com.refind.app.ui.report.ReportFormActivity;
+import com.refind.app.util.Constants;
+
+import java.util.List;
+
+public class DashboardFragment extends Fragment {
+
+    private FragmentDashboardBinding binding;
+    private DashboardViewModel viewModel;
+    private ReportAdapter adapter;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentDashboardBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
+
+        adapter = new ReportAdapter(report -> {
+            Intent intent = new Intent(requireContext(), ReportDetailActivity.class);
+            intent.putExtra(Constants.EXTRA_REPORT_ID, report.getId());
+            startActivity(intent);
+        });
+        binding.rvMyReports.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvMyReports.setAdapter(adapter);
+
+        binding.cardLost.setOnClickListener(v -> openForm(Report.TYPE_LOST));
+        binding.cardFound.setOnClickListener(v -> openForm(Report.TYPE_FOUND));
+        binding.cardItems.setOnClickListener(v -> startActivity(new Intent(requireContext(), ItemsActivity.class)));
+        binding.cardNfc.setOnClickListener(v -> startActivity(new Intent(requireContext(), NfcScanActivity.class)));
+        binding.btnNotifications.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_notifications));
+        binding.tvSeeAll.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_reports));
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            viewModel.start(user.getUid());
+        }
+
+        viewModel.getMyReports().observe(getViewLifecycleOwner(), reports -> {
+            adapter.submit(reports);
+            binding.tvEmptyReports.setVisibility(
+                    reports == null || reports.isEmpty() ? View.VISIBLE : View.GONE);
+            binding.tvActiveCount.setText(String.valueOf(countActive(reports)));
+        });
+
+        viewModel.getMatchCount().observe(getViewLifecycleOwner(),
+                count -> binding.tvMatchCount.setText(String.valueOf(count == null ? 0 : count)));
+
+        viewModel.getUserName().observe(getViewLifecycleOwner(), name -> {
+            if (name != null && !name.isEmpty()) {
+                binding.tvGreeting.setText(getString(R.string.hello) + ", " + name + " 👋");
+            }
+        });
+    }
+
+    private int countActive(List<Report> reports) {
+        if (reports == null) {
+            return 0;
+        }
+        int count = 0;
+        for (Report report : reports) {
+            if (Report.STATUS_ACTIVE.equals(report.getStatus())
+                    || Report.STATUS_MATCHED.equals(report.getStatus())
+                    || Report.STATUS_CLAIMED.equals(report.getStatus())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void openForm(String type) {
+        Intent intent = new Intent(requireContext(), ReportFormActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_TYPE, type);
+        startActivity(intent);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}

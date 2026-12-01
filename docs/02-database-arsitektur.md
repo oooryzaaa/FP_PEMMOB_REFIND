@@ -1,0 +1,455 @@
+# ReFind — Struktur Database & Arsitektur Aplikasi
+
+Stack: **Android native Java** + **Firebase** (Auth, Firestore, Storage) + **ML Kit** (image
+labeling on-device) + sensor **GPS, NFC, Fingerprint** + **Google Maps SDK**.
+
+## 1. Arsitektur Aplikasi
+
+```mermaid
+flowchart TB
+    subgraph UI["UI Layer (Activity / Fragment / Adapter)"]
+        A1[Auth Screens]
+        A2[Dashboard / Reports / Maps]
+        A3[Report Form / Detail / Claim / NFC]
+    end
+
+    subgraph VM["ViewModel Layer"]
+        V1[AuthViewModel]
+        V2[DashboardViewModel]
+        V3[ReportViewModel]
+        V4[ClaimViewModel]
+    end
+
+    subgraph REPO["Repository Layer"]
+        R1[AuthRepository]
+        R2[ReportRepository]
+        R3[MatchRepository]
+        R4[ClaimRepository]
+        R5[NotificationRepository]
+        R6[ItemRepository]
+    end
+
+    subgraph DATA["Data Sources"]
+        F1[(Firebase Auth)]
+        F2[(Cloud Firestore)]
+        F3[(Firebase Storage)]
+    end
+
+    subgraph SENSOR["Device / Sensor Layer"]
+        S1[LocationHelper<br/>GPS + Maps]
+        S2[NfcHelper<br/>NFC]
+        S3[BiometricHelper<br/>Fingerprint]
+        S4[ImageFeatureAnalyzer<br/>ML Kit + Color]
+        S5[SimilarityScorer<br/>Matching]
+    end
+
+    A1 --> V1 --> R1 --> F1
+    A2 --> V2 --> R2
+    A3 --> V3 --> R2
+    A3 --> V4 --> R4
+    V2 --> R5
+    R2 --> F2
+    R4 --> F2
+    R5 --> F2
+    R2 --> F3
+    A2 --> S1
+    A3 --> S1
+    A3 --> S2
+    A3 --> S3
+    V3 --> S4
+    R2 --> S5
+```
+
+### Pola yang dipakai
+
+| Layer | Tanggung jawab | Contoh |
+|---|---|---|
+| **UI** | Render state, ambil input user, navigasi | `DashboardFragment`, `ReportFormActivity` |
+| **ViewModel** | Menyimpan state layar, memanggil repository, expose `LiveData` | `ReportViewModel` |
+| **Repository** | Satu-satunya pintu ke Firebase & sensor domain | `ReportRepository`, `ClaimRepository` |
+| **Data Source** | Firebase SDK, ML Kit, sensor Android | Firestore, `ImageLabeler`, `FusedLocationProviderClient` |
+| **Model** | POJO yang dipetakan langsung ke dokumen Firestore | `Report`, `MatchCandidate`, `Claim` |
+
+Aturan penting:
+- Activity/Fragment **tidak boleh** memanggil `FirebaseFirestore` langsung.
+- Semua callback repository dibungkus interface `Callback<T>` agar mudah diganti / diuji.
+- ViewModel memakai `AndroidViewModel` hanya jika butuh `Context` (mis. lokasi, biometric).
+
+## 2. Struktur Firestore
+
+### 2.1 Daftar koleksi
+
+| Koleksi | Fungsi | Dokumen kunci |
+|---|---|---|
+| `users` | Profil pengguna | `uid` |
+| `items` | Barang terdaftar milik pemilik + NFC tag | auto ID |
+| `reports` | Laporan Lost / Found | auto ID |
+| `matches` | Kandidat kecocokan Lost ↔ Found | auto ID |
+| `claims` | Klaim & verifikasi serah terima | auto ID |
+| `notifications` | Notifikasi in-app per pengguna | auto ID |
+
+### 2.2 ERD Logis
+
+```mermaid
+erDiagram
+    USERS ||--o{ ITEMS : "memiliki"
+    USERS ||--o{ REPORTS : "membuat"
+    USERS ||--o{ NOTIFICATIONS : "menerima"
+    ITEMS |o--o{ REPORTS : "dirujuk (nfcTagId)"
+    REPORTS ||--o{ MATCHES : "lostReportId / foundReportId"
+    MATCHES ||--o| CLAIMS : "matchId"
+    CLAIMS ||--o{ NOTIFICATIONS : "memicu"
+
+    USERS {
+        string uid PK
+        string name
+        string email
+        string photoUrl
+        timestamp createdAt
+    }
+    ITEMS {
+        string id PK
+        string ownerId FK
+        string name
+        string category
+        string color
+        string description
+        string photoUrl
+        string nfcTagId
+        timestamp createdAt
+    }
+    REPORTS {
+        string id PK
+        string type "LOST | FOUND"
+        string reporterId FK
+        string itemName
+        string category
+        string color
+        string description
+        string photoUrl
+        string nfcTagId
+        double latitude
+        double longitude
+        string address
+        timestamp occurredAt
+        string verificationQuestion
+        string verificationAnswer
+        string status
+        array mlLabels
+        string dominantColorHex
+        timestamp createdAt
+    }
+    MATCHES {
+        string id PK
+        string lostReportId FK
+        string foundReportId FK
+        string ownerId FK
+        string finderId FK
+        double score
+        string status "NEW | ACCEPTED | REJECTED"
+        timestamp createdAt
+    }
+    CLAIMS {
+        string id PK
+        string matchId FK
+        string reportId FK
+        string ownerId FK
+        string finderId FK
+        int attempts
+        string status "PENDING | APPROVED | REJECTED | COMPLETED"
+        bool ownerFingerprintVerified
+        bool finderFingerprintVerified
+        timestamp createdAt
+    }
+    NOTIFICATIONS {
+        string id PK
+        string userId FK
+        string title
+        string body
+        string type "MATCH | CLAIM | HANDOVER | SYSTEM"
+        string refId
+        bool read
+        timestamp createdAt
+    }
+```
+
+### 2.3 Detail field
+
+#### `users/{uid}`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `uid` | string | sama dengan Firebase Auth UID |
+| `name` | string | nama tampilan |
+| `email` | string | email login |
+| `photoUrl` | string? | opsional |
+| `createdAt` | number | epoch millis |
+
+#### `items/{itemId}`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `id` | string | auto ID, disalin ke field agar mudah dipakai |
+| `ownerId` | string | referensi `users.uid` |
+| `name`, `category`, `color`, `description` | string | data barang |
+| `photoUrl` | string? | Firebase Storage URL |
+| `nfcTagId` | string? | ID unik yang ditulis ke tag (null jika tanpa NFC) |
+| `createdAt` | number | epoch millis |
+
+#### `reports/{reportId}`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `id` | string | auto ID |
+| `type` | string | `LOST` / `FOUND` |
+| `reporterId` | string | referensi `users.uid` |
+| `reporterName` | string | denormalisasi untuk card feed |
+| `itemName` | string | nama barang |
+| `category` | string | mis. Elektronik, Dompet, Kunci, Tas, Dokumen |
+| `color` | string | nama warna (mis. Hitam) |
+| `description` | string | detail barang |
+| `photoUrl` | string? | Storage URL |
+| `nfcTagId` | string? | terisi jika laporan dari scan NFC |
+| `latitude`, `longitude` | number | koordinat pin |
+| `address` | string? | alamat hasil reverse geocode (opsional) |
+| `occurredAt` | number | waktu kejadian |
+| `verificationQuestion` | string? | **khusus FOUND**: pertanyaan rahasia |
+| `verificationAnswer` | string? | **khusus FOUND**: jawaban rahasia |
+| `status` | string | `ACTIVE` → `MATCHED` → `CLAIMED` → `RETURNED` / `EXPIRED` |
+| `mlLabels` | array<string> | top-5 label ML Kit |
+| `dominantColorHex` | string? | warna dominan foto, mis. `#1A1A1A` |
+| `createdAt` | number | epoch millis |
+
+#### `matches/{matchId}`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `id`, `lostReportId`, `foundReportId` | string | relasi laporan |
+| `ownerId`, `finderId` | string | dua pihak |
+| `itemName`, `photoUrl` | string | snapshot untuk kartu notifikasi |
+| `score` | number | 0..1 |
+| `status` | string | `NEW`, `ACCEPTED`, `REJECTED` |
+| `createdAt` | number | epoch millis |
+
+#### `claims/{claimId}`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `id`, `matchId`, `reportId` | string | relasi |
+| `ownerId`, `finderId` | string | dua pihak |
+| `attempts` | number | jumlah percobaan jawaban (maks 3) |
+| `status` | string | `PENDING`, `APPROVED`, `REJECTED`, `COMPLETED` |
+| `ownerFingerprintVerified` | boolean | pemilik sudah verifikasi |
+| `finderFingerprintVerified` | boolean | penemu sudah verifikasi |
+| `createdAt` | number | epoch millis |
+
+#### `notifications/{notificationId}`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `userId` | string | penerima |
+| `title`, `body` | string | isi notifikasi |
+| `type` | string | `MATCH`, `CLAIM`, `HANDOVER`, `SYSTEM` |
+| `refId` | string | id laporan / match / claim |
+| `read` | boolean | status baca |
+| `createdAt` | number | epoch millis |
+
+### 2.4 Query dan Index
+
+Implementasi scaffold sengaja memakai **equality filter + sort di klien** (`Collections.sort`)
+agar tidak memerlukan composite index saat demo:
+
+| Koleksi | Query aktual |
+|---|---|
+| `reports` | `whereEqualTo(status, "ACTIVE")` (+ `type` saat filter) |
+| `reports` | `whereEqualTo(reporterId, uid)` |
+| `matches` | `whereEqualTo(ownerId, uid)` |
+| `notifications` | `whereEqualTo(userId, uid)` |
+| `items` | `whereEqualTo(ownerId, uid)` |
+| `items` | `whereEqualTo(nfcTagId, tagId)` |
+
+Jika nanti pindah ke query `orderBy` di server (untuk data besar), index komposit yang perlu dibuat:
+
+| Collection | Fields | Query |
+|---|---|---|
+| `reports` | `status ASC, type ASC, createdAt DESC` | kandidat matching & feed |
+| `reports` | `reporterId ASC, createdAt DESC` | laporan saya |
+| `matches` | `ownerId ASC, createdAt DESC` | kandidat pemilik |
+| `notifications` | `userId ASC, read ASC, createdAt DESC` | daftar notifikasi |
+| `items` | `ownerId ASC, createdAt DESC` | barang saya |
+
+### 2.5 Aturan keamanan (demo-grade)
+
+```js
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /items/{itemId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+    match /reports/{reportId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.reporterId == request.auth.uid;
+      allow update, delete: if signedIn();
+    }
+    match /matches/{matchId} {
+      allow read, write: if signedIn();
+    }
+    match /claims/{claimId} {
+      allow read, write: if signedIn();
+    }
+    match /notifications/{notificationId} {
+      allow read, write: if signedIn();
+    }
+  }
+}
+```
+
+> Catatan: rules di atas cocok untuk **demo FP**. Produksi perlu membatasi update per-field
+> (mis. hanya penemu yang boleh mengubah `finderFingerprintVerified`) dan memindahkan matching
+> ke Cloud Functions.
+
+## 3. Arsitektur Fitur AI Matching
+
+```mermaid
+sequenceDiagram
+    participant U as User (Pemilik/Penemu)
+    participant APP as ReportFormActivity
+    participant REPO as ReportRepository
+    participant ST as Firebase Storage
+    participant FS as Firestore
+    participant ML as ImageFeatureAnalyzer (ML Kit)
+    participant SC as SimilarityScorer
+
+    U->>APP: isi form + foto
+    APP->>APP: dapatkan lokasi GPS
+    APP->>REPO: createReport(report, bitmap)
+    REPO->>ST: upload foto
+    ST-->>REPO: downloadUrl
+    REPO->>ML: analyze(bitmap)
+    ML-->>REPO: labels[], dominantColor
+    REPO->>FS: add reports/{id} (status ACTIVE)
+    REPO->>FS: query reports lawan jenis (ACTIVE)
+    FS-->>REPO: kandidat[]
+    REPO->>SC: score(report, kandidat)
+    SC-->>REPO: skor terbaik
+    alt skor >= 0.55
+        REPO->>FS: add matches/{id} + notifications (2 user)
+        REPO->>FS: update status laporan = MATCHED
+    end
+    REPO-->>APP: selesai
+    APP->>U: buka ReportDetailActivity
+```
+
+Keputusan desain:
+- **Tanpa Cloud Functions** agar tidak perlu Blaze plan dan deploy server. Konsekuensi: matching
+  hanya berjalan saat ada user membuat laporan; laporan lama dicek ulang saat laporan baru masuk.
+- Query kandidat dibatasi `limit(20)` dan filter jenis berlawanan, status `ACTIVE`.
+- Semua perhitungan skor deterministik dan tersimpan (`score`) sehingga bisa diaudit saat demo.
+- `mlLabels` dan `dominantColorHex` disimpan agar matching berikutnya tidak perlu analisis ulang.
+
+## 4. Arsitektur Sensor
+
+### 4.1 GPS + Google Maps
+
+| Komponen | Detail |
+|---|---|
+| Permission | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` |
+| API | `FusedLocationProviderClient` (`play-services-location`) |
+| Default | kampus ITS `-7.2819, 112.7951` bila izin ditolak |
+| Peta | `com.google.android.gms.maps.MapView` / `SupportMapFragment` |
+| Navigasi | Intent `google.navigation:q=lat,lng` / `geo:lat,lng` |
+| API key | `local.properties` → `MAPS_API_KEY` → manifest placeholder |
+
+### 4.2 NFC
+
+| Komponen | Detail |
+|---|---|
+| Permission | `android.permission.NFC` |
+| API | `NfcAdapter`, `Ndef`, `NdefFormatable`, foreground dispatch |
+| Payload | NDEF URI `https://refind.app/i/{itemId}` + record teks `ReFind:{itemId}` |
+| Alur tulis | `ItemFormActivity` → pilih "Tulis ke NFC" → tap tag → `NfcHelper.write` |
+| Alur baca | `NfcScanActivity` → `NfcHelper.read` → lookup `items.nfcTagId` |
+| Tanpa tag fisik | tombol "Simulasikan scan" (input ID manual) untuk demo |
+
+### 4.3 Fingerprint (Biometric)
+
+| Komponen | Detail |
+|---|---|
+| API | `androidx.biometric.BiometricPrompt` |
+| Syarat | device punya biometric terdaftar (`BiometricManager.canAuthenticate`) |
+| Fallback | PIN/pola device (`setAllowedAuthenticators(BIOMETRIC_WEAK \| DEVICE_CREDENTIAL)`) |
+| Pemakaian | konfirmasi serah terima oleh penemu & pemilik |
+| Data | tidak ada sidik jari yang disimpan; hanya hasil autentikasi lokal |
+
+## 5. Struktur Package Android (Java)
+
+```
+com.refind.app
+├── ReFindApp.java              # Application, cek konfigurasi Firebase
+├── data
+│   ├── model
+│   │   ├── User.java
+│   │   ├── Item.java
+│   │   ├── Report.java
+│   │   ├── MatchCandidate.java
+│   │   ├── Claim.java
+│   │   └── AppNotification.java
+│   └── repository
+│       ├── AuthRepository.java
+│       ├── ItemRepository.java
+│       ├── ReportRepository.java
+│       ├── MatchRepository.java
+│       ├── ClaimRepository.java
+│       └── NotificationRepository.java
+├── ml
+│   ├── ImageFeatureAnalyzer.java  # ML Kit labeling + warna dominan
+│   └── SimilarityScorer.java      # skor kemiripan
+├── sensor
+│   ├── LocationHelper.java
+│   ├── NfcHelper.java
+│   └── BiometricHelper.java
+├── ui
+│   ├── SplashActivity.java
+│   ├── MainActivity.java
+│   ├── auth/LoginActivity.java, RegisterActivity.java
+│   ├── dashboard/DashboardFragment.java, DashboardViewModel.java
+│   ├── report/ReportFormActivity.java, ReportDetailActivity.java,
+│   │        ReportsFragment.java, ReportAdapter.java, ReportViewModel.java
+│   ├── maps/MapsFragment.java, LocationPickerActivity.java
+│   ├── notification/NotificationsFragment.java, NotificationAdapter.java
+│   ├── profile/ProfileFragment.java
+│   ├── item/ItemsActivity.java, ItemFormActivity.java, ItemAdapter.java
+│   ├── nfc/NfcScanActivity.java
+│   └── claim/ClaimActivity.java, ClaimViewModel.java
+└── util
+    ├── Constants.java
+    └── DateUtils.java
+```
+
+## 6. Alur Data Kunci
+
+1. **Lapor hilang**: form → validasi → upload foto → analisis ML → simpan report → matching →
+   kandidat + notifikasi (jika ada) → detail.
+2. **Lapor temuan**: sama, ditambah pertanyaan & jawaban verifikasi (wajib).
+3. **Scan NFC**: tag → `nfcTagId` → lookup item → notifikasi pemilik + penemu → klaim.
+4. **Klaim**: pemilik menjawab pertanyaan (maks 3x) → fingerprint pemilik → status `APPROVED` →
+   penemu konfirmasi fingerprint → report `RETURNED`, match `ACCEPTED`, claim `COMPLETED`.
+5. **Notifikasi**: dokumen `notifications` realtime → badge bottom nav → buka detail.
+
+## 7. Batasan Desain (jujur untuk laporan)
+
+- Matching di klien hanya melibatkan maksimal 20 kandidat terbaru; bukan pencarian global.
+- Jawaban verifikasi tersimpan di Firestore dan bisa dibaca klien lain; untuk produksi wajib
+  dipindahkan ke server/Cloud Function.
+- Push notification (FCM) belum diaktifkan penuh; notifikasi in-app realtime sudah berfungsi.
+- Foto memakai Firebase Storage; kuota gratis Spark cukup untuk demo.
+- AI memakai ML Kit Image Labeling on-device (gratis, tanpa API key) + heuristik warna/teks;
+  bukan model embedding khusus.

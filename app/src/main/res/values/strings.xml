@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ReFind</string>
+    <string name="tagline">AI-Powered Lost &amp; Found</string>
+    <string name="google_maps_key">YOUR_MAPS_API_KEY</string>
+
+    <!-- Auth -->
+    <string name="login_title">Masuk ke ReFind</string>
+    <string name="login_subtitle">Temukan kembali barang berhargamu dengan bantuan AI.</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="name">Nama lengkap</string>
+    <string name="email_hint">nama@email.com</string>
+    <string name="password_hint">minimal 6 karakter</string>
+    <string name="name_hint">Nama kamu</string>
+    <string name="login">Masuk</string>
+    <string name="register">Daftar Akun</string>
+    <string name="register_title">Buat Akun</string>
+    <string name="no_account">Belum punya akun?</string>
+    <string name="have_account">Sudah punya akun?</string>
+    <string name="register_link">Daftar</string>
+    <string name="login_link">Masuk</string>
+    <string name="login_success">Login berhasil</string>
+    <string name="register_success">Akun berhasil dibuat</string>
+    <string name="fill_fields">Lengkapi semua data terlebih dahulu</string>
+    <string name="invalid_email">Format email tidak valid</string>
+    <string name="password_short">Password minimal 6 karakter</string>
+    <string name="name_short">Nama minimal 3 karakter</string>
+    <string name="firebase_missing_title">Firebase belum dikonfigurasi</string>
+    <string name="firebase_missing_message">Letakkan google-services.json dari Firebase Console di folder app/ lalu build ulang. Lihat README untuk langkah lengkap.</string>
+    <string name="close">Tutup</string>
+
+    <!-- Dashboard -->
+    <string name="hello">Halo</string>
+    <string name="dashboard_sub">Temukan kembali barang berhargamu.</string>
+    <string name="stat_active">Laporan aktif</string>
+    <string name="stat_match">Kandidat match</string>
+    <string name="quick_actions">Aksi cepat</string>
+    <string name="quick_lost">Lapor Hilang</string>
+    <string name="quick_lost_sub">Barangmu hilang?</string>
+    <string name="quick_found">Lapor Temuan</string>
+    <string name="quick_found_sub">Kamu menemukan barang?</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="quick_items">Barang Saya</string>
+    <string name="quick_items_sub">Daftar + NFC tag</string>
+    <string name="quick_nfc">Scan NFC</string>
+    <string name="quick_nfc_sub">Tempel tag barang</string>
+    <string name="my_reports">Laporan saya</string>
+    <string name="see_all">Lihat semua</string>
+
+    <!-- Reports -->
+    <string name="reports_title">Laporan</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_lost">Hilang</string>
+    <string name="filter_found">Temuan</string>
+    <string name="empty_reports">Belum ada laporan. Jadilah yang pertama melapor.</string>
+    <string name="badge_lost">HILANG</string>
+    <string name="badge_found">TEMUAN</string>
+    <string name="badge_match">MATCH</string>
+    <string name="badge_returned">RETURNED</string>
+
+    <!-- Maps -->
+    <string name="map_title">Peta Laporan</string>
+    <string name="my_location">Lokasi saya</string>
+    <string name="map_hint">Marker merah = barang hilang, hijau = barang temuan.</string>
+    <string name="location_permission_denied">Izin lokasi diperlukan untuk fitur ini</string>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Notifikasi</string>
+    <string name="mark_all_read">Tandai dibaca</string>
+    <string name="empty_notifications">Belum ada notifikasi.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profil</string>
+    <string name="items_registered">Barang terdaftar</string>
+    <string name="my_reports_menu">Laporan saya</string>
+    <string name="help">Bantuan &amp; panduan</string>
+    <string name="about">Tentang ReFind</string>
+    <string name="logout">Keluar</string>
+    <string name="version_footer">ReFind v1.0 · FP PEMMOB 2026</string>
+
+    <!-- Report form -->
+    <string name="form_lost_title">Lapor Barang Hilang</string>
+    <string name="form_found_title">Lapor Barang Temuan</string>
+    <string name="add_photo">Tambah Foto</string>
+    <string name="item_name">Nama barang</string>
+    <string name="item_name_hint">Contoh: Dompet hitam</string>
+    <string name="category">Kategori</string>
+    <string name="color">Warna</string>
+    <string name="color_hint">Contoh: Hitam</string>
+    <string name="description">Deskripsi</string>
+    <string name="description_hint">Ciri-ciri, isi barang, tanda khusus...</string>
+    <string name="occurred_at">Waktu kejadian</string>
+    <string name="location">Lokasi</string>
+    <string name="location_not_set">Lokasi belum dipilih</string>
+    <string name="pick_location">Geser pin di peta</string>
+    <string name="verification_title">Pertanyaan verifikasi klaim</string>
+    <string name="verification_hint">Hanya pemilik asli yang tahu jawabannya.</string>
+    <string name="question">Pertanyaan</string>
+    <string name="question_hint">Contoh: Apa warna dompetnya?</string>
+    <string name="answer">Jawaban rahasia</string>
+    <string name="answer_hint">Contoh: Hitam</string>
+    <string name="save_report">Simpan Laporan</string>
+    <string name="analyzing">AI menganalisis &amp; mencari kecocokan...</string>
+    <string name="report_saved">Laporan tersimpan</string>
+    <string name="report_saved_match">Laporan tersimpan · kandidat match ditemukan</string>
+    <string name="location_saved">Lokasi disimpan</string>
+    <string name="required_fields">Nama, kategori, deskripsi, dan lokasi wajib diisi</string>
+    <string name="verification_required">Pertanyaan dan jawaban verifikasi wajib diisi untuk laporan temuan</string>
+    <string name="photo_permission_needed">Akses galeri diperlukan</string>
+
+    <!-- Detail -->
+    <string name="detail_title">Detail Laporan</string>
+    <string name="open_maps">Buka di Google Maps</string>
+    <string name="this_is_mine">Ini Barang Saya</string>
+    <string name="confirm_handover">Konfirmasi Serah Terima</string>
+    <string name="ai_match_found">AI menemukan kecocokan</string>
+    <string name="match_label">%1$d%% match</string>
+    <string name="claim_not_owner">Laporan milik sendiri</string>
+
+    <!-- Location picker -->
+    <string name="picker_title">Pilih Lokasi</string>
+    <string name="save_location">Simpan Lokasi</string>
+    <string name="use_my_location">Gunakan lokasi saya</string>
+    <string name="picker_hint">Geser peta untuk mengatur titik lokasi barang.</string>
+
+    <!-- NFC -->
+    <string name="nfc_title">Scan NFC</string>
+    <string name="nfc_instruction">Tempelkan tag NFC ke punggung HP</string>
+    <string name="nfc_waiting">Menunggu tag NFC...</string>
+    <string name="simulate_scan">Simulasikan scan</string>
+    <string name="nfc_not_supported">Perangkat ini tidak mendukung NFC</string>
+    <string name="nfc_disabled">NFC belum aktif. Aktifkan di pengaturan.</string>
+    <string name="nfc_tag_found">Tag ditemukan</string>
+    <string name="nfc_tag_unknown">Tag belum terdaftar</string>
+    <string name="nfc_simulate_hint">Masukkan ID tag untuk simulasi</string>
+
+    <!-- Claim -->
+    <string name="claim_title">Klaim Barang</string>
+    <string name="claim_question_label">PERTANYAAN DARI PENEMU</string>
+    <string name="your_answer">Jawaban kamu</string>
+    <string name="attempts">Percobaan %1$d/3</string>
+    <string name="verify_claim">Verifikasi Klaim</string>
+    <string name="claim_rejected">Klaim ditolak setelah 3 percobaan</string>
+    <string name="claim_unavailable">Pertanyaan verifikasi tidak tersedia untuk laporan ini</string>
+    <string name="claim_approved">Fingerprint terverifikasi — klaim disetujui</string>
+    <string name="wrong_answer">Jawaban salah. Sisa percobaan: %1$d</string>
+    <string name="fingerprint_title">Verifikasi pemilik</string>
+    <string name="fingerprint_subtitle">Sentuh sensor sidik jari untuk mengonfirmasi</string>
+    <string name="fingerprint_failed">Verifikasi gagal</string>
+    <string name="fingerprint_success">Fingerprint terverifikasi</string>
+    <string name="handover_success">Serah terima selesai — barang RETURNED</string>
+
+    <!-- Items -->
+    <string name="items_title">Barang Saya</string>
+    <string name="add_item">Daftarkan Barang</string>
+    <string name="edit_item">Ubah Barang</string>
+    <string name="nfc_toggle">Hubungkan NFC Tag</string>
+    <string name="nfc_toggle_sub">Tulis ID unik ke tag</string>
+    <string name="save_item">Simpan Barang</string>
+    <string name="nfc_written">Tag NFC berhasil ditulis</string>
+    <string name="item_saved">Barang tersimpan</string>
+    <string name="empty_items">Belum ada barang terdaftar.</string>
+    <string name="nfc_available">NFC tersedia</string>
+    <string name="nfc_not_set">NFC: —</string>
+    <string name="paste_tag_hint">Tempelkan tag NFC untuk menulis ID barang</string>
+    <string name="simulate_write">Simulasikan tulis tag</string>
+    <string name="cancel">Batal</string>
+    <string name="skip">Lewati</string>
+
+    <!-- General -->
+    <string name="error_generic">Terjadi kesalahan. Coba lagi.</string>
+    <string name="view_detail">Lihat Detail</string>
+    <string name="loading">Memuat...</string>
+    <string name="back">Kembali</string>
+    <string name="unknown_user">Pengguna</string>
+    <string name="logout_success">Berhasil keluar</string>
+</resources>
