@@ -39,8 +39,9 @@ FP-PEMMOB/
         └── res/ (layout, drawable, values, menu)
 ```
 
-Mockup: buka `mockups/refind-mockup.html` di browser, atau deploy ke Surge dengan
-`mockups/deploy-surge.ps1` (instruksi ada di komentar script).
+Mockup live: https://refind-pemmob.surge.sh
+Mockup lokal: `mockups/refind-mockup.html` (bisa dibuka offline).
+Deploy ulang ke Surge: `mockups/deploy-surge.ps1` (instruksi di komentar script).
 
 ## 1. Buka Project
 

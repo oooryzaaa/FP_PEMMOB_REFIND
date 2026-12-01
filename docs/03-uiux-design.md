@@ -424,5 +424,7 @@ Jika toggle NFC aktif → setelah simpan, minta tap tag → tulis NDEF → updat
 | Item notifikasi | `item_notification.xml` | `NotificationAdapter` |
 | Item barang | `item_item.xml` | `ItemAdapter` |
 
-Mockup interaktif semua layar ada di `mockups/refind-mockup.html` (buka di browser).
-Untuk presentasi online, deploy folder mockup dengan `mockups/deploy-surge.ps1`.
+Mockup interaktif semua layar:
+- Live: https://refind-pemmob.surge.sh
+- Lokal: `mockups/refind-mockup.html`
+- Deploy ulang: `mockups/deploy-surge.ps1`
