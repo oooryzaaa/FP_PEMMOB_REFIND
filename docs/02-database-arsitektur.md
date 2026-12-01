@@ -394,7 +394,7 @@ Keputusan desain:
 
 ```
 com.refind.app
-├── ReFindApp.java              # Application, cek konfigurasi Firebase
+├── ReFindApp.java              # Application: konfigurasi Firebase + osmdroid
 ├── data
 │   ├── model
 │   │   ├── User.java
@@ -420,19 +420,23 @@ com.refind.app
 ├── ui
 │   ├── SplashActivity.java
 │   ├── MainActivity.java
-│   ├── auth/LoginActivity.java, RegisterActivity.java
+│   ├── auth/LoginActivity.java, RegisterActivity.java, AuthViewModel.java
 │   ├── dashboard/DashboardFragment.java, DashboardViewModel.java
 │   ├── report/ReportFormActivity.java, ReportDetailActivity.java,
 │   │        ReportsFragment.java, ReportAdapter.java, ReportViewModel.java
-│   ├── maps/MapsFragment.java, LocationPickerActivity.java
+│   ├── maps/MapsFragment.java, LocationPickerActivity.java   # osmdroid MapView
 │   ├── notification/NotificationsFragment.java, NotificationAdapter.java
 │   ├── profile/ProfileFragment.java
 │   ├── item/ItemsActivity.java, ItemFormActivity.java, ItemAdapter.java
 │   ├── nfc/NfcScanActivity.java
-│   └── claim/ClaimActivity.java, ClaimViewModel.java
+│   ├── claim/ClaimActivity.java, ClaimViewModel.java
+│   └── common/UiUtils.java
 └── util
     ├── Constants.java
-    └── DateUtils.java
+    ├── DateUtils.java
+    ├── FirebaseConfig.java
+    ├── RepositoryCallback.java
+    └── StorageUtils.java
 ```
 
 ## 6. Alur Data Kunci
@@ -443,7 +447,8 @@ com.refind.app
 3. **Scan NFC**: tag → `nfcTagId` → lookup item → notifikasi pemilik + penemu → klaim.
 4. **Klaim**: pemilik menjawab pertanyaan (maks 3x) → fingerprint pemilik → status `APPROVED` →
    penemu konfirmasi fingerprint → report `RETURNED`, match `ACCEPTED`, claim `COMPLETED`.
-5. **Notifikasi**: dokumen `notifications` realtime → badge bottom nav → buka detail.
+5. **Notifikasi**: dokumen `notifications` realtime → daftar notifikasi → buka detail.
+   Badge jumlah belum dibaca di bottom nav masih rencana (#24).
 
 ## 7. Batasan Desain (jujur untuk laporan)
 
@@ -454,3 +459,93 @@ com.refind.app
 - Foto memakai Firebase Storage; kuota gratis Spark cukup untuk demo.
 - AI memakai ML Kit Image Labeling on-device (gratis, tanpa API key) + heuristik warna/teks;
   bukan model embedding khusus.
+
+## 8. Status Implementasi dan Tindak Lanjut
+
+Bagian ini memisahkan **rancangan bagian 2** (dokumen ini) dari **pekerjaan implementasi/QA**
+yang dilacak sebagai GitHub Issues. Rancangan bagian 2 sudah selesai; sisa di bawah adalah
+implementasi, deploy, QA, dan dokumentasi turunan yang perlu PIC masing-masing.
+
+### 8.1 Rancangan vs implementasi
+
+| Komponen rancangan | Implementasi di repo | Status |
+|---|---|---|
+| Struktur Firestore + ERD | `docs/02` + `data/model/*` | Selesai |
+| Repository layer | `data/repository/*` | Selesai |
+| ViewModel layer | `ui/**/*ViewModel` | Selesai |
+| AI matching | `ml/ImageFeatureAnalyzer`, `SimilarityScorer` | Selesai |
+| GPS + osmdroid | `sensor/LocationHelper`, `MapView` | Selesai |
+| NFC | `sensor/NfcHelper` | Kode selesai; uji tag fisik belum |
+| Fingerprint | `sensor/BiometricHelper` | Kode selesai; uji device belum |
+| Security & Storage rules | `firebase/*.rules` | File siap; belum di-deploy |
+| Index Firestore | sort client-side | Tidak diperlukan untuk demo |
+| Expiry laporan (`EXPIRED`) | - | Belum diimplementasikan (opsional) |
+| FCM push | - | Belum (opsional; notifikasi in-app sudah) |
+| Chat koordinasi | - | Di luar scope demo |
+
+### 8.2 Issue Figma (desain)
+
+Semua issue di bawah masih **Belum mulai**. Filter label:
+[label `figma`](https://github.com/oooryzaaa/FP_PEMMOB_REFIND/issues?q=is%3Aissue+is%3Aopen+label%3Afigma).
+
+| # | Layar / tugas | Prioritas | State yang harus ada |
+|---|---|---|---|
+| 1 | Form laporan - hilang | P1 | Kosong, terisi, error field wajib |
+| 2 | Form laporan - temuan | P1 | Pilihan NFC, terisi, error |
+| 3 | Pilih lokasi | P1 | Izin ditolak, pin dipindah |
+| 4 | Detail kandidat | P1 | Kecocokan tinggi, tanpa foto |
+| 5 | Scan NFC | P1 | Siap, berhasil, gagal (3 kali) |
+| 6 | Klaim - pertanyaan verifikasi | P1 | Menunggu, salah, ditolak |
+| 7 | Serah terima - fingerprint | P1 | Menunggu, gagal PIN, sukses Returned |
+| 8 | Login dan register | P2 | Error login, data belum valid |
+| 9 | Barang saya + daftarkan NFC | P2 | Kosong, berhasil tulis, gagal |
+| 10 | Notifikasi | P2 | Ada notifikasi, kosong |
+| 11 | Profil | P3 | Default |
+| 12 | Prototype alur demo | P1 | Alur demo tersambung |
+| 13 | DESIGN.md dari Figma | P2 | Dokumen lengkap |
+
+### 8.3 Issue aplikasi (coding)
+
+Filter label:
+[label `aplikasi`](https://github.com/oooryzaaa/FP_PEMMOB_REFIND/issues?q=is%3Aissue+is%3Aopen+label%3Aaplikasi).
+Checklist lengkap ada di masing-masing issue; tabel ini ringkasannya.
+
+| # | Tugas | Sudah ada | Sisa pekerjaan | Status |
+|---|---|---|---|---|
+| 15 | Setup Firebase | Struktur project, `google-services.json.example`, `.gitignore` | Buat project, config, aktifkan Auth/Firestore/Storage, deploy rules, uji | Belum mulai |
+| 16 | Autentikasi | Register/login/logout, simpan profil, cek sesi | Uji dengan Firebase asli, rapikan pesan error | Dikerjakan |
+| 17 | Form Lost/Found | Form, foto galeri, lokasi, pertanyaan verifikasi | Time picker, kamera, QA state error | Dikerjakan |
+| 18 | AI matching | ML Kit, warna dominan, skor, match + notifikasi | Daftar kandidat + skor di detail, unit test, tuning threshold | Dikerjakan |
+| 19 | NFC | Form barang, tulis tag + simulasi, scan + simulasi | Uji tag fisik, tag read-only, NFC mati, 3 kali gagal | Dikerjakan |
+| 20 | Klaim & fingerprint | 3 percobaan, BiometricPrompt, handover, status returned | Uji device, fallback PIN, cegah klaim ganda, tampilkan status klaim | Dikerjakan |
+| 21 | Keamanan | File rules | Deploy rules, batasi update per field, sembunyikan `verificationAnswer`, uji akses | Belum mulai |
+| 22 | Feed/detail/peta | Feed + filter, detail + peta, marker | Jarak laporan, loading/empty, daftar kandidat, uji offline | Dikerjakan |
+| 23 | GPS/lokasi | FusedLocation, picker, fallback ITS | Reverse geocode alamat, uji izin ditolak/GPS mati | Dikerjakan |
+| 24 | Notifikasi | In-app realtime, mark all read, buka detail | Badge jumlah, FCM opsional, tandai satu dibaca, uji background | Dikerjakan |
+| 25 | QA & demo | Build sukses, README | Test matrix, data demo, uji end-to-end, video, APK final | Belum mulai |
+| 26 | Dokumentasi | Flow, database, UI/UX, mockup, CONTRIBUTING | DESIGN.md (#13), laporan akhir | Dikerjakan |
+
+Ringkasan status label:
+
+- **Belum mulai**: #15, #21, #25 (semua issue Figma juga belum mulai).
+- **Dikerjakan** (kode tersedia, QA/penyempurnaan belum): #16, #17, #18, #19, #20, #22, #23,
+  #24, #26.
+- **Tracking keseluruhan**: issue #14.
+
+### 8.4 Urutan pengerjaan yang disarankan
+
+1. **#15 Setup Firebase** - blocking; tanpa ini semua fitur belum bisa diuji end-to-end.
+2. Figma P1 (#1-#7 dan #12) berjalan paralel dengan coding.
+3. Uji **#16 Auth** dan **#17 Form** di device.
+4. **#19 NFC** dan **#20 Klaim/fingerprint** di HP fisik.
+5. **#18 AI matching**, **#22 Feed/detail/peta**, **#23 GPS**, **#24 Notifikasi**.
+6. **#21 Keamanan** sebelum demo.
+7. **#25 QA/demo**, lalu **#13 DESIGN.md** dan **#26 Dokumentasi**.
+8. Figma P2 (#8-#10, #13), terakhir P3 (#11).
+
+### 8.5 Kesimpulan bagian 2
+
+Tidak ada lagi pekerjaan **rancangan** yang tersisa untuk bagian 2. Seluruh sisa pekerjaan di
+8.2 dan 8.3 adalah implementasi, deploy, QA, atau dokumentasi turunan. Jika tim mengubah
+koleksi/field saat coding, dokumen ini wajib diperbarui agar rancangan dan implementasi tetap
+sinkron.
