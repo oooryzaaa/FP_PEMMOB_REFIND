@@ -31,20 +31,33 @@
 
     <!-- Dashboard -->
     <string name="hello">Halo</string>
-    <string name="dashboard_sub">Temukan kembali barang berhargamu.</string>
+    <string name="dashboard_sub">Yuk, cek kabar barang-barangmu hari ini.</string>
     <string name="stat_active">Laporan aktif</string>
     <string name="stat_match">Kandidat match</string>
     <string name="quick_actions">Aksi cepat</string>
-    <string name="quick_lost">Lapor Hilang</string>
+    <string name="quick_lost">Lapor hilang</string>
     <string name="quick_lost_sub">Barangmu hilang?</string>
-    <string name="quick_found">Lapor Temuan</string>
+    <string name="quick_found">Lapor temuan</string>
     <string name="quick_found_sub">Kamu menemukan barang?</string>
-    <string name="dashboard">Dashboard</string>
-    <string name="quick_items">Barang Saya</string>
-    <string name="quick_items_sub">Daftar + NFC tag</string>
+    <string name="dashboard">Beranda</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_scan">Scan</string>
+    <string name="quick_items">Barang saya</string>
+    <string name="quick_items_sub">Daftar + stiker NFC</string>
     <string name="quick_nfc">Scan NFC</string>
     <string name="quick_nfc_sub">Tempel tag barang</string>
-    <string name="my_reports">Laporan saya</string>
+    <string name="my_reports">Laporan aktif</string>
+    <string name="quick_map">Peta temuan</string>
+    <string name="quick_map_sub">Temuan di sekitarmu</string>
+    <string name="candidate_title">Ada kandidat untuk barangmu</string>
+    <string name="candidate_body">AI menemukan laporan temuan yang mirip dengan barang yang kamu cari.</string>
+    <string name="candidate_count_label">kandidat cocok</string>
+    <string name="see_candidates">Lihat kandidat</string>
+    <string name="empty_dashboard_title">Belum ada laporan</string>
+    <string name="empty_dashboard_body">Kehilangan barang? Laporkan sekarang, AI akan bantu mencocokkan dengan laporan temuan.</string>
+    <string name="empty_report_lost">Lapor barang hilang</string>
+    <string name="nfc_tip_title">Tips: pasang stiker NFC</string>
+    <string name="nfc_tip_body">Daftarkan barangmu dan tempel stiker NFC supaya penemu bisa langsung menghubungimu.</string>
     <string name="see_all">Lihat semua</string>
 
     <!-- Reports -->

@@ -236,4 +236,35 @@
         <item name="android:textAppearance">@style/TextAppearance.ReFind.Body</item>
         <item name="android:textColor">@color/text_secondary</item>
     </style>
+
+    <!-- 5.8 Floating pill bottom navigation. -->
+    <style name="Widget.ReFind.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bg_nav_pill</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:elevation">0dp</item>
+        <item name="elevation">0dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemIconTint">@color/bottom_nav_item</item>
+        <item name="itemTextColor">@color/bottom_nav_item</item>
+        <item name="itemIconSize">24dp</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.ReFind.Label</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.ReFind.Label</item>
+        <item name="itemRippleColor">@color/primary_12</item>
+        <item name="itemPaddingTop">14dp</item>
+        <item name="itemPaddingBottom">14dp</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.ReFind.BottomNav.ActiveIndicator</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+
+    <style name="Widget.ReFind.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">64dp</item>
+        <item name="android:height">32dp</item>
+        <item name="android:color">@color/primary_22</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.ReFind.Pill</item>
+    </style>
+
+    <style name="Widget.ReFind.Badge" parent="Widget.Material3.Badge">
+        <item name="backgroundColor">@color/primary</item>
+    </style>
 </resources>
