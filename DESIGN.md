@@ -156,6 +156,8 @@ them from the components above and the patterns of the designed screens.
 | Splash | `activity_splash.xml` | code only | vertical logo on `background` |
 
 Design system overview: `docs/figma/gsm.png`. Component sheet: `docs/figma/komponen-mobile.png`.
+Responsive form component variants (inputs, chips, pressed states at 360-412dp): `docs/figma/varian-formulir-responsif.png`.
+All PNGs are exported at 1x (412dp wide = 412px). Measure sizes in dp directly from them.
 
 ## 7. Motion
 
