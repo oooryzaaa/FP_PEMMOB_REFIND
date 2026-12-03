@@ -2,9 +2,12 @@ package com.refind.app.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -44,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        hideNavWhileTyping();
 
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -79,6 +83,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Map is no longer a tab: it opens from the Dashboard tile "Peta temuan". */
+    /**
+     * The floating nav pill would sit on top of the keyboard and cover the content (e.g. the
+     * search results in Laporan), so hide it while the IME is visible.
+     */
+    private void hideNavWhileTyping() {
+        View root = binding.getRoot();
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(root);
+            boolean typing = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime());
+            int visibility = typing ? View.GONE : View.VISIBLE;
+            if (binding.bottomNav.getVisibility() != visibility) {
+                binding.bottomNav.setVisibility(visibility);
+                binding.btnScan.setVisibility(visibility);
+            }
+        });
+    }
+
     public void openMaps() {
         getSupportFragmentManager()
                 .beginTransaction()

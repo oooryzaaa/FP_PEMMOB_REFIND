@@ -214,4 +214,9 @@
     <string name="photo_load_failed">Foto tidak bisa dibuka. Coba foto lain.</string>
     <string name="photo_upload_failed">Foto belum bisa diunggah, laporan tetap tersimpan</string>
     <string name="photo_upload_failed_item">Foto belum bisa diunggah, barang tetap tersimpan</string>
+
+    <!-- Reports search -->
+    <string name="search_reports_hint">Cari nama, kategori, warna, lokasi</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="search_empty">Tidak ada laporan untuk “%1$s”.\nCek ejaan atau coba kata lain yang lebih umum, misalnya “dompet” atau “hitam”.</string>
 </resources>
