@@ -1,31 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ReFind color tokens. Source of truth: DESIGN.md section 2. Dark mode only. -->
 <resources>
-    <color name="primary">#0F766E</color>
-    <color name="primary_dark">#115E59</color>
-    <color name="primary_container">#CCFBF1</color>
-    <color name="secondary">#F59E0B</color>
-    <color name="background">#F8FAFC</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="ink">#0F172A</color>
-    <color name="muted">#64748B</color>
-    <color name="outline">#CBD5E1</color>
-    <color name="error">#DC2626</color>
-    <color name="success">#16A34A</color>
-    <color name="warning">#D97706</color>
+    <!-- Core tokens -->
+    <color name="background">#170E1A</color>
+    <color name="surface">#251829</color>
+    <color name="border">#3A2940</color>
+    <color name="text">#F7EEF8</color>
+    <color name="text_secondary">#BFAFC4</color>
+    <color name="primary">#F472B6</color>
+    <color name="glossy_top">#F25BB0</color>
+    <color name="glossy_mid">#D81B7A</color>
+    <color name="glossy_bottom">#9E0F57</color>
+    <color name="pressed_bottom">#8A0C4C</color>
+    <color name="error_border">#EF4444</color>
     <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
 
-    <color name="badge_lost_bg">#FEE2E2</color>
-    <color name="badge_lost_text">#B91C1C</color>
-    <color name="badge_found_bg">#DCFCE7</color>
-    <color name="badge_found_text">#15803D</color>
-    <color name="badge_match_bg">#FEF3C7</color>
-    <color name="badge_match_text">#B45309</color>
-    <color name="badge_returned_bg">#E2E8F0</color>
-    <color name="badge_returned_text">#475569</color>
+    <!-- Status chips: text on tint -->
+    <color name="status_active_text">#93C5FD</color>
+    <color name="status_active_tint">#1E2A4A</color>
+    <color name="status_matched_text">#FCD34D</color>
+    <color name="status_matched_tint">#3A2A10</color>
+    <color name="status_claimed_text">#C4B5FD</color>
+    <color name="status_claimed_tint">#2E1F4A</color>
+    <color name="status_returned_text">#86EFAC</color>
+    <color name="status_returned_tint">#12301F</color>
+    <color name="status_error_text">#FCA5A5</color>
+    <color name="status_error_tint">#3B1414</color>
 
-    <color name="hero_start">#0F766E</color>
-    <color name="hero_end">#115E59</color>
-    <color name="stat_bg">#24FFFFFF</color>
-    <color name="stat_stroke">#33FFFFFF</color>
+    <!-- Derived alpha / lighter variants of the tokens above (used by drawables only) -->
+    <color name="primary_12">#1FF472B6</color>
+    <color name="primary_22">#38F472B6</color>
+    <color name="glossy_glow">#59F25BB0</color>
+    <color name="highlight_50">#80FFFFFF</color>
+    <color name="highlight_25">#40FFFFFF</color>
+    <color name="highlight_18">#2EFFFFFF</color>
+    <color name="transparent_white">#00FFFFFF</color>
+    <color name="status_active_stroke">#4D93C5FD</color>
+    <color name="status_matched_stroke">#4DFCD34D</color>
+    <color name="status_claimed_stroke">#4DC4B5FD</color>
+    <color name="status_returned_stroke">#4D86EFAC</color>
+    <color name="status_error_stroke">#4DFCA5A5</color>
+    <color name="status_active_tint_top">#283760</color>
+    <color name="status_matched_tint_top">#4D3816</color>
+    <color name="status_claimed_tint_top">#3C2960</color>
+    <color name="status_returned_tint_top">#1A4029</color>
+    <color name="status_error_tint_top">#4E1C1C</color>
+
+    <!-- Legacy aliases (temporary, removed once no layout references them) -->
+    <color name="ink">@color/text</color>
+    <color name="muted">@color/text_secondary</color>
+    <color name="outline">@color/border</color>
+    <color name="primary_container">@color/border</color>
+    <color name="primary_dark">@color/primary</color>
+    <color name="secondary">@color/primary</color>
+    <color name="error">@color/status_error_text</color>
+    <color name="success">@color/status_returned_text</color>
+    <color name="warning">@color/status_matched_text</color>
+    <color name="badge_lost_bg">@color/status_error_tint</color>
+    <color name="badge_lost_text">@color/status_error_text</color>
+    <color name="badge_found_bg">@color/status_active_tint</color>
+    <color name="badge_found_text">@color/status_active_text</color>
+    <color name="badge_match_bg">@color/status_matched_tint</color>
+    <color name="badge_match_text">@color/status_matched_text</color>
+    <color name="badge_returned_bg">@color/status_returned_tint</color>
+    <color name="badge_returned_text">@color/status_returned_text</color>
+    <color name="hero_start">@color/surface</color>
+    <color name="hero_end">@color/surface</color>
+    <color name="stat_bg">@color/border</color>
+    <color name="stat_stroke">@color/border</color>
 </resources>
