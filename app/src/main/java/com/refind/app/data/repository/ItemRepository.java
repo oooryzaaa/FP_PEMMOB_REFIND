@@ -31,6 +31,8 @@ public class ItemRepository {
 
                 @Override
                 public void onError(String message) {
+                    // Non-fatal: keep the item without photoUrl.
+                    item.setPhotoUploadFailed(true);
                     saveItem(item, callback);
                 }
             });
@@ -62,6 +64,8 @@ public class ItemRepository {
 
                 @Override
                 public void onError(String message) {
+                    // Non-fatal: keep the previous photoUrl.
+                    item.setPhotoUploadFailed(true);
                     saveExisting(item, callback);
                 }
             });

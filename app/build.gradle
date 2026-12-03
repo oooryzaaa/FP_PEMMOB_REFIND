@@ -59,6 +59,7 @@ dependencies {
     implementation libs.biometric
     implementation libs.mlkit.image.labeling
     implementation libs.glide
+    implementation libs.exifinterface
 
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit

@@ -73,8 +73,8 @@
                     style="@style/Widget.ReFind.Button.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/add_photo"
-                    app:icon="@drawable/ic_gallery" />
+                    android:text="@string/add_photo_short"
+                    app:icon="@drawable/ic_camera" />
             </LinearLayout>
 
             <TextView

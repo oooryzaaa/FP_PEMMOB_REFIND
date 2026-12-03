@@ -125,7 +125,6 @@
     <string name="location_saved">Lokasi disimpan</string>
     <string name="required_fields">Nama, kategori, deskripsi, dan lokasi wajib diisi</string>
     <string name="verification_required">Pertanyaan dan jawaban verifikasi wajib diisi untuk laporan temuan</string>
-    <string name="photo_permission_needed">Akses galeri diperlukan</string>
 
     <!-- Detail -->
     <string name="detail_title">Detail laporan</string>
@@ -203,4 +202,16 @@
     <string name="back">Kembali</string>
     <string name="unknown_user">Pengguna</string>
     <string name="logout_success">Berhasil keluar</string>
+
+    <!-- Photo source (camera / gallery) -->
+    <string name="photo_source_title">Tambah foto</string>
+    <string name="take_photo">Ambil foto</string>
+    <string name="add_photo_short">Tambah foto</string>
+    <string name="camera_permission_denied">Izin kamera ditolak. Kamu tetap bisa pilih foto dari galeri.</string>
+    <string name="camera_permission_settings">Izin kamera dimatikan. Aktifkan di Pengaturan untuk memotret.</string>
+    <string name="open_settings">Buka pengaturan</string>
+    <string name="camera_unavailable">Kamera tidak tersedia di perangkat ini</string>
+    <string name="photo_load_failed">Foto tidak bisa dibuka. Coba foto lain.</string>
+    <string name="photo_upload_failed">Foto belum bisa diunggah, laporan tetap tersimpan</string>
+    <string name="photo_upload_failed_item">Foto belum bisa diunggah, barang tetap tersimpan</string>
 </resources>

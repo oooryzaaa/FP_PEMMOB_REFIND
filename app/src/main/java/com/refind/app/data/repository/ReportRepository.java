@@ -38,6 +38,8 @@ public class ReportRepository {
 
                 @Override
                 public void onError(String message) {
+                    // Non-fatal: keep the report (and its ML Kit labels) without photoUrl.
+                    report.setPhotoUploadFailed(true);
                     saveReport(report, callback);
                 }
             });
