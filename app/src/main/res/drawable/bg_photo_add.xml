@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty photo slot in forms: surface fill with dashed border. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/surface" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/border"
+        android:dashGap="4dp"
+        android:dashWidth="6dp" />
+    <corners android:radius="16dp" />
+</shape>

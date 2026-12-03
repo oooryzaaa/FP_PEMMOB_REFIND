@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 28+: magenta glow on glossy elements via colored shadows (DESIGN.md 5.1). -->
+<resources>
+    <style name="Widget.ReFind.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:layout_height">52dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:background">@drawable/bg_button_glossy</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:textAppearance">@style/TextAppearance.ReFind.Button</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
+        <item name="iconTint">@color/white</item>
+        <item name="iconGravity">textStart</item>
+        <item name="android:stateListAnimator">@animator/glossy_glow</item>
+        <item name="android:outlineSpotShadowColor">@color/glossy_top</item>
+        <item name="android:outlineAmbientShadowColor">@color/glossy_top</item>
+    </style>
+</resources>

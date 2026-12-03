@@ -53,10 +53,16 @@
     <string name="filter_lost">Hilang</string>
     <string name="filter_found">Temuan</string>
     <string name="empty_reports">Belum ada laporan. Jadilah yang pertama melapor.</string>
-    <string name="badge_lost">HILANG</string>
-    <string name="badge_found">TEMUAN</string>
-    <string name="badge_match">MATCH</string>
-    <string name="badge_returned">RETURNED</string>
+    <string name="badge_lost">Hilang</string>
+    <string name="badge_found">Temuan</string>
+    <string name="badge_match">Ada kandidat</string>
+    <string name="badge_returned">Returned</string>
+    <string name="status_active">Aktif</string>
+    <string name="status_matched">Ada kandidat</string>
+    <string name="status_claimed">Diklaim</string>
+    <string name="status_returned">Returned</string>
+    <string name="status_expired">Kedaluwarsa</string>
+    <string name="status_failed">Gagal</string>
 
     <!-- Maps -->
     <string name="map_title">Peta Laporan</string>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spacing and sizes (DESIGN.md section 4 + 5). 8dp grid. -->
+<resources>
+    <dimen name="screen_margin">16dp</dimen>
+    <dimen name="section_gap">24dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="chip_icon_size">16dp</dimen>
+    <dimen name="thumb_size">56dp</dimen>
+    <dimen name="top_bar_height">56dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="bottom_nav_clearance">120dp</dimen>
+</resources>
