@@ -24,7 +24,6 @@ import com.refind.app.ui.report.ReportDetailActivity;
 import com.refind.app.ui.report.ReportFormActivity;
 import com.refind.app.util.Constants;
 
-import java.util.List;
 
 public class DashboardFragment extends Fragment {
 
@@ -73,8 +72,10 @@ public class DashboardFragment extends Fragment {
             binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
             binding.sectionReports.setVisibility(empty ? View.GONE : View.VISIBLE);
             binding.rvMyReports.setVisibility(empty ? View.GONE : View.VISIBLE);
-            binding.tvActiveCount.setText(String.valueOf(countActive(reports)));
         });
+
+        viewModel.getActiveCount().observe(getViewLifecycleOwner(),
+                count -> binding.tvActiveCount.setText(String.valueOf(count == null ? 0 : count)));
 
         viewModel.getMatchCount().observe(getViewLifecycleOwner(),
                 count -> {
@@ -88,21 +89,6 @@ public class DashboardFragment extends Fragment {
                 binding.tvGreeting.setText(getString(R.string.hello) + ", " + name + " 👋");
             }
         });
-    }
-
-    private int countActive(List<Report> reports) {
-        if (reports == null) {
-            return 0;
-        }
-        int count = 0;
-        for (Report report : reports) {
-            if (Report.STATUS_ACTIVE.equals(report.getStatus())
-                    || Report.STATUS_MATCHED.equals(report.getStatus())
-                    || Report.STATUS_CLAIMED.equals(report.getStatus())) {
-                count++;
-            }
-        }
-        return count;
     }
 
     private void openForm(String type) {

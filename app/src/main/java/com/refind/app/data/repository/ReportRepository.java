@@ -227,6 +227,35 @@ public class ReportRepository {
         });
     }
 
+    /**
+     * Dashboard "Laporan aktif": every ACTIVE or MATCHED report of {@code uid}, newest first.
+     *
+     * <p>Filtered and sorted on the client on purpose: a per-user report list is small (demo
+     * scale), the caller needs the full count for the badge anyway, and it avoids a composite
+     * index (reporterId + status + createdAt). {@link #listenMyReports} keeps returning every
+     * status for "Laporan saya".</p>
+     */
+    public ListenerRegistration listenMyActiveReports(String uid, RepositoryCallback<List<Report>> callback) {
+        return listenMyReports(uid, 0, new RepositoryCallback<List<Report>>() {
+            @Override
+            public void onSuccess(List<Report> data) {
+                List<Report> active = new ArrayList<>();
+                for (Report report : data) {
+                    if (Report.STATUS_ACTIVE.equals(report.getStatus())
+                            || Report.STATUS_MATCHED.equals(report.getStatus())) {
+                        active.add(report);
+                    }
+                }
+                callback.onSuccess(active);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
     public ListenerRegistration listenReport(String reportId, RepositoryCallback<Report> callback) {
         return db.collection(Constants.COLLECTION_REPORTS).document(reportId)
                 .addSnapshotListener((document, error) -> {
