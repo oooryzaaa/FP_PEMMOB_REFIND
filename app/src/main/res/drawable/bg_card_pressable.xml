@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Card with pressed feedback (primary 12% ripple). -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/primary_12">
-    <item android:drawable="@drawable/bg_card" />
-</ripple>

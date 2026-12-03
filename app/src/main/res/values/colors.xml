@@ -45,27 +45,4 @@
     <color name="status_claimed_tint_top">#3C2960</color>
     <color name="status_returned_tint_top">#1A4029</color>
     <color name="status_error_tint_top">#4E1C1C</color>
-
-    <!-- Legacy aliases (temporary, removed once no layout references them) -->
-    <color name="ink">@color/text</color>
-    <color name="muted">@color/text_secondary</color>
-    <color name="outline">@color/border</color>
-    <color name="primary_container">@color/border</color>
-    <color name="primary_dark">@color/primary</color>
-    <color name="secondary">@color/primary</color>
-    <color name="error">@color/status_error_text</color>
-    <color name="success">@color/status_returned_text</color>
-    <color name="warning">@color/status_matched_text</color>
-    <color name="badge_lost_bg">@color/status_error_tint</color>
-    <color name="badge_lost_text">@color/status_error_text</color>
-    <color name="badge_found_bg">@color/status_active_tint</color>
-    <color name="badge_found_text">@color/status_active_text</color>
-    <color name="badge_match_bg">@color/status_matched_tint</color>
-    <color name="badge_match_text">@color/status_matched_text</color>
-    <color name="badge_returned_bg">@color/status_returned_tint</color>
-    <color name="badge_returned_text">@color/status_returned_text</color>
-    <color name="hero_start">@color/surface</color>
-    <color name="hero_end">@color/surface</color>
-    <color name="stat_bg">@color/border</color>
-    <color name="stat_stroke">@color/border</color>
 </resources>

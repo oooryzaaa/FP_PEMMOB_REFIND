@@ -267,4 +267,13 @@
     <style name="Widget.ReFind.Badge" parent="Widget.Material3.Badge">
         <item name="backgroundColor">@color/primary</item>
     </style>
+    <style name="ShapeAppearance.ReFind.Thumb" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.ReFind.Card" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
 </resources>
