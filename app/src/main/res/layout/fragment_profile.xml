@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Profil: user card, menu card, logout. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:fillViewport="true">
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingBottom="@dimen/bottom_nav_clearance">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="@dimen/screen_margin"
+        android:paddingTop="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_title"
+            android:textAppearance="@style/TextAppearance.ReFind.Headline" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:padding="@dimen/card_padding">
 
             <TextView
                 android:id="@+id/tvAvatar"
@@ -25,9 +38,8 @@
                 android:background="@drawable/bg_avatar"
                 android:gravity="center"
                 android:text="O"
-                android:textColor="@color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.ReFind.Headline"
+                android:textColor="@color/primary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -38,153 +50,134 @@
 
                 <TextView
                     android:id="@+id/tvName"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/unknown_user"
-                    android:textColor="@color/ink"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.ReFind.Title" />
 
                 <TextView
                     android:id="@+id/tvEmail"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text=""
-                    android:textColor="@color/muted"
-                    android:textSize="11sp" />
+                    android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
             </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/outline"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="@dimen/section_gap"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingVertical="4dp">
+
+            <LinearLayout
+                android:id="@+id/btnItems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/card_padding">
+
+                <ImageView
+                    style="@style/Widget.ReFind.QuickTile.Icon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_list" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/items_registered"
+                    android:textAppearance="@style/TextAppearance.ReFind.Body" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="68dp"
+                android:background="@color/border" />
+
+            <LinearLayout
+                android:id="@+id/btnReports"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/card_padding">
+
+                <ImageView
+                    style="@style/Widget.ReFind.QuickTile.Icon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_search" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/my_reports_menu"
+                    android:textAppearance="@style/TextAppearance.ReFind.Body" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="68dp"
+                android:background="@color/border" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="4dp">
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/card_padding">
 
-                <LinearLayout
-                    android:id="@+id/btnItems"
-                    android:layout_width="match_parent"
+                <ImageView
+                    style="@style/Widget.ReFind.QuickTile.Icon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_dashboard" />
+
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="13dp">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:contentDescription="@string/items_registered"
-                        android:src="@drawable/ic_list"
-                        app:tint="@color/primary" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:text="@string/items_registered"
-                        android:textColor="@color/ink"
-                        android:textSize="12sp" />
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/see_all"
-                        android:src="@drawable/ic_chevron"
-                        app:tint="@color/muted" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#F1F5F9" />
-
-                <LinearLayout
-                    android:id="@+id/btnReports"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="13dp">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:contentDescription="@string/my_reports_menu"
-                        android:src="@drawable/ic_notifications"
-                        app:tint="@color/primary" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:text="@string/my_reports_menu"
-                        android:textColor="@color/ink"
-                        android:textSize="12sp" />
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/see_all"
-                        android:src="@drawable/ic_chevron"
-                        app:tint="@color/muted" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#F1F5F9" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="13dp">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:contentDescription="@string/help"
-                        android:src="@drawable/ic_dashboard"
-                        app:tint="@color/primary" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:text="@string/help"
-                        android:textColor="@color/ink"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/help"
+                    android:textAppearance="@style/TextAppearance.ReFind.Body" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.ReFind.Button.Secondary.Danger"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:text="@string/logout"
-            android:textColor="@color/error"
-            app:cornerRadius="12dp"
-            app:strokeColor="#FECACA" />
+            android:layout_marginTop="@dimen/section_gap"
+            android:text="@string/logout" />
 
         <TextView
             android:layout_width="match_parent"
@@ -192,7 +185,7 @@
             android:layout_marginTop="16dp"
             android:gravity="center"
             android:text="@string/version_footer"
-            android:textColor="@color/muted"
-            android:textSize="10sp" />
+            android:textAppearance="@style/TextAppearance.ReFind.Label"
+            android:textColor="@color/text_secondary" />
     </LinearLayout>
 </ScrollView>

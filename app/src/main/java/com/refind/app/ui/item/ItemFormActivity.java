@@ -4,8 +4,6 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.Uri;
 import android.nfc.NfcAdapter;
 import android.nfc.Tag;
 import android.os.Build;
@@ -14,8 +12,6 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -28,9 +24,9 @@ import com.refind.app.data.repository.ItemRepository;
 import com.refind.app.databinding.ActivityItemFormBinding;
 import com.refind.app.sensor.NfcHelper;
 import com.refind.app.util.Constants;
+import com.refind.app.util.PhotoPicker;
 import com.refind.app.util.RepositoryCallback;
 
-import java.io.InputStream;
 
 public class ItemFormActivity extends AppCompatActivity {
 
@@ -47,12 +43,10 @@ public class ItemFormActivity extends AppCompatActivity {
     private IntentFilter[] nfcFilters;
     private AlertDialog nfcDialog;
 
-    private final ActivityResultLauncher<String> photoPicker = registerForActivityResult(
-            new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) {
-                    loadPhoto(uri);
-                }
-            });
+    private final PhotoPicker photoPicker = new PhotoPicker(this, photo -> {
+        selectedPhoto = photo;
+        binding.ivPhoto.setImageBitmap(photo);
+    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +60,8 @@ public class ItemFormActivity extends AppCompatActivity {
         editItemId = getIntent().getStringExtra(Constants.EXTRA_ITEM_ID);
         setupCategoryDropdown();
         binding.btnBack.setOnClickListener(v -> finish());
-        binding.btnPhoto.setOnClickListener(v -> photoPicker.launch("image/*"));
+        binding.btnPhoto.setOnClickListener(v -> photoPicker.show());
+        binding.ivPhoto.setOnClickListener(v -> photoPicker.show());
         binding.btnSave.setOnClickListener(v -> save());
 
         if (!NfcHelper.isSupported(this)) {
@@ -111,19 +106,6 @@ public class ItemFormActivity extends AppCompatActivity {
         }
     }
 
-    private void loadPhoto(Uri uri) {
-        try {
-            InputStream stream = getContentResolver().openInputStream(uri);
-            selectedPhoto = BitmapFactory.decodeStream(stream);
-            if (stream != null) {
-                stream.close();
-            }
-            binding.ivPhoto.setImageBitmap(selectedPhoto);
-        } catch (Exception e) {
-            Toast.makeText(this, R.string.photo_permission_needed, Toast.LENGTH_SHORT).show();
-        }
-    }
-
     private void save() {
         String name = textOf(binding.etName);
         String category = textOf(binding.etCategory);
@@ -155,7 +137,12 @@ public class ItemFormActivity extends AppCompatActivity {
             public void onSuccess(Item data) {
                 binding.progress.setVisibility(View.GONE);
                 binding.btnSave.setEnabled(true);
-                Toast.makeText(ItemFormActivity.this, R.string.item_saved, Toast.LENGTH_SHORT).show();
+                if (data.isPhotoUploadFailed()) {
+                    Toast.makeText(ItemFormActivity.this, R.string.photo_upload_failed_item,
+                            Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(ItemFormActivity.this, R.string.item_saved, Toast.LENGTH_SHORT).show();
+                }
                 if (binding.switchNfc.isChecked()) {
                     promptNfcWrite(data);
                 } else {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider paths: camera photos are written to cache/photos/ only. -->
+<paths>
+    <cache-path
+        name="photos"
+        path="photos/" />
+</paths>

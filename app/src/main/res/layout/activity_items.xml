@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Barang saya: list + empty state. FAB is flat primary (not glossy). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/background"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,27 +14,21 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/top_bar_height"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="16dp">
+            android:paddingStart="4dp"
+            android:paddingEnd="8dp">
 
             <ImageButton
                 android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                style="@style/Widget.ReFind.IconButton"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_back" />
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/items_title"
-                android:textColor="@color/ink"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                style="@style/Widget.ReFind.TopBarTitle"
+                android:text="@string/items_title" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -41,19 +37,23 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="90dp" />
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingTop="8dp"
+            android:paddingBottom="96dp" />
 
         <TextView
             android:id="@+id/tvEmpty"
+            style="@style/Widget.ReFind.EmptyText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
-            android:gravity="center"
+            android:layout_margin="@dimen/screen_margin"
+            android:background="@drawable/bg_card"
+            android:drawablePadding="12dp"
+            android:padding="@dimen/section_gap"
             android:text="@string/empty_items"
-            android:textColor="@color/muted"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:drawableTopCompat="@drawable/ic_list"
+            app:drawableTint="@color/text_secondary" />
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -61,9 +61,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
+        android:layout_margin="@dimen/screen_margin"
         android:contentDescription="@string/add_item"
         android:src="@drawable/ic_add"
         app:backgroundTint="@color/primary"
-        app:tint="@color/white" />
+        app:elevation="0dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.ReFind.Pill"
+        app:tint="@color/background" />
 </FrameLayout>

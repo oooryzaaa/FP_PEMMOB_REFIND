@@ -1,23 +1,16 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#0F766E"
-        android:pathData="M30,10h48a20,20 0 0 1 20,20v48a20,20 0 0 1 -20,20h-48a20,20 0 0 1 -20,-20v-48a20,20 0 0 1 20,-20z" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M50,34a16,16 0 1 0 0,32a16,16 0 1 0 0,-32"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="7" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M62,64L78,80"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="9" />
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M50,44a6,6 0 1 0 0,12a6,6 0 1 0 0,-12" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: ReFind owl on the background token -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/background" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="14dp"
+        android:drawable="@drawable/ic_logo"
+        android:left="14dp"
+        android:right="14dp"
+        android:top="14dp" />
+</layer-list>

@@ -13,8 +13,8 @@
     <string name="password_hint">minimal 6 karakter</string>
     <string name="name_hint">Nama kamu</string>
     <string name="login">Masuk</string>
-    <string name="register">Daftar Akun</string>
-    <string name="register_title">Buat Akun</string>
+    <string name="register">Daftar</string>
+    <string name="register_title">Buat akun</string>
     <string name="no_account">Belum punya akun?</string>
     <string name="have_account">Sudah punya akun?</string>
     <string name="register_link">Daftar</string>
@@ -31,20 +31,33 @@
 
     <!-- Dashboard -->
     <string name="hello">Halo</string>
-    <string name="dashboard_sub">Temukan kembali barang berhargamu.</string>
+    <string name="dashboard_sub">Yuk, cek kabar barang-barangmu hari ini.</string>
     <string name="stat_active">Laporan aktif</string>
     <string name="stat_match">Kandidat match</string>
     <string name="quick_actions">Aksi cepat</string>
-    <string name="quick_lost">Lapor Hilang</string>
-    <string name="quick_lost_sub">Barangmu hilang?</string>
-    <string name="quick_found">Lapor Temuan</string>
-    <string name="quick_found_sub">Kamu menemukan barang?</string>
-    <string name="dashboard">Dashboard</string>
-    <string name="quick_items">Barang Saya</string>
-    <string name="quick_items_sub">Daftar + NFC tag</string>
+    <string name="quick_lost">Lapor hilang</string>
+    <string name="quick_lost_sub">Barangmu tercecer?</string>
+    <string name="quick_found">Lapor temuan</string>
+    <string name="quick_found_sub">Menemukan barang?</string>
+    <string name="dashboard">Beranda</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_scan">Scan</string>
+    <string name="quick_items">Barang saya</string>
+    <string name="quick_items_sub">Kelola stiker NFC</string>
     <string name="quick_nfc">Scan NFC</string>
     <string name="quick_nfc_sub">Tempel tag barang</string>
-    <string name="my_reports">Laporan saya</string>
+    <string name="my_reports">Laporan aktif</string>
+    <string name="quick_map">Peta temuan</string>
+    <string name="quick_map_sub">Lihat di sekitarmu</string>
+    <string name="candidate_title">Ada kandidat untuk barangmu</string>
+    <string name="candidate_body">AI menemukan laporan temuan yang mirip dengan barang yang kamu cari.</string>
+    <string name="candidate_count_label">kandidat cocok</string>
+    <string name="see_candidates">Lihat kandidat</string>
+    <string name="empty_dashboard_title">Belum ada laporan</string>
+    <string name="empty_dashboard_body">Kehilangan barang? Laporkan sekarang, AI akan bantu mencocokkan dengan laporan temuan.</string>
+    <string name="empty_report_lost">Lapor barang hilang</string>
+    <string name="nfc_tip_title">Tips: pasang stiker NFC</string>
+    <string name="nfc_tip_body">Daftarkan barangmu dan tempel stiker NFC supaya penemu bisa langsung menghubungimu.</string>
     <string name="see_all">Lihat semua</string>
 
     <!-- Reports -->
@@ -53,13 +66,19 @@
     <string name="filter_lost">Hilang</string>
     <string name="filter_found">Temuan</string>
     <string name="empty_reports">Belum ada laporan. Jadilah yang pertama melapor.</string>
-    <string name="badge_lost">HILANG</string>
-    <string name="badge_found">TEMUAN</string>
-    <string name="badge_match">MATCH</string>
-    <string name="badge_returned">RETURNED</string>
+    <string name="badge_lost">Hilang</string>
+    <string name="badge_found">Temuan</string>
+    <string name="badge_match">Ada kandidat</string>
+    <string name="badge_returned">Returned</string>
+    <string name="status_active">Aktif</string>
+    <string name="status_matched">Ada kandidat</string>
+    <string name="status_claimed">Diklaim</string>
+    <string name="status_returned">Returned</string>
+    <string name="status_expired">Kedaluwarsa</string>
+    <string name="status_failed">Gagal</string>
 
     <!-- Maps -->
-    <string name="map_title">Peta Laporan</string>
+    <string name="map_title">Peta temuan</string>
     <string name="my_location">Lokasi saya</string>
     <string name="map_hint">Marker merah = barang hilang, hijau = barang temuan.</string>
     <string name="location_permission_denied">Izin lokasi diperlukan untuk fitur ini</string>
@@ -79,54 +98,53 @@
     <string name="version_footer">ReFind v1.0 · FP PEMMOB 2026</string>
 
     <!-- Report form -->
-    <string name="form_lost_title">Lapor Barang Hilang</string>
-    <string name="form_found_title">Lapor Barang Temuan</string>
-    <string name="add_photo">Tambah Foto</string>
+    <string name="form_lost_title">Lapor barang hilang</string>
+    <string name="form_found_title">Lapor barang temuan</string>
+    <string name="add_photo">Pilih dari galeri</string>
     <string name="item_name">Nama barang</string>
     <string name="item_name_hint">Contoh: Dompet hitam</string>
     <string name="category">Kategori</string>
-    <string name="color">Warna</string>
+    <string name="color">Warna (opsional)</string>
     <string name="color_hint">Contoh: Hitam</string>
     <string name="description">Deskripsi</string>
-    <string name="description_hint">Ciri-ciri, isi barang, tanda khusus...</string>
+    <string name="description_hint">Ciri-ciri, isi barang, tanda khusus…</string>
     <string name="occurred_at">Waktu kejadian</string>
     <string name="location">Lokasi</string>
     <string name="location_not_set">Lokasi belum dipilih</string>
-    <string name="pick_location">Geser pin di peta</string>
+    <string name="pick_location">Ubah lokasi</string>
     <string name="verification_title">Pertanyaan verifikasi klaim</string>
     <string name="verification_hint">Hanya pemilik asli yang tahu jawabannya.</string>
     <string name="question">Pertanyaan</string>
     <string name="question_hint">Contoh: Apa warna dompetnya?</string>
     <string name="answer">Jawaban rahasia</string>
     <string name="answer_hint">Contoh: Hitam</string>
-    <string name="save_report">Simpan Laporan</string>
-    <string name="analyzing">AI menganalisis &amp; mencari kecocokan...</string>
+    <string name="save_report">Kirim laporan</string>
+    <string name="analyzing">Mencocokkan dengan laporan lain…</string>
     <string name="report_saved">Laporan tersimpan</string>
     <string name="report_saved_match">Laporan tersimpan · kandidat match ditemukan</string>
     <string name="location_saved">Lokasi disimpan</string>
     <string name="required_fields">Nama, kategori, deskripsi, dan lokasi wajib diisi</string>
     <string name="verification_required">Pertanyaan dan jawaban verifikasi wajib diisi untuk laporan temuan</string>
-    <string name="photo_permission_needed">Akses galeri diperlukan</string>
 
     <!-- Detail -->
-    <string name="detail_title">Detail Laporan</string>
-    <string name="open_maps">Buka di Peta</string>
-    <string name="this_is_mine">Ini Barang Saya</string>
-    <string name="confirm_handover">Konfirmasi Serah Terima</string>
+    <string name="detail_title">Detail laporan</string>
+    <string name="open_maps">Buka di peta</string>
+    <string name="this_is_mine">Ini barangku</string>
+    <string name="confirm_handover">Konfirmasi serah terima</string>
     <string name="ai_match_found">AI menemukan kecocokan</string>
     <string name="match_label">%1$d%% match</string>
     <string name="claim_not_owner">Laporan milik sendiri</string>
 
     <!-- Location picker -->
-    <string name="picker_title">Pilih Lokasi</string>
-    <string name="save_location">Simpan Lokasi</string>
+    <string name="picker_title">Pilih lokasi</string>
+    <string name="save_location">Simpan lokasi</string>
     <string name="use_my_location">Gunakan lokasi saya</string>
     <string name="picker_hint">Geser peta untuk mengatur titik lokasi barang.</string>
 
     <!-- NFC -->
     <string name="nfc_title">Scan NFC</string>
-    <string name="nfc_instruction">Tempelkan tag NFC ke punggung HP</string>
-    <string name="nfc_waiting">Menunggu tag NFC...</string>
+    <string name="nfc_instruction">Dekatkan HP ke stiker</string>
+    <string name="nfc_waiting">Tempelkan stiker NFC ke bagian belakang HP…</string>
     <string name="simulate_scan">Simulasikan scan</string>
     <string name="nfc_not_supported">Perangkat ini tidak mendukung NFC</string>
     <string name="nfc_disabled">NFC belum aktif. Aktifkan di pengaturan.</string>
@@ -135,11 +153,11 @@
     <string name="nfc_simulate_hint">Masukkan ID tag untuk simulasi</string>
 
     <!-- Claim -->
-    <string name="claim_title">Klaim Barang</string>
-    <string name="claim_question_label">PERTANYAAN DARI PENEMU</string>
+    <string name="claim_title">Klaim barang</string>
+    <string name="claim_question_label">Pertanyaan dari penemu</string>
     <string name="your_answer">Jawaban kamu</string>
-    <string name="attempts">Percobaan %1$d/3</string>
-    <string name="verify_claim">Verifikasi Klaim</string>
+    <string name="attempts">Percobaan %1$d dari 3</string>
+    <string name="verify_claim">Verifikasi klaim</string>
     <string name="claim_rejected">Klaim ditolak setelah 3 percobaan</string>
     <string name="claim_unavailable">Pertanyaan verifikasi tidak tersedia untuk laporan ini</string>
     <string name="claim_approved">Fingerprint terverifikasi — klaim disetujui</string>
@@ -148,15 +166,15 @@
     <string name="fingerprint_subtitle">Sentuh sensor sidik jari untuk mengonfirmasi</string>
     <string name="fingerprint_failed">Verifikasi gagal</string>
     <string name="fingerprint_success">Fingerprint terverifikasi</string>
-    <string name="handover_success">Serah terima selesai — barang RETURNED</string>
+    <string name="handover_success">Serah terima selesai — status Returned</string>
 
     <!-- Items -->
-    <string name="items_title">Barang Saya</string>
-    <string name="add_item">Daftarkan Barang</string>
-    <string name="edit_item">Ubah Barang</string>
-    <string name="nfc_toggle">Hubungkan NFC Tag</string>
-    <string name="nfc_toggle_sub">Tulis ID unik ke tag</string>
-    <string name="save_item">Simpan Barang</string>
+    <string name="items_title">Barang saya</string>
+    <string name="add_item">Daftarkan barang</string>
+    <string name="edit_item">Ubah barang</string>
+    <string name="nfc_toggle">Hubungkan stiker NFC</string>
+    <string name="nfc_toggle_sub">Tulis ID unik ke stiker NFC</string>
+    <string name="save_item">Simpan barang</string>
     <string name="nfc_written">Tag NFC berhasil ditulis</string>
     <string name="item_saved">Barang tersimpan</string>
     <string name="empty_items">Belum ada barang terdaftar.</string>
@@ -166,12 +184,39 @@
     <string name="simulate_write">Simulasikan tulis tag</string>
     <string name="cancel">Batal</string>
     <string name="skip">Lewati</string>
+    <string name="change">Ubah</string>
+    <string name="photo_label">Foto barang</string>
+    <string name="photo_hint">Foto membantu AI mencocokkan barang lebih akurat.</string>
+    <string name="not_mine">Bukan milikku</string>
+    <string name="handover_note">Pastikan bertemu langsung dan cek barang sebelum konfirmasi.</string>
+    <string name="verification_note">Jawaban verifikasi dicek tanpa membuka data pribadi penemu.</string>
+    <string name="match_card_title">Kemungkinan cocok</string>
+    <string name="nfc_ready_hint">Pastikan NFC aktif di pengaturan HP.</string>
+    <string name="claim_info_title">Jawab pertanyaan dari penemu</string>
+    <string name="profile_menu">Menu</string>
 
     <!-- General -->
     <string name="error_generic">Terjadi kesalahan. Coba lagi.</string>
-    <string name="view_detail">Lihat Detail</string>
-    <string name="loading">Memuat...</string>
+    <string name="view_detail">Lihat detail</string>
+    <string name="loading">Memuat…</string>
     <string name="back">Kembali</string>
     <string name="unknown_user">Pengguna</string>
     <string name="logout_success">Berhasil keluar</string>
+
+    <!-- Photo source (camera / gallery) -->
+    <string name="photo_source_title">Tambah foto</string>
+    <string name="take_photo">Ambil foto</string>
+    <string name="add_photo_short">Tambah foto</string>
+    <string name="camera_permission_denied">Izin kamera ditolak. Kamu tetap bisa pilih foto dari galeri.</string>
+    <string name="camera_permission_settings">Izin kamera dimatikan. Aktifkan di Pengaturan untuk memotret.</string>
+    <string name="open_settings">Buka pengaturan</string>
+    <string name="camera_unavailable">Kamera tidak tersedia di perangkat ini</string>
+    <string name="photo_load_failed">Foto tidak bisa dibuka. Coba foto lain.</string>
+    <string name="photo_upload_failed">Foto belum bisa diunggah, laporan tetap tersimpan</string>
+    <string name="photo_upload_failed_item">Foto belum bisa diunggah, barang tetap tersimpan</string>
+
+    <!-- Reports search -->
+    <string name="search_reports_hint">Cari nama, kategori, warna, lokasi</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="search_empty">Tidak ada laporan untuk “%1$s”.\nCek ejaan atau coba kata lain yang lebih umum, misalnya “dompet” atau “hitam”.</string>
 </resources>

@@ -4,7 +4,7 @@ Aplikasi Android (Java) untuk melaporkan, menemukan, dan mengembalikan barang hi
 FP PEMMOB — bagian 2: **flow aplikasi, rancangan database & arsitektur, UI/UX, scaffold project**.
 
 Fitur utama:
-1. Lost & Found Reporting (foto, kategori, warna, deskripsi, waktu, lokasi).
+1. Lost & Found Reporting (foto dari kamera atau galeri, kategori, warna, deskripsi, waktu, lokasi).
 2. AI Object Recognition & Matching — ML Kit Image Labeling + warna dominan + skor kemiripan.
 3. GPS & OpenStreetMap (osmdroid) — pin GPS, geser pin di peta, marker laporan, navigasi ke aplikasi peta.
 4. NFC Item Identification — daftarkan barang + tulis/baca tag NFC.
@@ -12,7 +12,7 @@ Fitur utama:
 6. Item Claim & Verification — pertanyaan rahasia (maks 3 percobaan) + fingerprint
    (`BiometricPrompt`) saat serah terima.
 
-> 3 sensor yang dipakai: **GPS, NFC, Fingerprint**.
+> 4 sensor yang dipakai: **GPS, kamera, NFC, fingerprint**.
 
 ## Struktur Repository
 

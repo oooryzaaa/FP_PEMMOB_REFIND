@@ -6,7 +6,7 @@
 - Mata kuliah: FP PEMMOB, aplikasi Android native **Java**.
 - Fitur: Lost/Found Reporting, AI matching, GPS + OpenStreetMap, NFC, smart notification,
   claim + fingerprint.
-- Sensor yang dipakai: **GPS, NFC, Fingerprint**.
+- Sensor yang dipakai: **GPS, kamera, NFC, fingerprint**.
 - Repo: https://github.com/oooryzaaa/FP_PEMMOB_REFIND
 - Mockup live: https://refind-pemmob.surge.sh
 - Branch utama: `main`; semua perubahan lewat branch + Pull Request (lihat `CONTRIBUTING.md`).

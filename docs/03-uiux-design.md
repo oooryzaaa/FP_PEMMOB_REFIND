@@ -12,55 +12,26 @@
 
 ## 2. Design System
 
-### 2.1 Warna
+> **Diganti.** Design system teal/light yang dulu ada di bagian ini sudah tidak dipakai.
+> Sumber kebenaran UI sekarang adalah **[`DESIGN.md`](../DESIGN.md)** (desain Figma yang
+> disetujui tim pada 3 Desember 2026). Referensi visual ada di `docs/figma/`.
 
-| Token | Hex | Pemakaian |
-|---|---|---|
-| `primary` | `#0F766E` | tombol utama, ikon aktif, AppBar |
-| `onPrimary` | `#FFFFFF` | teks di atas primary |
-| `primaryContainer` | `#CCFBF1` | chip aktif, highlight kartu |
-| `secondary` | `#F59E0B` | aksen, badge match, FAB Scan NFC |
-| `background` | `#F8FAFC` | latar layar |
-| `surface` | `#FFFFFF` | kartu, sheet, input |
-| `onSurface` | `#0F172A` | teks utama |
-| `onSurfaceVariant` | `#64748B` | teks sekunder |
-| `outline` | `#CBD5E1` | border input, divider |
-| `error` | `#DC2626` | error, badge HILANG |
-| `success` | `#16A34A` | badge TEMUAN |
-| `warning` | `#D97706` | badge MATCHED |
+Ringkasan singkat:
 
-### 2.2 Tipografi
+- **Mode gelap saja**, aksen magenta. Token warna utama: `background` #170E1A, `surface`
+  #251829, `border` #3A2940, `text` #F7EEF8, `text_secondary` #BFAFC4, `primary` #F472B6.
+  Implementasi: `app/src/main/res/values/colors.xml`.
+- **Font Nunito** dengan gaya `TextAppearance.ReFind.*` (Display, Headline, Title, TitleSmall,
+  Body, BodySmall, Button, Label). Implementasi: `res/font/`, `res/values/type.xml`.
+- **Komponen** (`res/values/styles.xml`): tombol utama glossy (hanya satu per layar), tombol
+  sekunder outline, text button, input dengan label di atas, card, status chip "subtle bubble",
+  quick action tile.
+- **Navigasi**: bottom nav berbentuk pill melayang dengan Beranda, Laporan, Scan (tengah,
+  glossy), Notifikasi, Profil. Peta dibuka dari tile "Peta temuan" di Dashboard.
+- Copy UI berbahasa Indonesia, sentence case; akronim (NFC, GPS, AI) tetap kapital.
 
-| Gaya | Ukuran | Berat | Pemakaian |
-|---|---|---|---|
-| Headline | 28sp | 700 | judul layar onboarding / auth |
-| Title | 20sp | 600 | judul section, AppBar |
-| Subtitle | 16sp | 600 | judul kartu |
-| Body | 14sp | 400 | isi |
-| Caption | 12sp | 400 | metadata, label kecil |
-| Label | 14sp | 500 | tombol |
-
-Font: Roboto (default Android) agar tidak menambah aset.
-
-### 2.3 Spasi dan Bentuk
-
-- Grid 4dp; margin layar 16dp; jarak antar section 24dp.
-- Kartu radius **16dp**, input radius **12dp**, tombol utama radius **12dp**, FAB radius 16dp.
-- Elevasi kartu: 0–2dp (flat modern); bottom nav: 3dp.
-- Ikon: Material Icons 24dp.
-
-### 2.4 Komponen
-
-| Komponen | Spesifikasi |
-|---|---|
-| **Primary Button** | tinggi 52dp, full-width, teks 14sp bold |
-| **Text Field** | `TextInputLayout` outline, radius 12dp, ikon kiri, helper/error text |
-| **Report Card** | foto 88×88 (radius 12dp), nama, chip kategori, lokasi, waktu, badge status |
-| **Status Chip** | radius 999dp, padding 8×4dp, teks 11sp bold |
-| **Quick Action Card** | ikon 28dp dalam lingkaran 48dp, judul + subjudul, tinggi 96dp |
-| **Bottom Navigation** | 5 item: Dashboard, Laporan, Peta, Notifikasi, Profil; badge angka pada Notifikasi |
-| **Empty State** | ilustrasi ikon 64dp abu, judul 16sp, deskripsi 13sp, CTA opsional |
-| **Loading** | skeleton card / `CircularProgressIndicator` di tengah |
+Detail token, ukuran, state komponen, dan motion: lihat `DESIGN.md` bagian 2–7.
+Wireframe di bagian 3 di bawah tetap berlaku untuk struktur alur, bukan untuk warna/gaya.
 
 ## 3. Layar dan Wireframe
 

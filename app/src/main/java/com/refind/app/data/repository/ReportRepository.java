@@ -38,6 +38,8 @@ public class ReportRepository {
 
                 @Override
                 public void onError(String message) {
+                    // Non-fatal: keep the report (and its ML Kit labels) without photoUrl.
+                    report.setPhotoUploadFailed(true);
                     saveReport(report, callback);
                 }
             });
@@ -224,6 +226,35 @@ public class ReportRepository {
             }
             Collections.sort(reports, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
             callback.onSuccess(reports);
+        });
+    }
+
+    /**
+     * Dashboard "Laporan aktif": every ACTIVE or MATCHED report of {@code uid}, newest first.
+     *
+     * <p>Filtered and sorted on the client on purpose: a per-user report list is small (demo
+     * scale), the caller needs the full count for the badge anyway, and it avoids a composite
+     * index (reporterId + status + createdAt). {@link #listenMyReports} keeps returning every
+     * status for "Laporan saya".</p>
+     */
+    public ListenerRegistration listenMyActiveReports(String uid, RepositoryCallback<List<Report>> callback) {
+        return listenMyReports(uid, 0, new RepositoryCallback<List<Report>>() {
+            @Override
+            public void onSuccess(List<Report> data) {
+                List<Report> active = new ArrayList<>();
+                for (Report report : data) {
+                    if (Report.STATUS_ACTIVE.equals(report.getStatus())
+                            || Report.STATUS_MATCHED.equals(report.getStatus())) {
+                        active.add(report);
+                    }
+                }
+                callback.onSuccess(active);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
         });
     }
 
