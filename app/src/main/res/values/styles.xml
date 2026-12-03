@@ -198,12 +198,50 @@
     </style>
 
     <!-- 5.7 Quick action tile: card, 40dp icon circle, title + caption. -->
+    <!-- Card fills its row: equal width via weight, equal height via match_parent. -->
     <style name="Widget.ReFind.QuickTile" parent="Widget.ReFind.Card">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
+    </style>
+
+    <!-- One row of the 2-column tile grid (height = tallest card, see gridActions). -->
+    <style name="Widget.ReFind.QuickTile.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:baselineAligned">false</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- Inner column of a tile: same padding in all four cards, content top-left aligned. -->
+    <style name="Widget.ReFind.QuickTile.Content" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">start|top</item>
+        <item name="android:padding">@dimen/card_padding</item>
+    </style>
+
+    <style name="Widget.ReFind.QuickTile.Title" parent="Widget.ReFind.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ReFind.TitleSmall</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="Widget.ReFind.QuickTile.Caption" parent="Widget.ReFind.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ReFind.BodySmall</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Widget.ReFind.QuickTile.Icon" parent="">

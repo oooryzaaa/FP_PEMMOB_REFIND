@@ -122,25 +122,31 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Quick action tiles (2 columns) -->
-        <LinearLayout
+        <!-- Quick action tiles: 2x2 grid. measureWithLargestChild gives both rows the height of
+             the tallest row; each row stretches its two cards to the same height and width. -->
+        <TextView
+            style="@style/Widget.ReFind.SectionTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/section_gap"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:text="@string/quick_actions" />
+
+        <LinearLayout
+            android:id="@+id/gridActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/grid_unit"
+            android:measureWithLargestChild="true"
+            android:orientation="vertical">
+
+            <LinearLayout
+                style="@style/Widget.ReFind.QuickTile.Row">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardLost"
-                    style="@style/Widget.ReFind.QuickTile"
-                    android:layout_marginEnd="4dp">
+                    style="@style/Widget.ReFind.QuickTile">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="128dp"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                    <LinearLayout style="@style/Widget.ReFind.QuickTile.Content">
 
                         <ImageView
                             style="@style/Widget.ReFind.QuickTile.Icon"
@@ -148,31 +154,21 @@
                             android:src="@drawable/ic_search" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="@string/quick_lost"
-                            android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+                            style="@style/Widget.ReFind.QuickTile.Title"
+                            android:text="@string/quick_lost" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/quick_lost_sub"
-                            android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+                            style="@style/Widget.ReFind.QuickTile.Caption"
+                            android:text="@string/quick_lost_sub" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardFound"
                     style="@style/Widget.ReFind.QuickTile"
-                    android:layout_marginStart="4dp">
+                    android:layout_marginStart="@dimen/grid_unit">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="128dp"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                    <LinearLayout style="@style/Widget.ReFind.QuickTile.Content">
 
                         <ImageView
                             style="@style/Widget.ReFind.QuickTile.Icon"
@@ -180,40 +176,25 @@
                             android:src="@drawable/ic_check" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="@string/quick_found"
-                            android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+                            style="@style/Widget.ReFind.QuickTile.Title"
+                            android:text="@string/quick_found" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/quick_found_sub"
-                            android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+                            style="@style/Widget.ReFind.QuickTile.Caption"
+                            android:text="@string/quick_found_sub" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            <LinearLayout
+                style="@style/Widget.ReFind.QuickTile.Row"
+                android:layout_marginTop="@dimen/grid_unit">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardItems"
-                    style="@style/Widget.ReFind.QuickTile"
-                    android:layout_marginEnd="4dp">
+                    style="@style/Widget.ReFind.QuickTile">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="128dp"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                    <LinearLayout style="@style/Widget.ReFind.QuickTile.Content">
 
                         <ImageView
                             style="@style/Widget.ReFind.QuickTile.Icon"
@@ -221,31 +202,21 @@
                             android:src="@drawable/ic_list" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="@string/quick_items"
-                            android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+                            style="@style/Widget.ReFind.QuickTile.Title"
+                            android:text="@string/quick_items" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/quick_items_sub"
-                            android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+                            style="@style/Widget.ReFind.QuickTile.Caption"
+                            android:text="@string/quick_items_sub" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardMap"
                     style="@style/Widget.ReFind.QuickTile"
-                    android:layout_marginStart="4dp">
+                    android:layout_marginStart="@dimen/grid_unit">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="128dp"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                    <LinearLayout style="@style/Widget.ReFind.QuickTile.Content">
 
                         <ImageView
                             style="@style/Widget.ReFind.QuickTile.Icon"
@@ -253,20 +224,15 @@
                             android:src="@drawable/ic_map" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="@string/quick_map"
-                            android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+                            style="@style/Widget.ReFind.QuickTile.Title"
+                            android:text="@string/quick_map" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/quick_map_sub"
-                            android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+                            style="@style/Widget.ReFind.QuickTile.Caption"
+                            android:text="@string/quick_map_sub" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Laporan aktif -->

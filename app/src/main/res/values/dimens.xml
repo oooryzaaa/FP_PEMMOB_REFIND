@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spacing and sizes (DESIGN.md section 4 + 5). 8dp grid. -->
 <resources>
+    <!-- Base unit of the 8dp grid: gaps between grid tiles. -->
+    <dimen name="grid_unit">8dp</dimen>
     <dimen name="screen_margin">16dp</dimen>
     <dimen name="section_gap">24dp</dimen>
     <dimen name="card_padding">16dp</dimen>
