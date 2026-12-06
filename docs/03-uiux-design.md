@@ -397,6 +397,7 @@ Jika toggle NFC aktif → setelah simpan, minta tap tag → tulis NDEF → updat
 | Item notifikasi | `item_notification.xml` | `NotificationAdapter` |
 | Item barang | `item_item.xml` | `ItemAdapter` |
 | Bottom sheet sumber foto | `sheet_photo_source.xml` | `PhotoPicker` |
+| Chip alasan kecocokan AI | `item_reason_chip.xml` | `ReportDetailActivity` |
 
 Mockup interaktif semua layar:
 - Live: https://refind-pemmob.surge.sh

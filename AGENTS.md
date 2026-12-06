@@ -28,36 +28,42 @@
 - NFC (Ndef/NdefFormatable) + BiometricPrompt.
 - ViewBinding, Material 3, Glide, RecyclerView.
 
-## Status terakhir (6 Desember 2026)
+## Status terakhir (6 Desember 2026 malam)
 
-- PR #27 (`feat/ui-figma-gsm`) sudah di-merge ke `main`: seluruh layar di-restyle ke design
-  system Dark Magenta + Nunito (`DESIGN.md`), tambah `PhotoPicker` (kamera + galeri + EXIF +
-  fallback upload non-fatal), perbaikan Dashboard (5 laporan aktif terbaru + grid seragam), dan
-  pencarian laporan + `ReportSearchFilterTest`.
-- `gradlew.bat :app:assembleDebug` dan `gradlew.bat :app:testDebugUnitTest` sukses.
-- Kode fitur inti sudah ada: auth, form Lost/Found + kamera, AI matching, NFC, claim/fingerprint,
-  feed/search/detail/peta, notifikasi in-app + unread dot, items, profile.
-- Firebase asli belum dikonfigurasi: `app/google-services.json` belum ada; Splash menampilkan
-  dialog konfigurasi.
+- **PR #27** (`feat/ui-figma-gsm`) di-merge: seluruh layar di-restyle ke design system Dark Magenta
+  + Nunito (`DESIGN.md`), tambah `PhotoPicker` (kamera + galeri + EXIF + fallback upload non-fatal),
+  perbaikan Dashboard (5 laporan aktif terbaru + grid seragam), dan pencarian laporan +
+  `ReportSearchFilterTest` (6 unit test).
+- **PR #28 & #29** di-merge: `README.md` dirombak ke format portofolio lengkap (logo, badges, galeri
+  Figma, arsitektur, rumus AI, tim), `docs/02` & `docs/03` disinkronkan, dan `mockups/refind-mockup.html`
+  di-restyle ke Dark Magenta Figma (18 layar interaktif) + sudah live di https://refind-pemmob.surge.sh.
+- **PR #30** (`feat/18-match-score-reasons`) di-merge: Detail Kandidat menampilkan skor `%` AI asli,
+  chip alasan kecocokan (`MatchAnalysis`), baris laporan kandidat lawan + tombol buka, pin kedua di peta,
+  tombol *Bukan milikku* menandai match `REJECTED`, serta `SimilarityScorerTest` (7 unit test baru).
+- **PR #31** (`docs/figma-screens-complete`) di-merge: seluruh layar Figma **#1–#11** lengkap di file
+  `ReFind - UI Design` (termasuk revisi `Detail kandidat · tanpa foto` ke `72%`), 20 PNG diekspor ke
+  `docs/figma/`, dan galeri `README.md` diperbarui.
+- `gradlew.bat :app:assembleDebug` dan `gradlew.bat :app:testDebugUnitTest` (**13 unit test**) sukses.
+- Firebase lokal (`app/google-services.json`) tidak di-commit; akun Firebase utama dikelola Alfa.
 - `local.properties`, `google-services.json`, `.commandcode/`, dan build output tidak di-commit.
-- Mockup sudah live di Surge; deploy ulang: `mockups/deploy-surge.ps1` (login Surge manual).
 
 ## Dokumen dan artefak
 
-- `README.md` - halaman utama repositori (format lengkap + galeri desain Figma + tim).
-- `DESIGN.md` & `docs/figma/` - source of truth UI Dark Magenta + logo SVG & referensi PNG.
+- `README.md` - halaman utama repositori (format lengkap + 20 galeri desain Figma + tim).
+- `DESIGN.md` & `docs/figma/` - source of truth UI Dark Magenta + logo SVG & 20 referensi PNG.
 - `CLAUDE.md` - entry point konteks proyek untuk coding agent.
 - `docs/01-flow-aplikasi.md` - 8 flow + sitemap + status.
 - `docs/02-database-arsitektur.md` - Firestore, ERD, arsitektur MVVM, status implementasi + issue.
 - `docs/03-uiux-design.md` - prinsip desain, rujukan `DESIGN.md`, wireframe, pemetaan XML.
 - `exports/ReFind-Rancangan-FP-PEMMOB.docx` dan `.pdf` - gabungan 3 dokumen + lampiran diagram
   (PDF 69 halaman).
-- `mockups/refind-mockup.html` - mockup interaktif.
+- `mockups/refind-mockup.html` - mockup interaktif Dark Magenta (live di Surge).
 - `firebase/firestore.rules`, `firebase/storage.rules`.
 
 ## Manajemen tugas (GitHub)
 
-- Issues: Figma #1-#13 (#1, #4, #13 selesai), aplikasi #15-#26, tracking #14.
+- Issues: Figma #1–#13 (#1–#11 & #13 selesai; tinggal #12 prototype), aplikasi #15–#26 (#18 selesai),
+  tracking #14.
 - Label: `figma`, `aplikasi`, `prototype`, `documentation`, `qa`, `setup`,
   `prioritas-1/2/3`, `status-belum-mulai/dikerjakan/perlu-revisi/selesai`.
 - Milestone: `FP PEMMOB`, deadline 8 Desember 2026.
@@ -66,17 +72,16 @@
 - Branch protection belum diaktifkan.
 - Detail: `CONTRIBUTING.md`, issue tracking #14.
 
-## Sisa pekerjaan utama
+## Sisa pekerjaan utama (H-2 menuju 8 Desember)
 
-1. #15 Setup Firebase: buat project, taruh `google-services.json`, aktifkan Auth/Firestore/Storage,
-   deploy rules.
-2. Uji #16 auth dan #17 form di device.
-3. #19 NFC dan #20 fingerprint di HP fisik (mode simulasi tersedia untuk emulator).
-4. #18 tampilan skor/alasan di detail kandidat, #22/#23 jarak & reverse geocode `address`.
-5. #21 keamanan: deploy rules, batasi update, sembunyikan `verificationAnswer`.
-6. #25 QA/demo: data demo, uji end-to-end, video, APK final.
-7. #26 laporan akhir & regenerate ekspor dokumen bila diperlukan.
-- Sisa Figma P1: #2-#3, #5-#7, #12 masih belum mulai.
+1. **Alfa (#15 & #21)**: keputusan Firebase Storage (Blaze vs fallback foto di Firestore) + deploy
+   `firestore.rules` yang lebih ketat.
+2. **Erlinda (#17 & #23)**: kategori chip & pertanyaan NFC di form temuan, isi field `address`,
+   avatar header Dashboard, tes manual di HP.
+3. **#12 Prototype Figma**: sambungkan interaksi klik antar layar P1 di tab Prototype Figma.
+4. **#19 NFC & #20 Fingerprint**: uji langsung di HP fisik (2 akun).
+5. **#25 QA/demo & #26 laporan akhir**: uji end-to-end 2 akun, rekam video demo, APK final, dan
+   regenerate ekspor DOCX/PDF final.
 
 ## Keputusan teknis dan batasan
 
