@@ -131,7 +131,14 @@
     <string name="open_maps">Buka di peta</string>
     <string name="this_is_mine">Ini barangku</string>
     <string name="confirm_handover">Konfirmasi serah terima</string>
-    <string name="ai_match_found">AI menemukan kecocokan</string>
+    <string name="ai_match_found">Kecocokan AI</string>
+    <string name="match_subtitle_details">Berdasarkan detail laporan</string>
+    <string name="match_subtitle_no_photo">Berdasarkan teks &amp; lokasi (tanpa foto)</string>
+    <string name="match_percent">%1$d%%</string>
+    <string name="match_counterpart_lost">Laporan hilang cocok</string>
+    <string name="match_counterpart_found">Barang temuan cocok</string>
+    <string name="match_open_counterpart">Lihat laporan</string>
+    <string name="match_rejected_toast">Kandidat ditandai bukan milikmu</string>
     <string name="match_label">%1$d%% match</string>
     <string name="claim_not_owner">Laporan milik sendiri</string>
 

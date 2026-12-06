@@ -10,19 +10,25 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.chip.Chip;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.refind.app.R;
+import com.refind.app.data.model.MatchCandidate;
 import com.refind.app.data.model.Report;
 import com.refind.app.data.repository.ClaimRepository;
+import com.refind.app.data.repository.MatchRepository;
 import com.refind.app.data.repository.ReportRepository;
 import com.refind.app.databinding.ActivityReportDetailBinding;
+import com.refind.app.ml.SimilarityScorer;
 import com.refind.app.sensor.BiometricHelper;
 import com.refind.app.ui.claim.ClaimActivity;
 import com.refind.app.ui.common.UiUtils;
 import com.refind.app.util.Constants;
 import com.refind.app.util.DateUtils;
 import com.refind.app.util.RepositoryCallback;
+
+import java.util.List;
 
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
@@ -34,10 +40,16 @@ public class ReportDetailActivity extends AppCompatActivity {
 
     private ActivityReportDetailBinding binding;
     private final ReportRepository reportRepository = new ReportRepository();
+    private final MatchRepository matchRepository = new MatchRepository();
     private final ClaimRepository claimRepository = new ClaimRepository();
     private ListenerRegistration registration;
+    private ListenerRegistration matchRegistration;
+    private String matchListenerType;
     private String reportId;
     private Report currentReport;
+    private MatchCandidate currentMatch;
+    private Report counterpartReport;
+    private String loadedCounterpartId;
     private MapView mapView;
 
     @Override
@@ -67,7 +79,8 @@ public class ReportDetailActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
-        binding.btnNotMine.setOnClickListener(v -> finish());
+        binding.btnNotMine.setOnClickListener(v -> rejectCurrentMatch());
+        binding.btnOpenCounterpart.setOnClickListener(v -> openCounterpartReport());
 
         registration = reportRepository.listenReport(reportId, new RepositoryCallback<Report>() {
             @Override
@@ -91,22 +104,24 @@ public class ReportDetailActivity extends AppCompatActivity {
         UiUtils.applyReportBadge(binding.tvBadge, report.getType());
         binding.tvMeta.setText(UiUtils.reportMeta(report));
         binding.tvDescription.setText(report.getDescription());
-        binding.tvLocation.setText(String.format(java.util.Locale.US,
-                "%.5f, %.5f", report.getLatitude(), report.getLongitude()));
+        if (report.getAddress() != null && !report.getAddress().trim().isEmpty()) {
+            binding.tvLocation.setText(report.getAddress().trim());
+        } else {
+            binding.tvLocation.setText(String.format(java.util.Locale.US,
+                    "%.5f, %.5f", report.getLatitude(), report.getLongitude()));
+        }
         binding.tvTime.setText(DateUtils.format(report.getOccurredAt()));
 
         if (report.getPhotoUrl() != null && !report.getPhotoUrl().isEmpty()) {
             Glide.with(this).load(report.getPhotoUrl()).centerCrop().into(binding.ivPhoto);
         }
 
+        ensureMatchListener(report);
+        renderMatchCard();
+
         boolean mine = isMine(report);
         boolean found = Report.TYPE_FOUND.equals(report.getType());
         boolean returned = Report.STATUS_RETURNED.equals(report.getStatus());
-
-        binding.cardMatch.setVisibility(
-                Report.STATUS_MATCHED.equals(report.getStatus()) || Report.STATUS_CLAIMED.equals(report.getStatus())
-                        ? View.VISIBLE : View.GONE);
-        binding.tvMatchScore.setText("✓");
 
         boolean canClaim = !mine && found && !returned
                 && (report.getStatus() == null || Report.STATUS_ACTIVE.equals(report.getStatus())
@@ -118,6 +133,173 @@ public class ReportDetailActivity extends AppCompatActivity {
         binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
 
         updateMap();
+    }
+
+    private void ensureMatchListener(Report report) {
+        String type = report.getType();
+        if (type == null || type.equals(matchListenerType)) {
+            return;
+        }
+        if (matchRegistration != null) {
+            matchRegistration.remove();
+        }
+        matchListenerType = type;
+        matchRegistration = matchRepository.listenBestMatchForReport(
+                reportId, type, new RepositoryCallback<MatchCandidate>() {
+                    @Override
+                    public void onSuccess(MatchCandidate data) {
+                        currentMatch = data;
+                        loadCounterpartIfNeeded();
+                        renderMatchCard();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        renderMatchCard();
+                    }
+                });
+    }
+
+    private void loadCounterpartIfNeeded() {
+        if (currentMatch == null || currentReport == null) {
+            counterpartReport = null;
+            loadedCounterpartId = null;
+            return;
+        }
+        String targetId = Report.TYPE_LOST.equals(currentReport.getType())
+                ? currentMatch.getFoundReportId()
+                : currentMatch.getLostReportId();
+        if (targetId == null || targetId.isEmpty()) {
+            counterpartReport = null;
+            loadedCounterpartId = null;
+            return;
+        }
+        if (targetId.equals(loadedCounterpartId)) {
+            return;
+        }
+        loadedCounterpartId = targetId;
+        reportRepository.getReport(targetId, new RepositoryCallback<Report>() {
+            @Override
+            public void onSuccess(Report data) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                counterpartReport = data;
+                renderMatchCard();
+                updateMap();
+            }
+
+            @Override
+            public void onError(String message) {
+                // Keep stored score from MatchCandidate even if counterpart fetch fails.
+            }
+        });
+    }
+
+    private void renderMatchCard() {
+        if (binding == null || currentReport == null) {
+            return;
+        }
+        boolean statusMatched = Report.STATUS_MATCHED.equals(currentReport.getStatus())
+                || Report.STATUS_CLAIMED.equals(currentReport.getStatus());
+        if (currentMatch == null && !statusMatched) {
+            binding.cardMatch.setVisibility(View.GONE);
+            return;
+        }
+        binding.cardMatch.setVisibility(View.VISIBLE);
+
+        SimilarityScorer.MatchAnalysis analysis = (counterpartReport != null)
+                ? SimilarityScorer.analyze(currentReport, counterpartReport)
+                : null;
+
+        int percent;
+        if (currentMatch != null && currentMatch.getScore() > 0) {
+            percent = Math.max(0, Math.min(100, (int) Math.round(currentMatch.getScore() * 100.0)));
+        } else if (analysis != null) {
+            percent = analysis.getScorePercent();
+        } else {
+            percent = 0;
+        }
+
+        binding.tvMatchScore.setText(percent > 0
+                ? getString(R.string.match_percent, percent)
+                : "✓");
+
+        if (analysis != null && !analysis.hasPhotos()) {
+            binding.tvMatchSubtitle.setText(R.string.match_subtitle_no_photo);
+        } else {
+            binding.tvMatchSubtitle.setText(R.string.match_subtitle_details);
+        }
+
+        binding.chipGroupReasons.removeAllViews();
+        if (analysis != null && !analysis.getReasons().isEmpty()) {
+            binding.chipGroupReasons.setVisibility(View.VISIBLE);
+            List<String> reasons = analysis.getReasons();
+            for (String reason : reasons) {
+                Chip chip = (Chip) getLayoutInflater().inflate(
+                        R.layout.item_reason_chip, binding.chipGroupReasons, false);
+                chip.setText(reason);
+                binding.chipGroupReasons.addView(chip);
+            }
+        } else {
+            binding.chipGroupReasons.setVisibility(View.GONE);
+        }
+
+        if (currentMatch != null) {
+            String targetId = Report.TYPE_LOST.equals(currentReport.getType())
+                    ? currentMatch.getFoundReportId()
+                    : currentMatch.getLostReportId();
+            if (targetId != null && !targetId.isEmpty() && !targetId.equals(reportId)) {
+                binding.layoutCounterpart.setVisibility(View.VISIBLE);
+                binding.tvCounterpartLabel.setText(Report.TYPE_LOST.equals(currentReport.getType())
+                        ? R.string.match_counterpart_found
+                        : R.string.match_counterpart_lost);
+                String name = counterpartReport != null && counterpartReport.getItemName() != null
+                        ? counterpartReport.getItemName()
+                        : currentMatch.getItemName();
+                binding.tvCounterpartName.setText(name != null ? name : getString(R.string.detail_title));
+            } else {
+                binding.layoutCounterpart.setVisibility(View.GONE);
+            }
+        } else {
+            binding.layoutCounterpart.setVisibility(View.GONE);
+        }
+    }
+
+    private void openCounterpartReport() {
+        if (currentMatch == null || currentReport == null) {
+            return;
+        }
+        String targetId = Report.TYPE_LOST.equals(currentReport.getType())
+                ? currentMatch.getFoundReportId()
+                : currentMatch.getLostReportId();
+        if (targetId == null || targetId.isEmpty() || targetId.equals(reportId)) {
+            return;
+        }
+        Intent intent = new Intent(this, ReportDetailActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_ID, targetId);
+        startActivity(intent);
+    }
+
+    private void rejectCurrentMatch() {
+        if (currentMatch != null && currentMatch.getId() != null) {
+            matchRepository.updateStatus(currentMatch.getId(), MatchCandidate.STATUS_REJECTED,
+                    new RepositoryCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void data) {
+                            Toast.makeText(ReportDetailActivity.this,
+                                    R.string.match_rejected_toast, Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            finish();
+                        }
+                    });
+        } else {
+            finish();
+        }
     }
 
     private boolean isMine(Report report) {
@@ -140,6 +322,19 @@ public class ReportDetailActivity extends AppCompatActivity {
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marker.setTitle(currentReport.getItemName());
         mapView.getOverlays().add(marker);
+
+        if (counterpartReport != null
+                && counterpartReport.getLatitude() != 0
+                && counterpartReport.getLongitude() != 0) {
+            GeoPoint otherPos = new GeoPoint(
+                    counterpartReport.getLatitude(), counterpartReport.getLongitude());
+            Marker otherMarker = new Marker(mapView);
+            otherMarker.setPosition(otherPos);
+            otherMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+            otherMarker.setTitle(counterpartReport.getItemName());
+            mapView.getOverlays().add(otherMarker);
+        }
+
         mapView.getController().setCenter(position);
         mapView.invalidate();
     }
@@ -229,6 +424,9 @@ public class ReportDetailActivity extends AppCompatActivity {
     protected void onDestroy() {
         if (registration != null) {
             registration.remove();
+        }
+        if (matchRegistration != null) {
+            matchRegistration.remove();
         }
         if (binding != null) {
             binding.mapView.onDetach();

@@ -2,14 +2,83 @@ package com.refind.app.ml;
 
 import com.refind.app.data.model.Report;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public final class SimilarityScorer {
+
+    public static final class MatchAnalysis {
+        private final double totalScore;
+        private final double categoryScore;
+        private final double colorScore;
+        private final double labelScore;
+        private final double textScore;
+        private final double locationScore;
+        private final double distanceKm;
+        private final boolean hasPhotos;
+        private final List<String> reasons;
+
+        MatchAnalysis(double totalScore, double categoryScore, double colorScore,
+                      double labelScore, double textScore, double locationScore,
+                      double distanceKm, boolean hasPhotos, List<String> reasons) {
+            this.totalScore = totalScore;
+            this.categoryScore = categoryScore;
+            this.colorScore = colorScore;
+            this.labelScore = labelScore;
+            this.textScore = textScore;
+            this.locationScore = locationScore;
+            this.distanceKm = distanceKm;
+            this.hasPhotos = hasPhotos;
+            this.reasons = Collections.unmodifiableList(new ArrayList<>(reasons));
+        }
+
+        public double getTotalScore() {
+            return totalScore;
+        }
+
+        public int getScorePercent() {
+            return Math.max(0, Math.min(100, (int) Math.round(totalScore * 100.0)));
+        }
+
+        public double getCategoryScore() {
+            return categoryScore;
+        }
+
+        public double getColorScore() {
+            return colorScore;
+        }
+
+        public double getLabelScore() {
+            return labelScore;
+        }
+
+        public double getTextScore() {
+            return textScore;
+        }
+
+        public double getLocationScore() {
+            return locationScore;
+        }
+
+        public double getDistanceKm() {
+            return distanceKm;
+        }
+
+        public boolean hasPhotos() {
+            return hasPhotos;
+        }
+
+        public List<String> getReasons() {
+            return reasons;
+        }
+    }
 
     private static final Set<String> STOPWORDS = new HashSet<>(Arrays.asList(
             "yang", "dan", "di", "ke", "dari", "untuk", "dengan", "ini", "itu", "ada", "saya", "aku",
@@ -42,18 +111,98 @@ public final class SimilarityScorer {
     }
 
     public static double score(Report a, Report b) {
+        return analyze(a, b).getTotalScore();
+    }
+
+    public static MatchAnalysis analyze(Report a, Report b) {
+        if (a == null || b == null) {
+            return new MatchAnalysis(0, 0, 0, 0, 0, 0, -1, false, Collections.emptyList());
+        }
         Report lost = Report.TYPE_LOST.equals(a.getType()) ? a : b;
-        Report found = Report.TYPE_FOUND.equals(a.getType()) ? b : a;
+        Report found = (lost == a) ? b : a;
 
         double category = categorySimilarity(lost.getCategory(), found.getCategory());
-        double color = colorSimilarity(resolveColor(lost), resolveColor(found));
+        String lostColor = resolveColor(lost);
+        String foundColor = resolveColor(found);
+        double color = colorSimilarity(lostColor, foundColor);
         double labels = labelSimilarity(lost.getMlLabels(), found.getMlLabels());
         double text = textSimilarity(reportText(lost), reportText(found));
-        double location = locationSimilarity(
+        double distanceKm = computeDistanceKm(
                 lost.getLatitude(), lost.getLongitude(),
                 found.getLatitude(), found.getLongitude());
+        double location = locationSimilarityFromDistance(distanceKm);
 
-        return 0.30 * category + 0.20 * color + 0.25 * labels + 0.15 * text + 0.10 * location;
+        double total = 0.30 * category + 0.20 * color + 0.25 * labels + 0.15 * text + 0.10 * location;
+
+        boolean hasLostVisual = hasVisualData(lost);
+        boolean hasFoundVisual = hasVisualData(found);
+        boolean hasBothPhotos = hasLostVisual && hasFoundVisual;
+
+        List<String> reasons = new ArrayList<>();
+        if (category >= 0.99) {
+            reasons.add("Kategori sama");
+        } else if (category >= 0.5) {
+            reasons.add("Kategori mirip");
+        }
+        if (lostColor != null && foundColor != null) {
+            if (color >= 0.75) {
+                reasons.add("Warna sama");
+            } else if (color >= 0.60) {
+                reasons.add("Warna mirip");
+            }
+        }
+        if (!toSet(lost.getMlLabels()).isEmpty() && !toSet(found.getMlLabels()).isEmpty() && labels >= 0.35) {
+            reasons.add("Objek foto cocok");
+        }
+        if (!tokenize(reportText(lost)).isEmpty() && !tokenize(reportText(found)).isEmpty() && text >= 0.25) {
+            reasons.add("Deskripsi cocok");
+        }
+        if (distanceKm >= 0 && distanceKm <= 5.0) {
+            reasons.add("Lokasi berdekatan (" + formatDistance(distanceKm) + ")");
+        }
+        if (reasons.isEmpty() && total > 0) {
+            reasons.add("Kemiripan umum");
+        }
+
+        return new MatchAnalysis(total, category, color, labels, text, location,
+                distanceKm, hasBothPhotos, reasons);
+    }
+
+    public static String formatDistance(double km) {
+        if (km < 0) {
+            return "";
+        }
+        if (km < 1.0) {
+            int meters = Math.max(10, (int) (Math.round((km * 1000.0) / 10.0) * 10));
+            return meters + " m";
+        }
+        return String.format(new Locale("id", "ID"), "%.1f km", km);
+    }
+
+    private static boolean hasVisualData(Report report) {
+        boolean hasUrl = report.getPhotoUrl() != null && !report.getPhotoUrl().trim().isEmpty();
+        boolean hasLabels = report.getMlLabels() != null && !report.getMlLabels().isEmpty();
+        return hasUrl || hasLabels;
+    }
+
+    private static double computeDistanceKm(double lat1, double lng1, double lat2, double lng2) {
+        if (lat1 == 0 || lng1 == 0 || lat2 == 0 || lng2 == 0) {
+            return -1;
+        }
+        return haversineKm(lat1, lng1, lat2, lng2);
+    }
+
+    private static double locationSimilarityFromDistance(double km) {
+        if (km < 0) {
+            return 0.5;
+        }
+        if (km <= 1) {
+            return 1;
+        }
+        if (km >= 5) {
+            return 0;
+        }
+        return (5 - km) / 4;
     }
 
     private static String reportText(Report report) {
@@ -167,20 +316,6 @@ public final class SimilarityScorer {
             }
         }
         return tokens;
-    }
-
-    private static double locationSimilarity(double lat1, double lng1, double lat2, double lng2) {
-        if (lat1 == 0 || lng1 == 0 || lat2 == 0 || lng2 == 0) {
-            return 0.5;
-        }
-        double km = haversineKm(lat1, lng1, lat2, lng2);
-        if (km <= 1) {
-            return 1;
-        }
-        if (km >= 5) {
-            return 0;
-        }
-        return (5 - km) / 4;
     }
 
     public static double haversineKm(double lat1, double lng1, double lat2, double lng2) {
