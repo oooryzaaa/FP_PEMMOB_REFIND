@@ -15,7 +15,7 @@ Pelaporan barang hilang &amp; temuan dengan analisis foto on-device (ML Kit), pe
   <img alt="sensors" src="https://img.shields.io/badge/4%20sensor-GPS%20%C2%B7%20Kamera%20%C2%B7%20NFC%20%C2%B7%20Fingerprint-2563EB" />
   <img alt="maps" src="https://img.shields.io/badge/maps-OpenStreetMap%20(osmdroid)-059669" />
   <img alt="ui" src="https://img.shields.io/badge/ui-Dark%20Magenta%20%C2%B7%20Material%203%20%C2%B7%20Nunito-F472B6" />
-  <img alt="tests" src="https://img.shields.io/badge/build-Gradle%209.6%20%C2%B7%206%20Unit%20Tests-16A34A" />
+  <img alt="tests" src="https://img.shields.io/badge/build-Gradle%209.6%20%C2%B7%2013%20Unit%20Tests-16A34A" />
 </p>
 
 <p align="center">
@@ -314,7 +314,7 @@ flowchart TB
 - **Keamanan `verificationAnswer` bersifat demo-grade.** Jawaban verifikasi masih tersimpan pada dokumen `reports` dan secara teknis dapat dibaca klien lain; untuk rilis produksi validasi jawaban wajib dipindah ke Cloud Functions / server tepercaya, dan [firebase/firestore.rules](firebase/firestore.rules) perlu diperketat per field.
 - **Firebase Storage memerlukan paket Blaze.** Jika proyek Firebase belum mengaktifkan Storage, foto tidak gagal total — label ML Kit tetap diekstrak dari foto lokal dan laporan disimpan tanpa `photoUrl` dengan notifikasi yang jelas ke pengguna.
 - **Notifikasi realtime in-app (tanpa FCM push).** Notifikasi berjalan realtime selama aplikasi aktif menggunakan Firestore `SnapshotListener`; push notification background (FCM) dicatat sebagai pengembangan lanjutan (#24).
-- **Keterbatasan fitur visual tertentu terhadap Figma.** Sebagian elemen lanjutan (persentase skor &amp; chip alasan match di detail kandidat #18, chip kategori di form, beberapa state lanjutan Scan NFC/Claim, serta reverse geocoding alamat #23) masih dilacak di GitHub Issues.
+- **Keterbatasan fitur visual tertentu terhadap Figma.** Sebagian elemen lanjutan (chip kategori &amp; prompt NFC di form #17, reverse geocoding alamat #23, serta beberapa state lanjutan Scan NFC/Claim) sedang dalam penyempurnaan di GitHub Issues.
 
 ## Pengujian
 
@@ -324,7 +324,9 @@ flowchart TB
 
 Verifikasi terbaru pada branch `main`:
 - **Build**: `:app:assembleDebug` **BUILD SUCCESSFUL** (Gradle 9.6.0, AGP 9.4.1, compileSdk 37, Java 11).
-- **Unit Test**: `:app:testDebugUnitTest` lulus penuh — [ReportSearchFilterTest.java](app/src/test/java/com/refind/app/ui/report/ReportSearchFilterTest.java) mencakup 6 kasus uji: query kosong/blank, sumber `null`, pencocokan case-insensitive nama &amp; deskripsi, pencocokan kategori/warna/lokasi, pencocokan multi-kata dengan spasi ekstra, serta normalisasi whitespace.
+- **Unit Test (13 kasus uji lulus)**:
+  - [ReportSearchFilterTest.java](app/src/test/java/com/refind/app/ui/report/ReportSearchFilterTest.java) (6 uji): query kosong/blank, sumber `null`, pencocokan case-insensitive nama &amp; deskripsi, pencocokan kategori/warna/lokasi, pencocokan multi-kata dengan spasi ekstra, serta normalisasi whitespace.
+  - [SimilarityScorerTest.java](app/src/test/java/com/refind/app/ml/SimilarityScorerTest.java) (7 uji): skor tinggi &amp; chip alasan otomatis, barang tidak cocok di bawah threshold, skor tanpa foto lebih rendah dari skor dengan foto, simetri urutan argumen, alias warna Indonesia, format jarak meter/km, serta keamanan terhadap `null`.
 - **Uji Perangkat Fisik (PR #27)**: grid aksi cepat Dashboard pada lebar `360dp`, `412dp`, dan skala font `1.3×`, pengambilan foto kamera + fallback izin ditolak ke galeri, filter 5 laporan aktif terbaru (status `RETURNED` tersaring), serta pencarian laporan kombinasi filter *Hilang/Temuan*.
 
 ## Struktur repositori
@@ -336,12 +338,12 @@ FP-PEMMOB/
 │   ├── 01-flow-aplikasi.md          # 8 flowchart + sitemap + state laporan/klaim
 │   ├── 02-database-arsitektur.md    # 6 koleksi Firestore, ERD, arsitektur MVVM, status issue
 │   ├── 03-uiux-design.md            # prinsip desain, rujukan DESIGN.md, wireframe layar
-│   └── figma/                       # logo SVG (refind-logo.svg) + 9 referensi PNG dari Figma
+│   └── figma/                       # logo SVG (refind-logo.svg) + 20 referensi PNG dari Figma
 ├── exports/
 │   ├── ReFind-Rancangan-FP-PEMMOB.pdf   # dokumen rancangan gabungan (69 halaman)
 │   └── ReFind-Rancangan-FP-PEMMOB.docx  # sumber Word rancangan gabungan
 ├── mockups/
-│   ├── refind-mockup.html           # mockup interaktif offline
+│   ├── refind-mockup.html           # mockup interaktif Dark Magenta (offline & Surge)
 │   └── deploy-surge.ps1             # skrip deploy ke https://refind-pemmob.surge.sh
 ├── firebase/
 │   ├── firestore.rules              # aturan akses 6 koleksi Firestore
@@ -355,12 +357,13 @@ FP-PEMMOB/
         │   ├── java/com/refind/app/
         │   │   ├── data/model/      # User, Item, Report, MatchCandidate, Claim, AppNotification
         │   │   ├── data/repository/ # Auth, Item, Report, Match, Claim, Notification Repository
-        │   │   ├── ml/              # ImageFeatureAnalyzer, SimilarityScorer
+        │   │   ├── ml/              # ImageFeatureAnalyzer, SimilarityScorer (+ MatchAnalysis)
         │   │   ├── sensor/          # LocationHelper, NfcHelper, BiometricHelper
         │   │   ├── ui/              # Splash, Main, auth, dashboard, report, maps, notification, profile, item, nfc, claim, common
         │   │   └── util/            # Constants, DateUtils, FirebaseConfig, PhotoPicker, RepositoryCallback, StorageUtils
         │   └── res/                 # layout, drawable, font (Nunito), color, animator, menu, values, xml
         └── test/java/com/refind/app/
+            ├── ml/SimilarityScorerTest.java
             └── ui/report/ReportSearchFilterTest.java
 ```
 
@@ -370,15 +373,16 @@ Ringkasan perbandingan antara rancangan bagian 2 ([docs/](docs/)) dan kondisi ko
 
 | Komponen Rancangan | Implementasi Saat Ini | Status |
 |---|---|---|
-| Flow, ERD, MVVM, &amp; Design System | `docs/01–03`, `DESIGN.md`, `docs/figma/`, `exports/` | Selesai (#13 tertutup) |
+| Flow, ERD, MVVM, &amp; Design System | `docs/01–03`, `DESIGN.md`, `docs/figma/` (20 PNG), `exports/` | Selesai (#1–#11, #13; PR #31) |
 | UI Dark Magenta + Nunito + Nav Pill | Seluruh layout XML, token warna, tipografi, komponen | Selesai (PR #27) |
-| Form Lost/Found + Kamera + Search | `ReportFormActivity`, `PhotoPicker`, `ReportsFragment` + unit test | Aktif diuji (#17, #22) |
-| AI Matching (ML Kit + Scorer) | `ImageFeatureAnalyzer`, `SimilarityScorer`, `MatchRepository` | Kode selesai; tampilan skor detail lanjut di #18 |
+| Mockup Interaktif Dark Magenta | `mockups/refind-mockup.html` (18 layar, live di Surge) | Selesai (PR #29) |
+| AI Matching + Skor % &amp; Chip Alasan | `ImageFeatureAnalyzer`, `SimilarityScorer`, `MatchRepository`, `ReportDetailActivity` + 7 unit test | Selesai (#18; PR #30) |
+| Form Lost/Found + Kamera + Search | `ReportFormActivity`, `PhotoPicker`, `ReportsFragment` + 6 unit test | Penyempurnaan chip/NFC (#17, #22) |
 | GPS &amp; OpenStreetMap (`osmdroid`) | `LocationHelper`, `LocationPickerActivity`, `MapsFragment` | Kode selesai; reverse geocode lanjut di #23 |
 | NFC &amp; Klaim Fingerprint | `NfcHelper`, `BiometricHelper`, `ClaimActivity` + simulasi | Kode selesai; QA HP fisik lanjut di #19, #20 |
-| Setup Firebase &amp; Security Rules | `firebase/*.rules`, `google-services.json.example` | Perlu setup &amp; deploy live (#15, #21) |
+| Setup Firebase &amp; Security Rules | `firebase/*.rules`, `google-services.json.example` | Dikerjakan (#15, #21) |
 | Notifikasi Realtime | Firestore listener in-app + unread dot di bottom nav | In-app selesai; FCM opsional (#24) |
-| QA End-to-End &amp; Laporan Akhir | `assembleDebug` &amp; `testDebugUnitTest` hijau | Persiapan demo &amp; laporan (#25, #26) |
+| QA End-to-End &amp; Laporan Akhir | `assembleDebug` &amp; 13 unit test hijau | Persiapan demo &amp; laporan (#25, #26) |
 
 ## Alur kerja tim dan dokumentasi lain
 

@@ -484,7 +484,7 @@ implementasi, deploy, QA, dan dokumentasi turunan yang perlu PIC masing-masing.
 | ViewModel layer | `ui/**/*ViewModel` | Selesai |
 | Kamera & foto | `util/PhotoPicker`, `FileProvider`, `StorageUtils` | Selesai (fallback non-fatal) |
 | Search laporan & unit test | `ReportViewModel`, `ReportSearchFilterTest` | Selesai (6 unit test lulus) |
-| AI matching | `ml/ImageFeatureAnalyzer`, `SimilarityScorer` | Kode selesai; tampilan skor detail lanjut (#18) |
+| AI matching | `ml/ImageFeatureAnalyzer`, `SimilarityScorer`, `MatchRepository`, `ReportDetailActivity` | Selesai (PR #30: skor %, chip alasan, 7 unit test) |
 | GPS + osmdroid | `sensor/LocationHelper`, `MapView` | Selesai; reverse geocode lanjut (#23) |
 | NFC | `sensor/NfcHelper` | Kode selesai; uji tag fisik belum (#19) |
 | Fingerprint | `sensor/BiometricHelper` | Kode selesai; uji device belum (#20) |
@@ -526,7 +526,7 @@ Checklist lengkap ada di masing-masing issue; tabel ini ringkasannya.
 | 15 | Setup Firebase | Struktur project, `google-services.json.example`, `.gitignore` | Buat project, config, aktifkan Auth/Firestore/Storage, deploy rules, uji | Belum mulai |
 | 16 | Autentikasi | Register/login/logout, simpan profil, cek sesi | Uji dengan Firebase asli, rapikan pesan error | Dikerjakan |
 | 17 | Form Lost/Found | Form, kamera (`PhotoPicker`) + galeri, fallback upload, lokasi, pertanyaan verifikasi | Time picker, chip kategori (Figma), QA state error | Dikerjakan |
-| 18 | AI matching | ML Kit, warna dominan, skor, match + notifikasi | Daftar kandidat + % skor & alasan di detail, unit test, tuning threshold | Dikerjakan |
+| 18 | AI matching | ML Kit, warna dominan, skor %, chip alasan, link kandidat lawan, 7 unit test (`SimilarityScorerTest`) | QA tuning skor dengan data live | Selesai (PR #30) |
 | 19 | NFC | Form barang, tulis tag + simulasi, scan + simulasi | Uji tag fisik, tag read-only, NFC mati, 3 kali gagal | Dikerjakan |
 | 20 | Klaim & fingerprint | 3 percobaan, BiometricPrompt, handover, status returned | Uji device, fallback PIN, cegah klaim ganda, tampilkan status klaim | Dikerjakan |
 | 21 | Keamanan | File rules | Deploy rules, batasi update per field, sembunyikan `verificationAnswer`, uji akses | Belum mulai |
@@ -538,22 +538,19 @@ Checklist lengkap ada di masing-masing issue; tabel ini ringkasannya.
 
 Ringkasan status label:
 
-- **Selesai**: #1, #4, #13.
-- **Belum mulai**: #15, #21, #25 (dan sisa issue Figma #2–#3, #5–#12).
-- **Dikerjakan** (kode tersedia, QA/penyempurnaan belum): #16, #17, #18, #19, #20, #22, #23,
-  #24, #26.
+- **Selesai**: #1–#11, #13, #18.
+- **Belum mulai**: #12 (prototype Figma), #25.
+- **Dikerjakan** (kode tersedia, penyempurnaan/QA berjalan): #15, #16, #17, #19, #20, #21, #22,
+  #23, #24, #26.
 - **Tracking keseluruhan**: issue #14.
 
-### 8.4 Urutan pengerjaan yang disarankan
+### 8.4 Urutan pengerjaan yang disarankan (H-2 menuju 8 Desember)
 
-1. **#15 Setup Firebase** - blocking; tanpa ini semua fitur belum bisa diuji end-to-end.
-2. Sisa Figma P1 (#2–#3, #5–#7, #12) berjalan paralel dengan coding.
-3. Uji **#16 Auth** dan **#17 Form** di device.
-4. **#19 NFC** dan **#20 Klaim/fingerprint** di HP fisik.
-5. **#18 AI matching**, **#22 Feed/detail/peta**, **#23 GPS**, **#24 Notifikasi**.
-6. **#21 Keamanan** sebelum demo.
-7. **#25 QA/demo** dan **#26 Dokumentasi / laporan akhir**.
-8. Sisa Figma P2 (#8–#10), terakhir P3 (#11).
+1. **#15 & #21 Firebase Storage + Rules** (Alfa) — finalisasi keputusan Storage (Blaze / alternatif) dan ketatkan `firestore.rules`.
+2. **#17 & #23 Form & Dashboard polish** (Erlinda) — kategori chip, pertanyaan NFC pada form temuan, isi field `address`, avatar Dashboard.
+3. **#12 Prototype Figma** — sambungkan garis klik antar layar P1 di tab Prototype Figma.
+4. **#19 NFC** dan **#20 Klaim/fingerprint** — uji langsung di HP fisik (2 akun).
+5. **#25 QA/demo** dan **#26 Dokumentasi final** — uji end-to-end, rekam video demo, APK final, dan regenerate ekspor DOCX/PDF.
 
 ### 8.5 Kesimpulan bagian 2
 
