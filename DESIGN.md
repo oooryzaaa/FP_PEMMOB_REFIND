@@ -144,15 +144,15 @@ them from the components above and the patterns of the designed screens.
 | Dashboard empty | same | `docs/figma/dashboard-kosong.png` | empty state card with logo, glossy "Lapor barang hilang", secondary "Lapor temuan", NFC tip card |
 | Form laporan hilang | `activity_report_form.xml` | `docs/figma/form-laporan-hilang.png` | photo optional (camera + gallery), name, category chips, warna (opsional), deskripsi (opsional), waktu, lokasi row; sticky glossy "Kirim laporan" |
 | Form laporan error | same | `docs/figma/form-laporan-hilang-error.png` | error state on Nama barang and Kategori |
-| Form laporan temuan | same | code only | starts with "Barang punya stiker NFC?" (yes -> NFC scan); photo required; adds verification question + answer |
+| Form laporan temuan | same | `docs/figma/form-laporan-temuan.png` | starts with "Barang punya stiker NFC?" (yes -> NFC scan); photo recommended; adds verification question + answer |
 | Detail kandidat | `activity_report_detail.xml` | `docs/figma/detail-kandidat.png` | match score card (big % + reason chips), photos side by side, map with 2 pins + distance, finder row without personal data, note about verification, outline "Bukan milikku" + glossy "Ini barangku" |
-| Detail kandidat tanpa foto | same | `docs/figma/detail-kandidat-tanpa-foto.png` | finder photo replaced by category icon + "Penemu tidak menyertakan foto"; reasons from text + location only. Score must be LOWER than with photo (the Figma frame still shows 87% — that is a known mistake) |
-| Pilih lokasi | `activity_location_picker.xml` | code only | full map, pin default from GPS, draggable; for Lost ask "Apakah barang hilang di lokasi ini?"; permission denied -> pin at ITS (-7.2819, 112.7951) |
-| Scan NFC | `activity_nfc_scan.xml` | code only | states: ready (pulsing circle + "Dekatkan HP ke stiker"), success (owner data + "Lanjut"), failed (retry, max 3, then "Buat laporan temuan") |
-| Klaim | `activity_claim.xml` | code only | question from finder, answer input, "Sisa percobaan: n", states waiting / wrong / rejected |
-| Serah terima | in `activity_claim.xml` / detail | code only | item summary, fingerprint prompt, fallback PIN, success -> chip Returned |
-| Login / Register | `activity_login.xml`, `activity_register.xml` | code only | vertical logo, inputs, glossy "Masuk" / "Daftar" |
-| Laporan, Notifikasi, Profil, Barang saya | fragments / activities | code only | list of compact cards, empty state for each |
+| Detail kandidat tanpa foto | same | `docs/figma/detail-kandidat-tanpa-foto.png` | finder photo replaced by category icon + "Penemu tidak menyertakan foto"; reasons from text + location only. Score is lower (72%) than with photo (87%) |
+| Pilih lokasi | `activity_location_picker.xml` | `docs/figma/pilih-lokasi.png` | full map, pin default from GPS, draggable; for Lost ask "Apakah barang hilang di lokasi ini?"; permission denied -> pin at ITS (-7.2819, 112.7951) |
+| Scan NFC | `activity_nfc_scan.xml` | `docs/figma/scan-nfc.png` | states: ready (pulsing circle + "Dekatkan HP ke stiker"), success (owner data + "Lanjut"), failed (retry, max 3, then "Buat laporan temuan") |
+| Klaim | `activity_claim.xml` | `docs/figma/klaim-verifikasi.png` | question from finder, answer input, "Sisa percobaan: n", states waiting / wrong / rejected |
+| Serah terima | in `activity_claim.xml` / detail | `docs/figma/serah-terima-fingerprint.png` | item summary, fingerprint prompt, fallback PIN, success -> chip Returned |
+| Login / Register | `activity_login.xml`, `activity_register.xml` | `docs/figma/login.png`, `docs/figma/register.png` | vertical logo, inputs, glossy "Masuk" / "Daftar akun" |
+| Laporan, Notifikasi, Profil, Barang saya | fragments / activities | `docs/figma/laporan-pencarian.png`, `docs/figma/notifikasi.png`, `docs/figma/profil.png`, `docs/figma/barang-saya-nfc.png` | list of compact cards, search bar in Laporan, empty state for each |
 | Splash | `activity_splash.xml` | code only | vertical logo on `background` |
 
 Design system overview: `docs/figma/gsm.png`. Component sheet: `docs/figma/komponen-mobile.png`.

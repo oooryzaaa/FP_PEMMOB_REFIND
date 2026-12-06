@@ -116,8 +116,37 @@ Referensi layar dari Figma (`docs/figma/`) yang menjadi acuan implementasi UI Da
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/figma/detail-kandidat.png" alt="Detail kandidat kecocokan dengan foto" width="280" /><br/><sub>Detail kandidat: informasi kecocokan, foto barang, dan aksi klaim / bukan milikku</sub></td>
-    <td align="center" width="50%"><img src="docs/figma/detail-kandidat-tanpa-foto.png" alt="Detail kandidat tanpa foto" width="280" /><br/><sub>Detail kandidat (tanpa foto): placeholder terstruktur tetap konsisten saat foto kosong</sub></td>
+    <td align="center" width="50%"><img src="docs/figma/detail-kandidat.png" alt="Detail kandidat kecocokan dengan foto" width="280" /><br/><sub>Detail kandidat: skor AI 87%, perbandingan foto, jarak 120 m, dan aksi klaim</sub></td>
+    <td align="center" width="50%"><img src="docs/figma/detail-kandidat-tanpa-foto.png" alt="Detail kandidat tanpa foto" width="280" /><br/><sub>Detail kandidat (tanpa foto): skor turun ke 72% berbasis teks &amp; lokasi</sub></td>
+  </tr>
+</table>
+
+**Alur penemu, sensor GPS, NFC, klaim, dan fingerprint (Prioritas 1).**
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/figma/form-laporan-temuan.png" alt="Form laporan temuan dengan opsi NFC dan pertanyaan verifikasi" width="235" /><br/><sub>Form temuan: opsi NFC &amp; pertanyaan rahasia</sub></td>
+    <td align="center" width="33%"><img src="docs/figma/pilih-lokasi.png" alt="Pilih lokasi OpenStreetMap dengan pin GPS" width="235" /><br/><sub>Pilih lokasi: peta gelap &amp; pin GPS ITS</sub></td>
+    <td align="center" width="33%"><img src="docs/figma/scan-nfc.png" alt="Scan stiker NFC dengan radar pulse magenta" width="235" /><br/><sub>Scan NFC: pulse magenta &amp; mode simulasi</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/figma/klaim-verifikasi.png" alt="Klaim dan pertanyaan verifikasi 3 percobaan" width="235" /><br/><sub>Klaim: pertanyaan rahasia (maks. 3 kali)</sub></td>
+    <td align="center" width="33%"><img src="docs/figma/serah-terima-fingerprint.png" alt="Serah terima dengan BiometricPrompt dan status Returned" width="235" /><br/><sub>Serah terima: BiometricPrompt &amp; Returned</sub></td>
+    <td align="center" width="33%"><img src="docs/figma/laporan-pencarian.png" alt="Daftar laporan dengan pencarian dan filter" width="235" /><br/><sub>Laporan: pencarian live &amp; filter jenis</sub></td>
+  </tr>
+</table>
+
+**Autentikasi, barang NFC, notifikasi, dan profil (Prioritas 2–3).**
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/figma/login.png" alt="Layar masuk ReFind" width="235" /><br/><sub>Login: autentikasi email &amp; kata sandi</sub></td>
+    <td align="center" width="33%"><img src="docs/figma/register.png" alt="Layar buat akun ReFind" width="235" /><br/><sub>Register: pendaftaran akun baru</sub></td>
+    <td align="center" width="33%"><img src="docs/figma/barang-saya-nfc.png" alt="Daftar barang pribadi dan status stiker NFC" width="235" /><br/><sub>Barang saya: kelola stiker NFC aktif</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/figma/notifikasi.png" alt="Daftar notifikasi realtime dengan unread dot" width="235" /><br/><sub>Notifikasi: alert kecocokan &amp; scan NFC</sub></td>
+    <td align="center" width="50%"><img src="docs/figma/profil.png" alt="Profil pengguna ReFind" width="235" /><br/><sub>Profil: ringkasan barang, laporan &amp; keluar</sub></td>
   </tr>
 </table>
 
