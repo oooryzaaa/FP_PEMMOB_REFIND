@@ -14,6 +14,7 @@ public final class Constants {
     public static final String EXTRA_MATCH_ID = "extra_match_id";
     public static final String EXTRA_ITEM_ID = "extra_item_id";
     public static final String EXTRA_NFC_TAG_ID = "extra_nfc_tag_id";
+    public static final String EXTRA_NFC_SCAN_ONLY = "extra_nfc_scan_only";
     public static final String EXTRA_LATITUDE = "extra_latitude";
     public static final String EXTRA_LONGITUDE = "extra_longitude";
 

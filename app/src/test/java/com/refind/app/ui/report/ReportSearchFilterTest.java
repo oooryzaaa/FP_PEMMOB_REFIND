@@ -50,7 +50,7 @@ public class ReportSearchFilterTest {
     public void matchesCategoryColorAndLocation() {
         assertEquals(Arrays.asList(phone), ReportViewModel.filter(all, "elektronik"));
         assertEquals(Arrays.asList(wallet), ReportViewModel.filter(all, "hitam"));
-        assertEquals(Arrays.asList(phone), ReportViewModel.filter(all, "perpustakaan"));
+        assertEquals(Arrays.asList(phone), ReportViewModel.filter(all, "perpustakaan ITS"));
     }
 
     @Test

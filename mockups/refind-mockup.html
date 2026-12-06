@@ -564,6 +564,10 @@
     background: linear-gradient(135deg, var(--glossy-top), var(--glossy-bottom));
     display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 22px; flex: none;
   }
+  .avatar-circle.header-avatar {
+    width: 48px; height: 48px; padding: 0; border: 1px solid var(--primary);
+    background: var(--surface); color: var(--primary); font-size: 17px; cursor: pointer;
+  }
 
   .toggle {
     width: 46px; height: 26px; border-radius: 999px; background: var(--border);
@@ -962,6 +966,7 @@
     search: '',
     formCategory: 'Dompet',
     formName: 'Dompet hitam',
+    formAddress: 'Perpustakaan pusat',
     formError: false,
     formPhotoPicked: false,
     detailNoPhoto: false,
@@ -1059,10 +1064,13 @@
               <div style="font-size:13px;color:var(--text-sec);margin-top:2px">Ada 1 kandidat cocok untuk barangmu</div>
             </div>
           </div>
-          <button class="bell-circle" data-go="notifications" aria-label="Notifikasi">
-            ${ICONS.bell}
-            ${unreadCount() > 0 ? '<span class="dot"></span>' : ''}
-          </button>
+          <div class="row" style="gap:8px;flex:none">
+            <button class="bell-circle" data-go="notifications" aria-label="Notifikasi">
+              ${ICONS.bell}
+              ${unreadCount() > 0 ? '<span class="dot"></span>' : ''}
+            </button>
+            <button class="avatar-circle header-avatar" data-go="profile" aria-label="Profil">O</button>
+          </div>
         </div>
 
         <div class="card highlight" style="padding:18px;margin-bottom:4px">
@@ -1114,7 +1122,10 @@
               <div style="font-size:13px;color:var(--text-sec);margin-top:2px">Belum ada laporan aktif</div>
             </div>
           </div>
-          <button class="bell-circle" data-go="notifications" aria-label="Notifikasi">${ICONS.bell}</button>
+          <div class="row" style="gap:8px;flex:none">
+            <button class="bell-circle" data-go="notifications" aria-label="Notifikasi">${ICONS.bell}</button>
+            <button class="avatar-circle header-avatar" data-go="profile" aria-label="Profil">O</button>
+          </div>
         </div>
 
         <div class="card center" style="padding:26px 18px 20px">
@@ -1206,6 +1217,10 @@
               </div>
             </div>
           </div>
+          <div class="field">
+            <label>Nama tempat (opsional)</label>
+            <div class="input-box"><input id="inputAddress" type="text" value="${state.formAddress}" placeholder="Contoh: Perpustakaan pusat ITS" /></div>
+          </div>
         </div>
         <div class="sticky-cta">
           <button class="btn-glossy" data-action="submitReport">Kirim laporan</button>
@@ -1241,6 +1256,20 @@
           <div class="chip-wrap">
             ${CATEGORIES.map(c => `<button class="cat-chip ${state.formCategory === c ? 'active' : ''}" data-cat="${c}">${state.formCategory === c ? ICONS.check : ''}${c}</button>`).join('')}
           </div>
+        </div>
+
+        <div class="field">
+          <label>Lokasi kejadian</label>
+          <div class="card clickable" style="padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:0" data-go="picker">
+            <div style="flex:1">
+              <div style="font-size:14.5px;font-weight:700">Perpustakaan pusat lt. 2</div>
+              <span class="text-btn" style="font-size:13px;display:inline-block;margin-top:4px">Ubah lokasi</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Nama tempat (opsional)</label>
+          <div class="input-box"><input id="inputAddress" type="text" value="${state.formAddress}" placeholder="Contoh: Perpustakaan pusat ITS" /></div>
         </div>
 
         <div class="card" style="border-color:rgba(252,211,77,.35);background:rgba(58,42,16,.28)">
@@ -1732,6 +1761,9 @@
     }
     if (e.target.id === 'inputItemName') {
       state.formName = e.target.value;
+    }
+    if (e.target.id === 'inputAddress') {
+      state.formAddress = e.target.value;
     }
     if (e.target.id === 'claimInput') {
       state.claimAnswer = e.target.value;
