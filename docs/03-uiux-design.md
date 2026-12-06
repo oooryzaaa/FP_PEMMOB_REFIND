@@ -4,8 +4,9 @@
 
 1. **Cepat dipakai saat panik** — aksi utama "Lapor Hilang" dan "Scan NFC" selalu ≤ 2 tap dari
    Dashboard.
-2. **Jelas status barang** — setiap laporan punya badge warna: `HILANG` (merah), `TEMUAN`
-   (hijau), `MATCHED` (kuning), `RETURNED` (abu).
+2. **Jelas status barang** — setiap laporan punya chip status *subtle bubble* (lihat `DESIGN.md`):
+   `Hilang` (merah `#FCA5A5`), `Temuan`/`Aktif` (biru `#93C5FD`), `Ada kandidat` (kuning `#FCD34D`),
+   `Diklaim` (ungu `#C4B5FD`), `Returned` (hijau `#86EFAC`).
 3. **Satu tugas per layar** — form dibuat bertahap, tidak menumpuk semua field sekaligus.
 4. **Percaya tapi terverifikasi** — klaim selalu lewat pertanyaan rahasia + fingerprint.
 5. **Ramah satu tangan** — aksi utama di bawah layar, bottom navigation untuk 5 menu utama.
@@ -365,7 +366,8 @@ Jika toggle NFC aktif → setelah simpan, minta tap tag → tulis NDEF → updat
 
 ## 6. Aksesibilitas
 
-- Kontras teks minimal 4.5:1 (primary `#0F766E` di atas putih lolos AA).
+- Kontras teks minimal 4.5:1 (`#F7EEF8` dan `#F472B6` di atas permukaan gelap `#170E1A`/`#251829`
+  lolos AA).
 - Target sentuh minimal 48×48dp.
 - Semua ikon punya `contentDescription`; input punya label yang terhubung (`labelFor`).
 - Ukuran teks mengikuti `sp`, layout pakai `ScrollView` agar tidak terpotong saat font besar.
@@ -394,6 +396,7 @@ Jika toggle NFC aktif → setelah simpan, minta tap tag → tulis NDEF → updat
 | Item kartu laporan | `item_report.xml` | `ReportAdapter` |
 | Item notifikasi | `item_notification.xml` | `NotificationAdapter` |
 | Item barang | `item_item.xml` | `ItemAdapter` |
+| Bottom sheet sumber foto | `sheet_photo_source.xml` | `PhotoPicker` |
 
 Mockup interaktif semua layar:
 - Live: https://refind-pemmob.surge.sh

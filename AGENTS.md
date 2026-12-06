@@ -28,11 +28,15 @@
 - NFC (Ndef/NdefFormatable) + BiometricPrompt.
 - ViewBinding, Material 3, Glide, RecyclerView.
 
-## Status terakhir (1 Desember 2026)
+## Status terakhir (6 Desember 2026)
 
-- `gradlew.bat :app:assembleDebug` sukses.
-- Kode fitur inti sudah ada: auth, form Lost/Found, AI matching, NFC, claim/fingerprint,
-  feed/detail/peta, notifikasi in-app, items, profile.
+- PR #27 (`feat/ui-figma-gsm`) sudah di-merge ke `main`: seluruh layar di-restyle ke design
+  system Dark Magenta + Nunito (`DESIGN.md`), tambah `PhotoPicker` (kamera + galeri + EXIF +
+  fallback upload non-fatal), perbaikan Dashboard (5 laporan aktif terbaru + grid seragam), dan
+  pencarian laporan + `ReportSearchFilterTest`.
+- `gradlew.bat :app:assembleDebug` dan `gradlew.bat :app:testDebugUnitTest` sukses.
+- Kode fitur inti sudah ada: auth, form Lost/Found + kamera, AI matching, NFC, claim/fingerprint,
+  feed/search/detail/peta, notifikasi in-app + unread dot, items, profile.
 - Firebase asli belum dikonfigurasi: `app/google-services.json` belum ada; Splash menampilkan
   dialog konfigurasi.
 - `local.properties`, `google-services.json`, `.commandcode/`, dan build output tidak di-commit.
@@ -40,9 +44,12 @@
 
 ## Dokumen dan artefak
 
+- `README.md` - halaman utama repositori (format lengkap + galeri desain Figma + tim).
+- `DESIGN.md` & `docs/figma/` - source of truth UI Dark Magenta + logo SVG & referensi PNG.
+- `CLAUDE.md` - entry point konteks proyek untuk coding agent.
 - `docs/01-flow-aplikasi.md` - 8 flow + sitemap + status.
 - `docs/02-database-arsitektur.md` - Firestore, ERD, arsitektur MVVM, status implementasi + issue.
-- `docs/03-uiux-design.md` - design system + wireframe.
+- `docs/03-uiux-design.md` - prinsip desain, rujukan `DESIGN.md`, wireframe, pemetaan XML.
 - `exports/ReFind-Rancangan-FP-PEMMOB.docx` dan `.pdf` - gabungan 3 dokumen + lampiran diagram
   (PDF 69 halaman).
 - `mockups/refind-mockup.html` - mockup interaktif.
@@ -50,7 +57,7 @@
 
 ## Manajemen tugas (GitHub)
 
-- Issues terbuka: Figma #1-#13 (11 layar + prototype + DESIGN.md), aplikasi #15-#26, tracking #14.
+- Issues: Figma #1-#13 (#1, #4, #13 selesai), aplikasi #15-#26, tracking #14.
 - Label: `figma`, `aplikasi`, `prototype`, `documentation`, `qa`, `setup`,
   `prioritas-1/2/3`, `status-belum-mulai/dikerjakan/perlu-revisi/selesai`.
 - Milestone: `FP PEMMOB`, deadline 8 Desember 2026.
@@ -65,10 +72,11 @@
    deploy rules.
 2. Uji #16 auth dan #17 form di device.
 3. #19 NFC dan #20 fingerprint di HP fisik (mode simulasi tersedia untuk emulator).
-4. #21 keamanan: deploy rules, batasi update, sembunyikan `verificationAnswer`.
-5. #25 QA/demo: data demo, uji end-to-end, video, APK final.
-6. #13 DESIGN.md dari Figma dan #26 laporan akhir.
-- Figma P1 #1-#7 dan #12 masih belum mulai.
+4. #18 tampilan skor/alasan di detail kandidat, #22/#23 jarak & reverse geocode `address`.
+5. #21 keamanan: deploy rules, batasi update, sembunyikan `verificationAnswer`.
+6. #25 QA/demo: data demo, uji end-to-end, video, APK final.
+7. #26 laporan akhir & regenerate ekspor dokumen bila diperlukan.
+- Sisa Figma P1: #2-#3, #5-#7, #12 masih belum mulai.
 
 ## Keputusan teknis dan batasan
 
