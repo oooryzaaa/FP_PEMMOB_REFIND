@@ -213,7 +213,7 @@ erDiagram
 | `photoUrl` | string? | Storage URL |
 | `nfcTagId` | string? | terisi jika laporan dari scan NFC |
 | `latitude`, `longitude` | number | koordinat pin |
-| `address` | string? | alamat hasil reverse geocode (opsional) |
+| `address` | string? | nama tempat/alamat dari reverse geocode atau input pengguna (opsional, digunakan untuk pencarian lokasi) |
 | `occurredAt` | number | waktu kejadian |
 | `verificationQuestion` | string? | **khusus FOUND**: pertanyaan rahasia |
 | `verificationAnswer` | string? | **khusus FOUND**: jawaban rahasia |
@@ -531,7 +531,7 @@ Checklist lengkap ada di masing-masing issue; tabel ini ringkasannya.
 | 20 | Klaim & fingerprint | 3 percobaan, BiometricPrompt, handover, status returned | Uji device, fallback PIN, cegah klaim ganda, tampilkan status klaim | Dikerjakan |
 | 21 | Keamanan | File rules | Deploy rules, batasi update per field, sembunyikan `verificationAnswer`, uji akses | Belum mulai |
 | 22 | Feed/detail/peta | Feed + filter + search + unit test, dashboard 5 laporan aktif, detail + peta, marker | Jarak laporan, loading/empty lengkap, daftar kandidat, uji offline | Dikerjakan |
-| 23 | GPS/lokasi | FusedLocation, picker, fallback ITS | Reverse geocode alamat (agar field `address` terisi & bisa dicari), uji izin ditolak/GPS mati | Dikerjakan |
+| 23 | GPS/lokasi | FusedLocation, picker, fallback ITS | Reverse geocode mengisi `address` dan dapat diedit; uji izin ditolak/GPS mati | Dikerjakan |
 | 24 | Notifikasi | In-app realtime, unread dot nav, mark all read, buka detail | Badge angka, FCM opsional, tandai satu dibaca, uji background | Dikerjakan |
 | 25 | QA & demo | Build & unit test sukses, README | Test matrix, data demo, uji end-to-end, video, APK final | Belum mulai |
 | 26 | Dokumentasi | Flow, database, UI/UX, `DESIGN.md` (#13), mockup, CONTRIBUTING, README | Regenerate ekspor final & laporan akhir | Dikerjakan |

@@ -34,6 +34,7 @@ public class NfcScanActivity extends AppCompatActivity {
     private ObjectAnimator pulse;
     private ItemRepository itemRepository;
     private NfcAdapter nfcAdapter;
+    private boolean scanOnly;
     private PendingIntent nfcPendingIntent;
     private IntentFilter[] nfcFilters;
 
@@ -44,6 +45,7 @@ public class NfcScanActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         startPulse();
         itemRepository = new ItemRepository();
+        scanOnly = getIntent().getBooleanExtra(Constants.EXTRA_NFC_SCAN_ONLY, false);
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnSimulate.setOnClickListener(v -> showSimulationDialog());
@@ -101,6 +103,13 @@ public class NfcScanActivity extends AppCompatActivity {
         }
         binding.progress.setVisibility(View.VISIBLE);
         String cleanId = tagId.trim();
+        if (scanOnly) {
+            Intent result = new Intent();
+            result.putExtra(Constants.EXTRA_NFC_TAG_ID, cleanId);
+            setResult(RESULT_OK, result);
+            finish();
+            return;
+        }
         itemRepository.getItemByNfcTag(cleanId, new RepositoryCallback<Item>() {
             @Override
             public void onSuccess(Item data) {

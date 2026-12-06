@@ -41,6 +41,70 @@
             android:paddingHorizontal="@dimen/screen_margin"
             android:paddingBottom="@dimen/section_gap">
 
+            <LinearLayout
+                android:id="@+id/groupNfc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nfc_found_prompt"
+                    android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/nfc_found_hint"
+                    android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupNfc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:selectionRequired="false"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipNfcYes"
+                        style="@style/Widget.ReFind.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/yes" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipNfcNo"
+                        style="@style/Widget.ReFind.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/no" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanNfc"
+                    style="@style/Widget.ReFind.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/scan_found_nfc"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvNfcStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
+                    android:textColor="@color/status_active_text"
+                    android:visibility="gone" />
+            </LinearLayout>
+
             <TextView
                 style="@style/Widget.ReFind.InputLabel"
                 android:layout_marginTop="8dp"
@@ -102,18 +166,12 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/category" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilCategory"
-                style="@style/Widget.ReFind.TextInputLayout.Dropdown"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCategory"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/etCategory"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
+                android:layout_height="wrap_content"
+                app:selectionRequired="false"
+                app:singleSelection="true" />
 
             <TextView
                 style="@style/Widget.ReFind.InputLabel"
@@ -237,6 +295,26 @@
                     android:layout_height="wrap_content"
                     android:text="@string/pick_location" />
             </LinearLayout>
+
+            <TextView
+                style="@style/Widget.ReFind.InputLabel"
+                android:layout_marginTop="16dp"
+                android:text="@string/location_name" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilAddress"
+                style="@style/Widget.ReFind.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/location_name_hint"
+                    android:inputType="textCapSentences"
+                    android:maxLines="2" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
                 android:id="@+id/groupVerification"

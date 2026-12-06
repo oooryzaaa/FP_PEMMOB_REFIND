@@ -24,6 +24,7 @@ import com.refind.app.ui.report.ReportDetailActivity;
 import com.refind.app.ui.report.ReportFormActivity;
 import com.refind.app.util.Constants;
 
+import java.util.Locale;
 
 public class DashboardFragment extends Fragment {
 
@@ -59,10 +60,15 @@ public class DashboardFragment extends Fragment {
         binding.btnEmptyLost.setOnClickListener(v -> openForm(Report.TYPE_LOST));
         binding.btnEmptyFound.setOnClickListener(v -> openForm(Report.TYPE_FOUND));
         binding.btnNotifications.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_notifications));
+        binding.tvAvatar.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_profile));
         binding.tvSeeAll.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_reports));
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user != null) {
+            String displayName = user.getDisplayName();
+            if (displayName != null && !displayName.trim().isEmpty()) {
+                setAvatarInitial(displayName);
+            }
             viewModel.start(user.getUid());
         }
 
@@ -87,8 +93,16 @@ public class DashboardFragment extends Fragment {
         viewModel.getUserName().observe(getViewLifecycleOwner(), name -> {
             if (name != null && !name.isEmpty()) {
                 binding.tvGreeting.setText(getString(R.string.hello) + ", " + name + " 👋");
+                setAvatarInitial(name);
             }
         });
+    }
+
+    private void setAvatarInitial(String name) {
+        String trimmed = name.trim();
+        if (!trimmed.isEmpty()) {
+            binding.tvAvatar.setText(trimmed.substring(0, 1).toUpperCase(Locale.ROOT));
+        }
     }
 
     private void openForm(String type) {

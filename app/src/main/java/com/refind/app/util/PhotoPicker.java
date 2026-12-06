@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -62,6 +63,8 @@ public final class PhotoPicker {
     private static final String STATE_KEY = "com.refind.app.PhotoPicker";
     private static final String STATE_PENDING_URI = "pendingCameraUri";
     private static final String PHOTO_DIR = "photos";
+    private static final String PERMISSION_PREFS = "photo_picker_permissions";
+    private static final String CAMERA_REQUEST_COUNT = "camera_request_count";
 
     private final AppCompatActivity activity;
     private final Listener listener;
@@ -96,6 +99,7 @@ public final class PhotoPicker {
         permissionLauncher = activity.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> {
                     if (Boolean.TRUE.equals(granted)) {
+                        resetCameraRequestCount();
                         launchCamera();
                     } else {
                         onCameraDenied();
@@ -159,8 +163,13 @@ public final class PhotoPicker {
         }
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED) {
+            resetCameraRequestCount();
             launchCamera();
         } else {
+            SharedPreferences preferences = activity.getSharedPreferences(
+                    PERMISSION_PREFS, AppCompatActivity.MODE_PRIVATE);
+            int requestCount = preferences.getInt(CAMERA_REQUEST_COUNT, 0);
+            preferences.edit().putInt(CAMERA_REQUEST_COUNT, requestCount + 1).apply();
             permissionLauncher.launch(Manifest.permission.CAMERA);
         }
     }
@@ -189,7 +198,10 @@ public final class PhotoPicker {
     private void onCameraDenied() {
         View root = activity.findViewById(android.R.id.content);
         boolean canAskAgain = activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA);
-        if (canAskAgain) {
+        int requestCount = activity.getSharedPreferences(
+                PERMISSION_PREFS, AppCompatActivity.MODE_PRIVATE)
+                .getInt(CAMERA_REQUEST_COUNT, 0);
+        if (canAskAgain || requestCount <= 1) {
             Snackbar.make(root, R.string.camera_permission_denied, Snackbar.LENGTH_LONG)
                     .setAction(R.string.add_photo, v -> openGallery())
                     .show();
@@ -199,6 +211,13 @@ public final class PhotoPicker {
                     .setAction(R.string.open_settings, v -> openAppSettings())
                     .show();
         }
+    }
+
+    private void resetCameraRequestCount() {
+        activity.getSharedPreferences(PERMISSION_PREFS, AppCompatActivity.MODE_PRIVATE)
+                .edit()
+                .remove(CAMERA_REQUEST_COUNT)
+                .apply();
     }
 
     private void openAppSettings() {

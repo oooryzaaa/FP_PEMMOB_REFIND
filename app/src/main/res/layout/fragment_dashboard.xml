@@ -50,6 +50,20 @@
                 style="@style/Widget.ReFind.IconButton"
                 android:contentDescription="@string/notifications_title"
                 android:src="@drawable/ic_notifications" />
+
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_avatar"
+                android:clickable="true"
+                android:contentDescription="@string/profile_title"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:text="@string/avatar_fallback"
+                android:textAppearance="@style/TextAppearance.ReFind.Title"
+                android:textColor="@color/primary" />
         </LinearLayout>
 
         <!-- Candidate highlight: the ONE glossy action when there are matches -->

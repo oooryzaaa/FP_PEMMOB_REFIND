@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="report_categories">
+        <item>Dompet</item>
+        <item>Kunci</item>
+        <item>Elektronik</item>
+        <item>Tas</item>
+        <item>Botol</item>
+        <item>Lainnya</item>
+    </string-array>
+</resources>

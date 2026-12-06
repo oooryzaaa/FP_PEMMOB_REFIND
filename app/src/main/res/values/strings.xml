@@ -31,6 +31,7 @@
 
     <!-- Dashboard -->
     <string name="hello">Halo</string>
+    <string name="avatar_fallback">R</string>
     <string name="dashboard_sub">Yuk, cek kabar barang-barangmu hari ini.</string>
     <string name="stat_active">Laporan aktif</string>
     <string name="stat_match">Kandidat match</string>
@@ -104,6 +105,8 @@
     <string name="item_name">Nama barang</string>
     <string name="item_name_hint">Contoh: Dompet hitam</string>
     <string name="category">Kategori</string>
+    <string name="location_name">Nama tempat (opsional)</string>
+    <string name="location_name_hint">Contoh: Perpustakaan pusat ITS</string>
     <string name="color">Warna (opsional)</string>
     <string name="color_hint">Contoh: Hitam</string>
     <string name="description">Deskripsi</string>
@@ -125,6 +128,12 @@
     <string name="location_saved">Lokasi disimpan</string>
     <string name="required_fields">Nama, kategori, deskripsi, dan lokasi wajib diisi</string>
     <string name="verification_required">Pertanyaan dan jawaban verifikasi wajib diisi untuk laporan temuan</string>
+    <string name="nfc_found_prompt">Barang punya stiker NFC?</string>
+    <string name="nfc_found_hint">Pindai stikernya agar pemilik lebih cepat dihubungi.</string>
+    <string name="scan_found_nfc">Pindai stiker NFC</string>
+    <string name="nfc_tag_attached">Stiker NFC berhasil ditambahkan ke laporan.</string>
+    <string name="yes">Ya</string>
+    <string name="no">Tidak</string>
 
     <!-- Detail -->
     <string name="detail_title">Detail laporan</string>
