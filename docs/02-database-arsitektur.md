@@ -502,16 +502,16 @@ Filter label:
 | # | Layar / tugas | Prioritas | State yang harus ada | Status |
 |---|---|---|---|---|
 | 1 | Form laporan - hilang | P1 | Kosong, terisi, error field wajib | Selesai |
-| 2 | Form laporan - temuan | P1 | Pilihan NFC, terisi, error | Belum mulai |
-| 3 | Pilih lokasi | P1 | Izin ditolak, pin dipindah | Belum mulai |
-| 4 | Detail kandidat | P1 | Kecocokan tinggi, tanpa foto | Selesai |
-| 5 | Scan NFC | P1 | Siap, berhasil, gagal (3 kali) | Belum mulai |
-| 6 | Klaim - pertanyaan verifikasi | P1 | Menunggu, salah, ditolak | Belum mulai |
-| 7 | Serah terima - fingerprint | P1 | Menunggu, gagal PIN, sukses Returned | Belum mulai |
-| 8 | Login dan register | P2 | Error login, data belum valid | Belum mulai |
-| 9 | Barang saya + daftarkan NFC | P2 | Kosong, berhasil tulis, gagal | Belum mulai |
-| 10 | Notifikasi | P2 | Ada notifikasi, kosong | Belum mulai |
-| 11 | Profil | P3 | Default | Belum mulai |
+| 2 | Form laporan - temuan | P1 | Pilihan NFC, terisi, error | Selesai |
+| 3 | Pilih lokasi | P1 | Izin ditolak, pin dipindah | Selesai |
+| 4 | Detail kandidat | P1 | Kecocokan tinggi (87%), tanpa foto (72%) | Selesai |
+| 5 | Scan NFC | P1 | Siap, berhasil, gagal (3 kali) | Selesai |
+| 6 | Klaim - pertanyaan verifikasi | P1 | Menunggu, salah, ditolak | Selesai |
+| 7 | Serah terima - fingerprint | P1 | Menunggu, gagal PIN, sukses Returned | Selesai |
+| 8 | Login dan register | P2 | Error login, data belum valid | Selesai |
+| 9 | Barang saya + daftarkan NFC | P2 | Kosong, berhasil tulis, gagal | Selesai |
+| 10 | Notifikasi | P2 | Ada notifikasi, kosong | Selesai |
+| 11 | Profil | P3 | Default | Selesai |
 | 12 | Prototype alur demo | P1 | Alur demo tersambung | Belum mulai |
 | 13 | DESIGN.md dari Figma | P2 | Dokumen lengkap | Selesai (PR #27) |
 
