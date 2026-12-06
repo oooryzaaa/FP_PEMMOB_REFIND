@@ -1,5 +1,7 @@
 package com.refind.app.data.model;
 
+import com.google.firebase.firestore.Exclude;
+
 public class Item {
 
     private String id;
@@ -85,5 +87,19 @@ public class Item {
 
     public void setCreatedAt(long createdAt) {
         this.createdAt = createdAt;
+    }
+
+    /** True when the photo could not be uploaded. Local only: never written to Firestore. */
+    @Exclude
+    private boolean photoUploadFailed;
+
+    @Exclude
+    public boolean isPhotoUploadFailed() {
+        return photoUploadFailed;
+    }
+
+    @Exclude
+    public void setPhotoUploadFailed(boolean photoUploadFailed) {
+        this.photoUploadFailed = photoUploadFailed;
     }
 }

@@ -4,8 +4,6 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -28,8 +26,8 @@ import com.refind.app.sensor.LocationHelper;
 import com.refind.app.ui.maps.LocationPickerActivity;
 import com.refind.app.util.Constants;
 import com.refind.app.util.DateUtils;
+import com.refind.app.util.PhotoPicker;
 
-import java.io.InputStream;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -49,12 +47,10 @@ public class ReportFormActivity extends AppCompatActivity {
     private double longitude = Constants.DEFAULT_LONGITUDE;
     private long occurredAt = System.currentTimeMillis();
 
-    private final ActivityResultLauncher<String> photoPicker = registerForActivityResult(
-            new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) {
-                    loadPhoto(uri);
-                }
-            });
+    private final PhotoPicker photoPicker = new PhotoPicker(this, photo -> {
+        selectedPhoto = photo;
+        binding.ivPhoto.setImageBitmap(photo);
+    });
 
     private final ActivityResultLauncher<Intent> locationPicker = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -89,7 +85,8 @@ public class ReportFormActivity extends AppCompatActivity {
         updateLocationText();
 
         binding.btnBack.setOnClickListener(v -> finish());
-        binding.btnPhoto.setOnClickListener(v -> photoPicker.launch("image/*"));
+        binding.btnPhoto.setOnClickListener(v -> photoPicker.show());
+        binding.ivPhoto.setOnClickListener(v -> photoPicker.show());
         binding.btnDateTime.setOnClickListener(v -> showDatePicker());
         binding.btnPickLocation.setOnClickListener(v -> {
             Intent intent = new Intent(this, LocationPickerActivity.class);
@@ -112,7 +109,11 @@ public class ReportFormActivity extends AppCompatActivity {
             binding.progress.setVisibility(state.loading ? View.VISIBLE : View.GONE);
             binding.btnSubmit.setEnabled(!state.loading);
             if (state.report != null) {
-                Toast.makeText(this, R.string.report_saved, Toast.LENGTH_SHORT).show();
+                if (state.report.isPhotoUploadFailed()) {
+                    Toast.makeText(this, R.string.photo_upload_failed, Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(this, R.string.report_saved, Toast.LENGTH_SHORT).show();
+                }
                 Intent intent = new Intent(this, ReportDetailActivity.class);
                 intent.putExtra(Constants.EXTRA_REPORT_ID, state.report.getId());
                 startActivity(intent);
@@ -139,19 +140,6 @@ public class ReportFormActivity extends AppCompatActivity {
             binding.tvDateTime.setText(DateUtils.format(occurredAt));
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
                 calendar.get(Calendar.DAY_OF_MONTH)).show();
-    }
-
-    private void loadPhoto(Uri uri) {
-        try {
-            InputStream stream = getContentResolver().openInputStream(uri);
-            selectedPhoto = BitmapFactory.decodeStream(stream);
-            if (stream != null) {
-                stream.close();
-            }
-            binding.ivPhoto.setImageBitmap(selectedPhoto);
-        } catch (Exception e) {
-            Toast.makeText(this, R.string.photo_permission_needed, Toast.LENGTH_SHORT).show();
-        }
     }
 
     private boolean hasLocationPermission() {

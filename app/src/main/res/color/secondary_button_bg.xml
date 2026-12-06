@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Secondary button fill: transparent, primary 12% when pressed (DESIGN.md 5.2). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/primary_12" android:state_pressed="true" />
+    <item android:color="@android:color/transparent" />
+</selector>

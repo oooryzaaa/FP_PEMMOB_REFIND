@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ReFind owl logo, converted from docs/figma/refind-logo.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:pathData="M22,48 L28,16 L46,33 Q60,29 74,33 L92,16 L98,48 Q104,98 60,104 Q16,98 22,48 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="0"
+                android:endY="120"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="@color/glossy_top"
+                    android:offset="0" />
+                <item
+                    android:color="@color/glossy_mid"
+                    android:offset="0.55" />
+                <item
+                    android:color="@color/glossy_bottom"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillAlpha="0.4"
+        android:fillColor="@color/white"
+        android:pathData="M28,38 a20,7 0 1,0 40,0 a20,7 0 1,0 -40,0 Z" />
+    <path
+        android:pathData="M86,74 L106,94"
+        android:strokeColor="@color/text"
+        android:strokeLineCap="round"
+        android:strokeWidth="10" />
+    <path
+        android:fillColor="@color/background"
+        android:pathData="M28,62 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 Z"
+        android:strokeColor="@color/text"
+        android:strokeWidth="5" />
+    <path
+        android:fillColor="@color/background"
+        android:pathData="M62,62 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 Z"
+        android:strokeColor="@color/text"
+        android:strokeWidth="5" />
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M41.5,66 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z" />
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M75.5,66 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z" />
+    <path
+        android:fillColor="@color/status_matched_text"
+        android:pathData="M56.5,80 L63.5,80 L60,86 Z" />
+</vector>

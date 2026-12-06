@@ -54,6 +54,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ViewHolder
         holder.binding.tvName.setText(report.getItemName());
 
         UiUtils.applyReportBadge(holder.binding.tvBadge, report.getType());
+        UiUtils.applyStatusChip(holder.binding.tvStatus, report.getStatus());
         holder.binding.tvMeta.setText(
                 UiUtils.reportMeta(report) + " · " + DateUtils.relative(report.getCreatedAt()));
         holder.binding.tvDescription.setText(report.getDescription());

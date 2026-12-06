@@ -19,13 +19,11 @@ import com.refind.app.data.model.Report;
 import com.refind.app.databinding.FragmentDashboardBinding;
 import com.refind.app.ui.MainActivity;
 import com.refind.app.ui.item.ItemsActivity;
-import com.refind.app.ui.nfc.NfcScanActivity;
 import com.refind.app.ui.report.ReportAdapter;
 import com.refind.app.ui.report.ReportDetailActivity;
 import com.refind.app.ui.report.ReportFormActivity;
 import com.refind.app.util.Constants;
 
-import java.util.List;
 
 public class DashboardFragment extends Fragment {
 
@@ -56,7 +54,10 @@ public class DashboardFragment extends Fragment {
         binding.cardLost.setOnClickListener(v -> openForm(Report.TYPE_LOST));
         binding.cardFound.setOnClickListener(v -> openForm(Report.TYPE_FOUND));
         binding.cardItems.setOnClickListener(v -> startActivity(new Intent(requireContext(), ItemsActivity.class)));
-        binding.cardNfc.setOnClickListener(v -> startActivity(new Intent(requireContext(), NfcScanActivity.class)));
+        binding.cardMap.setOnClickListener(v -> ((MainActivity) requireActivity()).openMaps());
+        binding.btnSeeCandidates.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_reports));
+        binding.btnEmptyLost.setOnClickListener(v -> openForm(Report.TYPE_LOST));
+        binding.btnEmptyFound.setOnClickListener(v -> openForm(Report.TYPE_FOUND));
         binding.btnNotifications.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_notifications));
         binding.tvSeeAll.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_reports));
 
@@ -67,34 +68,27 @@ public class DashboardFragment extends Fragment {
 
         viewModel.getMyReports().observe(getViewLifecycleOwner(), reports -> {
             adapter.submit(reports);
-            binding.tvEmptyReports.setVisibility(
-                    reports == null || reports.isEmpty() ? View.VISIBLE : View.GONE);
-            binding.tvActiveCount.setText(String.valueOf(countActive(reports)));
+            boolean empty = reports == null || reports.isEmpty();
+            binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+            binding.sectionReports.setVisibility(empty ? View.GONE : View.VISIBLE);
+            binding.rvMyReports.setVisibility(empty ? View.GONE : View.VISIBLE);
         });
 
+        viewModel.getActiveCount().observe(getViewLifecycleOwner(),
+                count -> binding.tvActiveCount.setText(String.valueOf(count == null ? 0 : count)));
+
         viewModel.getMatchCount().observe(getViewLifecycleOwner(),
-                count -> binding.tvMatchCount.setText(String.valueOf(count == null ? 0 : count)));
+                count -> {
+                    int value = count == null ? 0 : count;
+                    binding.tvMatchCount.setText(String.valueOf(value));
+                    binding.cardCandidate.setVisibility(value > 0 ? View.VISIBLE : View.GONE);
+                });
 
         viewModel.getUserName().observe(getViewLifecycleOwner(), name -> {
             if (name != null && !name.isEmpty()) {
                 binding.tvGreeting.setText(getString(R.string.hello) + ", " + name + " 👋");
             }
         });
-    }
-
-    private int countActive(List<Report> reports) {
-        if (reports == null) {
-            return 0;
-        }
-        int count = 0;
-        for (Report report : reports) {
-            if (Report.STATUS_ACTIVE.equals(report.getStatus())
-                    || Report.STATUS_MATCHED.equals(report.getStatus())
-                    || Report.STATUS_CLAIMED.equals(report.getStatus())) {
-                count++;
-            }
-        }
-        return count;
     }
 
     private void openForm(String type) {

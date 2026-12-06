@@ -7,7 +7,11 @@ import android.nfc.NfcAdapter;
 import android.nfc.Tag;
 import android.os.Build;
 import android.os.Bundle;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -27,6 +31,7 @@ import com.refind.app.util.RepositoryCallback;
 public class NfcScanActivity extends AppCompatActivity {
 
     private ActivityNfcScanBinding binding;
+    private ObjectAnimator pulse;
     private ItemRepository itemRepository;
     private NfcAdapter nfcAdapter;
     private PendingIntent nfcPendingIntent;
@@ -37,6 +42,7 @@ public class NfcScanActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityNfcScanBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        startPulse();
         itemRepository = new ItemRepository();
 
         binding.btnBack.setOnClickListener(v -> finish());
@@ -116,6 +122,28 @@ public class NfcScanActivity extends AppCompatActivity {
                 Toast.makeText(NfcScanActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    /** NFC ready state pulses (DESIGN.md 7: progress-type loop, max 400ms per beat). */
+    private void startPulse() {
+        pulse = ObjectAnimator.ofPropertyValuesHolder(binding.nfcPulse,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.85f, 1f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.85f, 1f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.35f));
+        pulse.setDuration(400);
+        pulse.setStartDelay(0);
+        pulse.setRepeatCount(ValueAnimator.INFINITE);
+        pulse.setRepeatMode(ValueAnimator.REVERSE);
+        pulse.setInterpolator(new AccelerateDecelerateInterpolator());
+        pulse.start();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pulse != null) {
+            pulse.cancel();
+        }
+        super.onDestroy();
     }
 
     @Override

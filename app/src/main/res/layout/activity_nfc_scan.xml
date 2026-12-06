@@ -1,89 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Scan NFC: ready state with pulsing circle. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
+    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/top_bar_height"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp">
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            style="@style/Widget.ReFind.IconButton"
             android:contentDescription="@string/back"
             android:src="@drawable/ic_back" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="@string/nfc_title"
-            android:textColor="@color/ink"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            style="@style/Widget.ReFind.TopBarTitle"
+            android:text="@string/nfc_title" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="@dimen/section_gap">
 
-        <ImageView
-            android:id="@+id/ivNfc"
-            android:layout_width="170dp"
-            android:layout_height="170dp"
-            android:background="@drawable/bg_icon_circle"
-            android:contentDescription="@string/nfc_title"
-            android:padding="52dp"
-            android:src="@drawable/ic_nfc"
-            app:tint="@color/primary" />
+        <FrameLayout
+            android:layout_width="200dp"
+            android:layout_height="200dp">
+
+            <View
+                android:id="@+id/nfcPulse"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_nfc_pulse" />
+
+            <ImageView
+                android:id="@+id/ivNfc"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_icon_circle"
+                android:contentDescription="@string/nfc_title"
+                android:padding="32dp"
+                android:src="@drawable/ic_contactless"
+                app:tint="@color/primary" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvStatus"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/section_gap"
             android:gravity="center"
             android:text="@string/nfc_instruction"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.ReFind.Title" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="@string/nfc_waiting"
-            android:textColor="@color/muted"
-            android:textSize="11sp" />
+            android:textAppearance="@style/TextAppearance.ReFind.Body"
+            android:textColor="@color/text_secondary" />
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress"
-            style="?android:attr/progressBarStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:visibility="gone" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/section_gap"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/primary"
+            app:trackColor="@color/border" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSimulate"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.ReFind.Button.Secondary"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
-        android:text="@string/simulate_scan"
-        app:cornerRadius="12dp" />
+        android:layout_margin="@dimen/screen_margin"
+        android:text="@string/simulate_scan" />
 </LinearLayout>

@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Floating pill nav (DESIGN.md 5.8): Beranda, Laporan, Scan (center), Notifikasi, Profil.
+     The Scan item only reserves the slot + label; the glossy circle is drawn on top of it. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_dashboard"
-        android:icon="@drawable/ic_dashboard"
-        android:title="@string/dashboard" />
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_home" />
     <item
         android:id="@+id/nav_reports"
         android:icon="@drawable/ic_list"
         android:title="@string/reports_title" />
     <item
-        android:id="@+id/nav_maps"
-        android:icon="@drawable/ic_map"
-        android:title="@string/map_title" />
+        android:id="@+id/nav_scan"
+        android:icon="@android:color/transparent"
+        android:title="@string/nav_scan" />
     <item
         android:id="@+id/nav_notifications"
         android:icon="@drawable/ic_notifications"

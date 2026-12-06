@@ -13,6 +13,7 @@ import com.refind.app.data.repository.MatchRepository;
 import com.refind.app.data.repository.ReportRepository;
 import com.refind.app.util.RepositoryCallback;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardViewModel extends ViewModel {
@@ -21,7 +22,11 @@ public class DashboardViewModel extends ViewModel {
     private final MatchRepository matchRepository = new MatchRepository();
     private final AuthRepository authRepository = new AuthRepository();
 
+    /** Max reports shown in the dashboard "Laporan aktif" section. */
+    public static final int ACTIVE_PREVIEW_LIMIT = 5;
+
     private final MutableLiveData<List<Report>> myReports = new MutableLiveData<>();
+    private final MutableLiveData<Integer> activeCount = new MutableLiveData<>(0);
     private final MutableLiveData<Integer> matchCount = new MutableLiveData<>(0);
     private final MutableLiveData<String> userName = new MutableLiveData<>("");
 
@@ -30,6 +35,11 @@ public class DashboardViewModel extends ViewModel {
 
     public LiveData<List<Report>> getMyReports() {
         return myReports;
+    }
+
+    /** Total ACTIVE + MATCHED reports of the user (not only the ones shown). */
+    public LiveData<Integer> getActiveCount() {
+        return activeCount;
     }
 
     public LiveData<Integer> getMatchCount() {
@@ -44,10 +54,13 @@ public class DashboardViewModel extends ViewModel {
         if (reportRegistration != null) {
             reportRegistration.remove();
         }
-        reportRegistration = reportRepository.listenMyReports(uid, 5, new RepositoryCallback<List<Report>>() {
+        reportRegistration = reportRepository.listenMyActiveReports(uid, new RepositoryCallback<List<Report>>() {
             @Override
             public void onSuccess(List<Report> data) {
-                myReports.postValue(data);
+                // Already newest first; show the latest few, count all of them.
+                int shown = Math.min(ACTIVE_PREVIEW_LIMIT, data.size());
+                myReports.postValue(new ArrayList<>(data.subList(0, shown)));
+                activeCount.postValue(data.size());
             }
 
             @Override

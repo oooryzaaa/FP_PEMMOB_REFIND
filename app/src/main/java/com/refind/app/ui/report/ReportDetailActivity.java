@@ -67,6 +67,7 @@ public class ReportDetailActivity extends AppCompatActivity {
             startActivity(intent);
         });
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
+        binding.btnNotMine.setOnClickListener(v -> finish());
 
         registration = reportRepository.listenReport(reportId, new RepositoryCallback<Report>() {
             @Override
@@ -111,6 +112,7 @@ public class ReportDetailActivity extends AppCompatActivity {
                 && (report.getStatus() == null || Report.STATUS_ACTIVE.equals(report.getStatus())
                 || Report.STATUS_MATCHED.equals(report.getStatus()));
         binding.btnClaim.setVisibility(canClaim ? View.VISIBLE : View.GONE);
+        binding.btnNotMine.setVisibility(canClaim ? View.VISIBLE : View.GONE);
 
         boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
         binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
