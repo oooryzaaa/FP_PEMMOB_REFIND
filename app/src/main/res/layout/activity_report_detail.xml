@@ -40,7 +40,7 @@
             android:paddingHorizontal="@dimen/screen_margin"
             android:paddingBottom="@dimen/section_gap">
 
-            <!-- Match card (shown for MATCHED / CLAIMED) -->
+            <!-- Match card (shown when a MatchCandidate exists or status is MATCHED / CLAIMED) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMatch"
                 style="@style/Widget.ReFind.Card"
@@ -54,40 +54,94 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
                     android:padding="@dimen/card_padding">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
-                            style="@style/Widget.ReFind.StatusChip"
-                            android:background="@drawable/bg_chip_matched"
-                            android:text="@string/match_card_title"
-                            android:textColor="@color/status_matched_text"
-                            app:drawableStartCompat="@drawable/ic_sparkle"
-                            app:drawableTint="@color/status_matched_text" />
-
-                        <TextView
-                            android:id="@+id/tvMatchTitle"
-                            android:layout_width="match_parent"
+                            android:id="@+id/tvMatchScore"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/ai_match_found"
-                            android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+                            android:layout_marginEnd="14dp"
+                            android:textAppearance="@style/TextAppearance.ReFind.Display"
+                            android:textColor="@color/primary" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvMatchTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/ai_match_found"
+                                android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+
+                            <TextView
+                                android:id="@+id/tvMatchSubtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/match_subtitle_details"
+                                android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvMatchScore"
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupReasons"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:textAppearance="@style/TextAppearance.ReFind.Display"
-                        android:textColor="@color/primary" />
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="8dp" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutCounterpart"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvCounterpartLabel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.ReFind.Label"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvCounterpartName"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.ReFind.TitleSmall" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnOpenCounterpart"
+                            style="@style/Widget.ReFind.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/match_open_counterpart" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
