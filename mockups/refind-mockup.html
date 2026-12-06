@@ -3,325 +3,674 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ReFind — UI/UX Mockup</title>
+<title>ReFind — UI/UX Interactive Mockup (Dark Magenta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --primary: #0F766E;
-    --primary-strong: #115E59;
-    --primary-container: #CCFBF1;
-    --secondary: #F59E0B;
-    --bg: #F8FAFC;
-    --surface: #FFFFFF;
-    --ink: #0F172A;
-    --muted: #64748B;
-    --outline: #CBD5E1;
-    --error: #DC2626;
-    --success: #16A34A;
-    --warning: #D97706;
-    --radius: 16px;
+    /* DESIGN.md tokens (source of truth) */
+    --bg: #170E1A;
+    --surface: #251829;
+    --surface-2: #2D1E33;
+    --border: #3A2940;
+    --text: #F7EEF8;
+    --text-sec: #BFAFC4;
+    --primary: #F472B6;
+    --glossy-top: #F25BB0;
+    --glossy-mid: #D81B7A;
+    --glossy-bottom: #9E0F57;
+    --pressed-bottom: #8A0C4C;
+    --error-border: #EF4444;
+    --white: #FFFFFF;
+
+    /* Status chip tokens */
+    --st-active-fg: #93C5FD;
+    --st-active-bg: #1E2A4A;
+    --st-matched-fg: #FCD34D;
+    --st-matched-bg: #3A2A10;
+    --st-claimed-fg: #C4B5FD;
+    --st-claimed-bg: #2E1F4A;
+    --st-returned-fg: #86EFAC;
+    --st-returned-bg: #12301F;
+    --st-error-fg: #FCA5A5;
+    --st-error-bg: #3B1414;
+
+    --radius-card: 16px;
+    --radius-input: 12px;
   }
+
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(1200px 600px at 15% -10%, #123c3a 0%, #0b1220 45%, #070b14 100%);
-    color: #e2e8f0;
+    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 520px at 14% -8%, rgba(216, 27, 122, .26) 0%, rgba(23, 14, 26, 0) 60%),
+      radial-gradient(700px 480px at 88% 12%, rgba(244, 114, 182, .14) 0%, rgba(23, 14, 26, 0) 58%),
+      #0E0811;
+    color: var(--text);
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
+
+  /* Page shell */
   .topbar {
-    display: flex; align-items: center; gap: 16px;
-    padding: 18px 28px; border-bottom: 1px solid rgba(148,163,184,.14);
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(7,11,20,.82); backdrop-filter: blur(12px);
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 28px;
+    border-bottom: 1px solid rgba(244, 114, 182, .14);
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(14, 8, 17, .82);
+    backdrop-filter: blur(14px);
   }
-  .logo {
-    width: 38px; height: 38px; border-radius: 12px;
-    background: linear-gradient(135deg, #14b8a6, #0f766e);
-    display: grid; place-items: center; color: white; font-weight: 800; font-size: 18px;
-    box-shadow: 0 6px 18px rgba(20,184,166,.35);
+  .brand-logo { width: 38px; height: 38px; display: grid; place-items: center; flex: none; }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+  .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--text-sec); letter-spacing: .01em; }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .pill-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    color: var(--primary);
+    border: 1px solid rgba(244, 114, 182, .35);
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(244, 114, 182, .12);
+    text-decoration: none;
   }
-  .brand { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-  .brand small { display:block; font-size: 11px; font-weight: 500; color: #94a3b8; letter-spacing: .02em; }
-  .badge-demo {
-    margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .08em;
-    color: #5eead4; border: 1px solid rgba(94,234,212,.35); padding: 6px 10px; border-radius: 999px;
-    background: rgba(15,118,110,.18);
+  .pill-tag.ghost {
+    color: var(--text-sec); border-color: var(--border); background: rgba(37, 24, 41, .65);
   }
+  .pill-tag.ghost:hover { color: var(--text); border-color: var(--primary); }
+
   .layout {
-    display: grid; grid-template-columns: 230px minmax(0,1fr) 300px;
-    gap: 28px; padding: 28px; max-width: 1500px; margin: 0 auto;
+    display: grid; grid-template-columns: 245px minmax(0, 1fr) 310px;
+    gap: 28px; padding: 26px 28px 40px; max-width: 1520px; margin: 0 auto;
     align-items: start;
   }
   .panel-title {
-    font-size: 11px; text-transform: uppercase; letter-spacing: .14em;
-    color: #64748b; margin: 0 0 10px 4px; font-weight: 700;
+    font-size: 11px; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--text-sec); opacity: .72; margin: 0 0 10px 6px; font-weight: 700;
   }
   .screens { display: flex; flex-direction: column; gap: 4px; }
   .screens button {
-    all: unset; cursor: pointer; padding: 9px 12px; border-radius: 10px;
-    color: #cbd5e1; font-size: 13px; display: flex; align-items: center; gap: 10px;
-    transition: background .15s, color .15s;
+    all: unset; cursor: pointer; padding: 9px 12px; border-radius: 12px;
+    color: var(--text-sec); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    transition: background .15s, color .15s, border-color .15s;
+    border: 1px solid transparent;
   }
-  .screens button:hover { background: rgba(148,163,184,.1); color: white; }
-  .screens button.active { background: rgba(20,184,166,.16); color: #5eead4; font-weight: 600; }
+  .screens button:hover { background: rgba(244, 114, 182, .08); color: var(--text); }
+  .screens button.active {
+    background: rgba(244, 114, 182, .16);
+    border-color: rgba(244, 114, 182, .35);
+    color: var(--primary); font-weight: 700;
+  }
   .screens .num {
-    width: 22px; height: 22px; border-radius: 7px; background: rgba(148,163,184,.12);
-    display: grid; place-items: center; font-size: 10px; font-weight: 700;
+    width: 24px; height: 22px; border-radius: 7px;
+    background: rgba(58, 41, 64, .8); color: var(--text-sec);
+    display: grid; place-items: center; font-size: 10px; font-weight: 800; flex: none;
   }
-  .stage { display: flex; justify-content: center; }
+  .screens button.active .num { background: rgba(244, 114, 182, .25); color: var(--primary); }
+  .screens .figma-dot {
+    margin-left: auto; font-size: 9px; font-weight: 800;
+    color: var(--primary); background: rgba(244, 114, 182, .14);
+    padding: 2px 6px; border-radius: 999px;
+  }
+
+  /* Phone Stage */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .phone-wrap { position: relative; }
   .phone {
-    width: 392px; height: 812px; border-radius: 46px; padding: 12px;
-    background: linear-gradient(160deg, #1e293b, #0b1220 55%, #020617);
-    box-shadow: 0 40px 90px rgba(0,0,0,.6), inset 0 0 0 1px rgba(148,163,184,.22);
+    width: 404px; height: 836px; border-radius: 48px; padding: 11px;
+    background: linear-gradient(155deg, #3A2940, #1D1222 50%, #0C0710);
+    box-shadow:
+      0 42px 95px rgba(0, 0, 0, .72),
+      0 0 80px rgba(216, 27, 122, .14),
+      inset 0 0 0 1px rgba(247, 238, 248, .12);
     position: relative;
   }
   .phone::before {
-    content: ""; position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
-    width: 104px; height: 26px; background: #020617; border-radius: 999px; z-index: 5;
-    box-shadow: inset 0 0 0 1px rgba(148,163,184,.14);
+    content: ""; position: absolute; top: 21px; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 24px; background: #09050C; border-radius: 999px; z-index: 10;
+    box-shadow: inset 0 0 0 1px rgba(247, 238, 248, .08);
   }
   .screen-clip {
-    width: 100%; height: 100%; border-radius: 36px; overflow: hidden;
-    background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+    width: 100%; height: 100%; border-radius: 38px; overflow: hidden;
+    background: var(--bg); color: var(--text); display: flex; flex-direction: column;
     position: relative;
   }
   .statusbar {
-    height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 22px; font-size: 11px; font-weight: 700; color: #0f172a; background: var(--bg);
-    padding-top: 6px;
+    height: 36px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 24px 0; font-size: 11.5px; font-weight: 700; color: var(--text);
+    background: var(--bg); z-index: 6;
   }
-  .statusbar .dotsc { display:flex; gap:4px; align-items:center; }
-  .statusbar .batt { width: 18px; height: 9px; border: 1.5px solid #0f172a; border-radius: 2px; position: relative; }
-  .statusbar .batt::after { content:""; position:absolute; inset:1.5px; right:5px; background:#0f172a; border-radius:1px; }
+  .statusbar .dotsc { display: flex; gap: 5px; align-items: center; font-size: 10px; opacity: .9; }
+  .statusbar .batt {
+    width: 19px; height: 10px; border: 1.5px solid var(--text); border-radius: 2.5px; position: relative;
+  }
+  .statusbar .batt::after {
+    content: ""; position: absolute; inset: 1.5px; right: 4px; background: var(--text); border-radius: 1px;
+  }
+
   .app {
     flex: 1; overflow-y: auto; overflow-x: hidden; position: relative;
-    scrollbar-width: none;
+    scrollbar-width: none; background: var(--bg);
   }
   .app::-webkit-scrollbar { display: none; }
+  .screen {
+    min-height: 100%; display: flex; flex-direction: column; background: var(--bg);
+    padding-bottom: 24px;
+  }
+  .screen.has-nav { padding-bottom: 116px; }
+  .screen.has-sticky { padding-bottom: 92px; }
+
+  /* Floating Pill Bottom Nav (DESIGN.md 5.8) */
+  .bottomnav-wrap {
+    position: absolute; left: 12px; right: 12px; bottom: 14px; z-index: 16;
+    display: none; pointer-events: none;
+  }
+  .bottomnav-wrap.show { display: block; }
   .bottomnav {
-    flex: none; height: 62px; background: #fff; border-top: 1px solid #e2e8f0;
-    display: flex; align-items: center; justify-content: space-around; padding-bottom: 4px;
+    pointer-events: auto;
+    height: 76px; border-radius: 38px;
+    background: rgba(37, 24, 41, .96);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    align-items: center; padding: 0 6px; position: relative;
   }
   .bottomnav button {
-    all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: 9.5px; color: #94a3b8; width: 58px; padding-top: 8px; position: relative;
+    all: unset; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+    color: var(--text-sec); font-size: 10.5px; font-weight: 600;
+    height: 100%; position: relative; transition: color .2s ease;
+  }
+  .bottomnav button .nav-ic {
+    width: 52px; height: 28px; border-radius: 999px;
+    display: grid; place-items: center; transition: background .2s ease, filter .2s ease;
+    position: relative;
   }
   .bottomnav button.active { color: var(--primary); font-weight: 700; }
-  .bottomnav button .dot-badge {
-    position: absolute; top: 4px; right: 12px; min-width: 15px; height: 15px; border-radius: 999px;
-    background: var(--error); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center;
-    padding: 0 3px;
+  .bottomnav button.active .nav-ic {
+    background: rgba(244, 114, 182, .22);
+    filter: drop-shadow(0 0 8px rgba(244, 114, 182, .45));
   }
-  .screen { min-height: 100%; display: flex; flex-direction: column; background: var(--bg); padding-bottom: 16px; }
+  .bottomnav button .unread-dot {
+    position: absolute; top: 3px; right: 12px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .bottomnav button.scan-btn {
+    justify-content: flex-end; padding-bottom: 9px;
+  }
+  .scan-orb {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(180deg, var(--glossy-top) 0%, var(--glossy-mid) 55%, var(--glossy-bottom) 100%);
+    display: grid; place-items: center; color: #fff;
+    box-shadow: 0 6px 22px rgba(242, 91, 176, .52), inset 0 1px 1px rgba(255, 255, 255, .45);
+    overflow: hidden; transition: transform .1s ease;
+  }
+  .scan-orb::before {
+    content: ""; position: absolute; top: 3px; left: 12%; right: 12%; height: 42%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .52) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+  }
+  .bottomnav button.scan-btn:active .scan-orb {
+    transform: translateX(-50%) scale(.94);
+    background: linear-gradient(180deg, var(--glossy-mid), var(--pressed-bottom));
+    box-shadow: none;
+  }
+
+  /* Top bar (DESIGN.md 5.9) */
   .appbar {
-    display: flex; align-items: center; gap: 10px; padding: 8px 16px 10px; background: var(--bg);
-    position: sticky; top: 0; z-index: 4;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px 10px; min-height: 52px; background: var(--bg);
+    position: sticky; top: 0; z-index: 5;
   }
-  .appbar h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  .appbar h1 { font-size: 19px; margin: 0; font-weight: 700; color: var(--text); }
   .iconbtn {
-    all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 10px;
-    display: grid; place-items: center; color: #334155;
+    all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; color: var(--text); flex: none;
+    transition: background .15s;
   }
-  .iconbtn:hover { background: #e2e8f0; }
-  .content { padding: 4px 16px 20px; }
-  .hero {
-    background: linear-gradient(135deg, #0f766e, #0b5f59 60%, #0f766e);
-    color: #fff; border-radius: 20px; padding: 18px; margin: 4px 16px 16px;
-    position: relative; overflow: hidden;
+  .iconbtn:hover { background: var(--surface); }
+  .bell-circle {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    display: grid; place-items: center; color: var(--text);
+    cursor: pointer; position: relative; flex: none;
+    transition: border-color .15s, transform .1s;
   }
-  .hero::after {
-    content:""; position:absolute; width: 170px; height:170px; border-radius:50%;
-    background: rgba(255,255,255,.08); right: -50px; top: -60px;
+  .bell-circle:hover { border-color: var(--primary); }
+  .bell-circle:active { transform: scale(.95); }
+  .bell-circle .dot {
+    position: absolute; top: 9px; right: 10px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
   }
-  .hero h2 { margin: 0 0 3px; font-size: 20px; }
-  .hero p { margin: 0; font-size: 12px; opacity: .85; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .stat {
-    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18);
-    border-radius: 14px; padding: 10px 12px;
-  }
-  .stat b { font-size: 22px; display: block; line-height: 1.1; }
-  .stat span { font-size: 10.5px; opacity: .85; }
+
+  /* Layout helpers */
+  .content { padding: 4px 16px 16px; }
   .section { padding: 0 16px; }
-  .section-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 8px; }
-  .section-head h3 { font-size: 14px; margin: 0; font-weight: 700; }
-  .section-head a { font-size: 11.5px; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; }
-  .quickgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .quick {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: var(--radius); padding: 12px;
-    display: flex; gap: 10px; align-items: center; cursor: pointer; transition: transform .12s, box-shadow .12s;
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 20px 0 10px;
   }
-  .quick:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15,23,42,.07); }
-  .quick .qi {
-    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none;
-    background: var(--primary-container); color: var(--primary-strong);
+  .section-head h3 { font-size: 17px; margin: 0; font-weight: 700; color: var(--text); }
+  .text-btn {
+    all: unset; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--primary);
+    padding: 4px 2px; transition: opacity .15s;
   }
-  .quick.amber .qi { background: #FEF3C7; color: #B45309; }
-  .quick.rose .qi { background: #FFE4E6; color: #BE123C; }
-  .quick .qt { font-size: 12px; font-weight: 700; line-height: 1.2; }
-  .quick .qs { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .text-btn:hover { opacity: .82; }
+
+  /* Card (DESIGN.md 5.5) */
   .card {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: var(--radius);
-    padding: 12px; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-card); padding: 16px; margin-bottom: 12px;
   }
-  .report-card { display: flex; gap: 12px; cursor: pointer; transition: box-shadow .12s; }
-  .report-card:hover { box-shadow: 0 8px 18px rgba(15,23,42,.08); }
-  .thumb {
-    width: 76px; height: 76px; border-radius: 12px; flex: none; position: relative; overflow: hidden;
-    display: grid; place-items: center; font-size: 30px;
+  .card.highlight {
+    border-color: rgba(244, 114, 182, .62);
+    background: linear-gradient(180deg, rgba(244, 114, 182, .05) 0%, var(--surface) 45%);
   }
-  .thumb.t1 { background: linear-gradient(135deg, #334155, #0f172a); }
-  .thumb.t2 { background: linear-gradient(135deg, #fbbf24, #b45309); }
-  .thumb.t3 { background: linear-gradient(135deg, #60a5fa, #1d4ed8); }
-  .thumb.t4 { background: linear-gradient(135deg, #34d399, #047857); }
-  .thumb.t5 { background: linear-gradient(135deg, #f472b6, #9d174d); }
-  .rc-body { min-width: 0; flex: 1; }
-  .rc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .rc-top b { font-size: 13px; }
-  .badge { font-size: 9px; font-weight: 800; letter-spacing: .05em; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
-  .badge.lost { background: #FEE2E2; color: #B91C1C; }
-  .badge.found { background: #DCFCE7; color: #15803D; }
-  .badge.match { background: #FEF3C7; color: #B45309; }
-  .badge.returned { background: #E2E8F0; color: #475569; }
-  .rc-meta { font-size: 10.5px; color: var(--muted); margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .rc-desc { font-size: 10.5px; color: #475569; margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
-  .chips { display: flex; gap: 8px; padding: 4px 16px 12px; overflow-x: auto; }
-  .chip {
-    all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; font-size: 11px;
-    background: #fff; border: 1px solid #e2e8f0; color: #475569; white-space: nowrap; font-weight: 600;
+  .card.dashed {
+    border-style: dashed; border-color: var(--border);
+    background: rgba(37, 24, 41, .75);
   }
-  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-  .input {
-    width: 100%; height: 42px; border-radius: 11px; border: 1px solid var(--outline);
-    background: #fff; padding: 0 12px; font-size: 12px; color: var(--ink); display: flex; align-items: center; gap: 8px;
+  .card.clickable { cursor: pointer; transition: border-color .15s, transform .1s; }
+  .card.clickable:hover { border-color: rgba(244, 114, 182, .5); }
+  .card.clickable:active { transform: scale(.985); }
+
+  /* Buttons (DESIGN.md 5.1 - 5.3) */
+  .btn-glossy {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    height: 50px; width: 100%; border-radius: 999px;
+    background: linear-gradient(180deg, var(--glossy-top) 0%, var(--glossy-mid) 55%, var(--glossy-bottom) 100%);
+    color: var(--white); font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 6px 22px rgba(242, 91, 176, .38);
+    transition: transform .1s ease, box-shadow .1s ease;
   }
-  .input.area { height: 74px; align-items: flex-start; padding-top: 10px; }
-  .input .ph { color: #94a3b8; }
-  .btn {
-    all: unset; cursor: pointer; height: 46px; border-radius: 12px; background: var(--primary);
-    color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-    gap: 8px; width: 100%; box-shadow: 0 8px 20px rgba(15,118,110,.25);
+  .btn-glossy::before {
+    content: ""; position: absolute; top: 3px; left: 7%; right: 7%; height: 42%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .48) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
   }
-  .btn:hover { background: var(--primary-strong); }
-  .btn.ghost { background: #fff; color: var(--primary); border: 1px solid #99f6e4; box-shadow: none; }
-  .btn.dark { background: #0f172a; box-shadow: none; }
-  .btn.small { height: 38px; font-size: 11.5px; border-radius: 10px; }
-  .link { color: var(--primary); font-weight: 700; cursor: pointer; }
-  .center { text-align: center; }
-  .muted { color: var(--muted); }
-  .tiny { font-size: 10px; }
-  .auth { padding: 26px 22px; display: flex; flex-direction: column; min-height: 100%; }
-  .auth-logo {
-    width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, #14b8a6, #0f766e);
-    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 24px; margin-bottom: 16px;
-    box-shadow: 0 12px 26px rgba(20,184,166,.3);
+  .btn-glossy:active {
+    transform: scale(.985);
+    background: linear-gradient(180deg, var(--glossy-mid) 0%, var(--pressed-bottom) 100%);
+    box-shadow: none;
   }
-  .auth h2 { font-size: 23px; margin: 0 0 4px; letter-spacing: -.02em; }
-  .auth p.sub { font-size: 11.5px; color: var(--muted); margin: 0 0 22px; }
-  .password { letter-spacing: 2px; }
-  .spin {
-    width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35);
-    border-top-color: #fff; animation: spin .8s linear infinite;
+  .btn-glossy:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+  .btn-secondary {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    height: 48px; width: 100%; border-radius: 999px;
+    background: transparent; border: 1.5px solid var(--primary);
+    color: var(--primary); font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .12s, transform .1s;
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .photo-drop {
-    height: 112px; border: 1.5px dashed #cbd5e1; border-radius: 14px; background: #f1f5f9;
-    display: grid; place-items: center; color: #64748b; font-size: 11px; font-weight: 600; margin-bottom: 12px;
-    cursor: pointer;
+  .btn-secondary:hover { background: rgba(244, 114, 182, .1); }
+  .btn-secondary:active { background: rgba(244, 114, 182, .16); transform: scale(.985); }
+  .btn-secondary.danger { border-color: rgba(252, 165, 165, .55); color: var(--st-error-fg); }
+  .btn-secondary.danger:hover { background: rgba(239, 68, 68, .12); }
+
+  .btn-mini {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    height: 40px; padding: 0 14px; border-radius: 11px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: border-color .15s, background .15s;
   }
-  .mapbox {
-    height: 120px; border-radius: 14px; border: 1px solid #dbeafe; overflow: hidden; position: relative;
-    background:
-      linear-gradient(90deg, rgba(191,219,254,.55) 1px, transparent 1px) 0 0 / 26px 26px,
-      linear-gradient(rgba(191,219,254,.55) 1px, transparent 1px) 0 0 / 26px 26px,
-      linear-gradient(140deg, #ecfeff, #eff6ff);
-    margin-bottom: 8px;
+  .btn-mini:hover { border-color: var(--primary); background: rgba(244, 114, 182, .08); }
+  .btn-mini.active { border-color: var(--primary); color: var(--primary); background: rgba(244, 114, 182, .14); }
+
+  /* Sticky bottom CTA bar for form & detail */
+  .sticky-cta {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 14;
+    padding: 12px 16px 18px;
+    background: linear-gradient(180deg, rgba(23, 14, 26, 0) 0%, rgba(23, 14, 26, .96) 24%, var(--bg) 100%);
+    border-top: 1px solid rgba(58, 41, 64, .55);
   }
-  .mapbox::before {
-    content:""; position:absolute; width: 120%; height: 12px; background: #dbeafe; left: -10%; top: 52%;
-    transform: rotate(-7deg);
+
+  /* Subtle bubble status chips (DESIGN.md 5.6) */
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 12px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; width: fit-content;
+    position: relative; overflow: hidden; white-space: nowrap;
   }
-  .mapbox::after {
-    content:""; position:absolute; width: 12px; height: 120%; background: #dbeafe; left: 58%; top: -10%;
-    transform: rotate(8deg);
+  .status-chip::before {
+    content: ""; position: absolute; top: 1px; left: 6px; right: 6px; height: 42%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
   }
-  .pin {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 2;
-    width: 28px; height: 28px; border-radius: 50% 50% 50% 0; background: var(--error);
-    rotate: -45deg; box-shadow: 0 4px 10px rgba(220,38,38,.35); border: 2px solid #fff;
+  .status-chip.matched {
+    color: var(--st-matched-fg);
+    background: linear-gradient(180deg, #4C3816 0%, var(--st-matched-bg) 100%);
+    border: 1px solid rgba(252, 211, 77, .34);
   }
-  .pin::after { content:""; position:absolute; width: 8px; height: 8px; background: #fff; border-radius: 50%; left: 8px; top: 8px; }
-  .pin.teal { background: var(--primary); box-shadow: 0 4px 10px rgba(15,118,110,.35); }
-  .detail-hero { height: 190px; border-radius: 0 0 24px 24px; background: linear-gradient(135deg, #334155, #0f172a); display: grid; place-items: center; font-size: 64px; margin-top: -4px; }
-  .row { display: flex; align-items: center; gap: 8px; }
-  .between { justify-content: space-between; }
-  .kv { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #475569; margin-top: 7px; }
-  .avatar { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #5eead4, #0f766e); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; }
-  .list-item { display: flex; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; cursor: pointer; }
-  .list-item:last-child { border-bottom: none; }
-  .list-item .li { width: 34px; height: 34px; border-radius: 10px; background: #f1f5f9; display: grid; place-items: center; color: #475569; flex: none; }
-  .nfc-orb {
-    width: 170px; height: 170px; border-radius: 50%; margin: 34px auto 22px; position: relative;
-    background: radial-gradient(circle, rgba(20,184,166,.18), rgba(20,184,166,0) 70%);
+  .status-chip.active {
+    color: var(--st-active-fg);
+    background: linear-gradient(180deg, #27375F 0%, var(--st-active-bg) 100%);
+    border: 1px solid rgba(147, 197, 253, .34);
+  }
+  .status-chip.claimed {
+    color: var(--st-claimed-fg);
+    background: linear-gradient(180deg, #3C2861 0%, var(--st-claimed-bg) 100%);
+    border: 1px solid rgba(196, 181, 253, .34);
+  }
+  .status-chip.returned {
+    color: var(--st-returned-fg);
+    background: linear-gradient(180deg, #1B422B 0%, var(--st-returned-bg) 100%);
+    border: 1px solid rgba(134, 239, 172, .34);
+  }
+  .status-chip.error {
+    color: var(--st-error-fg);
+    background: linear-gradient(180deg, #4E1D1D 0%, var(--st-error-bg) 100%);
+    border: 1px solid rgba(252, 165, 165, .34);
+  }
+
+  /* Quick Action 2x2 Grid (DESIGN.md 5.7) */
+  .quickgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quick-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-card); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    cursor: pointer; transition: border-color .15s, transform .1s;
+    min-height: 118px;
+  }
+  .quick-tile:hover { border-color: rgba(244, 114, 182, .5); }
+  .quick-tile:active { transform: scale(.98); }
+  .quick-ic {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--border); color: var(--text);
     display: grid; place-items: center;
   }
-  .nfc-orb .ring { position: absolute; inset: 0; border: 2px solid rgba(15,118,110,.28); border-radius: 50%; animation: pulse 2.2s ease-out infinite; }
+  .quick-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.25; }
+  .quick-sub { font-size: 12.5px; color: var(--text-sec); line-height: 1.35; margin-top: 2px; }
+
+  /* Compact Report Card */
+  .report-card {
+    display: flex; gap: 13px; align-items: center; cursor: pointer;
+    transition: border-color .15s, transform .1s;
+  }
+  .report-card:hover { border-color: rgba(244, 114, 182, .5); }
+  .report-card:active { transform: scale(.985); }
+  .thumb-box {
+    width: 56px; height: 56px; border-radius: 12px; flex: none;
+    background: var(--border); color: var(--text);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  .rc-body { min-width: 0; flex: 1; }
+  .rc-title { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.25; }
+  .rc-meta { font-size: 12.5px; color: var(--text-sec); margin: 3px 0 8px; }
+
+  /* Inputs (DESIGN.md 5.4) */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 12.5px; font-weight: 700; color: var(--text);
+    margin-bottom: 6px;
+  }
+  .input-box {
+    width: 100%; min-height: 50px; border-radius: var(--radius-input);
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 0 14px; font-size: 14.5px; font-family: inherit; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    transition: border-color .15s;
+  }
+  .input-box:focus-within { border-color: var(--primary); border-width: 1.5px; }
+  .input-box.err { border-color: var(--error-border); border-width: 1.5px; }
+  .input-box input, .input-box textarea {
+    all: unset; width: 100%; color: var(--text); font-size: 14.5px; font-family: inherit;
+  }
+  .input-box input::placeholder, .input-box textarea::placeholder { color: var(--text-sec); opacity: .7; }
+  .input-box.area { min-height: 82px; align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+  .err-msg {
+    display: flex; align-items: center; gap: 5px;
+    color: var(--st-error-fg); font-size: 12px; font-weight: 600; margin-top: 6px;
+  }
+
+  /* Category / Filter Chips */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-wrap.err-box {
+    padding: 10px; border-radius: var(--radius-input);
+    border: 1.5px solid var(--error-border); background: rgba(239, 68, 68, .05);
+  }
+  .cat-chip {
+    all: unset; cursor: pointer;
+    height: 38px; padding: 0 16px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 13.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .cat-chip:hover { border-color: var(--primary); }
+  .cat-chip.active {
+    background: var(--primary); border-color: var(--primary); color: #170E1A; font-weight: 800;
+  }
+
+  /* Reason pills on Detail Kandidat */
+  .reason-chip {
+    display: inline-flex; align-items: center;
+    height: 28px; padding: 0 11px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-size: 11.5px; font-weight: 600;
+  }
+
+  /* Search Bar */
+  .search-bar {
+    margin: 0 16px 10px; height: 46px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 9px; padding: 0 14px;
+  }
+  .search-bar:focus-within { border-color: var(--primary); }
+  .search-bar input {
+    all: unset; flex: 1; font-size: 14px; color: var(--text); font-family: inherit;
+  }
+  .search-bar input::placeholder { color: var(--text-sec); opacity: .75; }
+
+  /* Dark Street Map Canvas (matches Figma dark purple roads) */
+  .dark-map {
+    position: relative; border-radius: 12px; overflow: hidden;
+    background: #1B1223; border: 1px solid var(--border);
+  }
+  .dark-map svg.roads { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-pin-pink {
+    position: absolute; transform: translate(-50%, -100%); z-index: 3;
+    filter: drop-shadow(0 4px 10px rgba(244, 114, 182, .5));
+  }
+  .map-pin-outline {
+    position: absolute; transform: translate(-50%, -100%); z-index: 3;
+  }
+
+  /* Compare photos on Detail Kandidat */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .compare-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .compare-photo {
+    height: 108px; position: relative; display: grid; place-items: center; overflow: hidden;
+  }
+  .compare-photo.wood {
+    background: linear-gradient(135deg, #8B5E34 0%, #6B4423 55%, #4A2E16 100%);
+  }
+  .compare-photo.stone {
+    background: linear-gradient(135deg, #CFCAC4 0%, #ABA59E 55%, #89837C 100%);
+  }
+  .compare-photo.empty {
+    background: var(--bg); color: var(--text-sec);
+    display: flex; flex-direction: column; gap: 6px; padding: 12px; text-align: center;
+  }
+  .compare-meta { padding: 10px 11px 12px; }
+  .compare-meta .kicker { font-size: 11px; color: var(--text-sec); font-weight: 600; }
+  .compare-meta .name { font-size: 13.5px; font-weight: 700; color: var(--text); margin: 2px 0 4px; line-height: 1.25; }
+  .compare-meta .time { font-size: 11px; color: var(--text-sec); opacity: .85; }
+
+  /* NFC Pulse Orb */
+  .nfc-orb {
+    width: 184px; height: 184px; border-radius: 50%; margin: 26px auto 20px; position: relative;
+    background: radial-gradient(circle, rgba(244, 114, 182, .22), rgba(244, 114, 182, 0) 70%);
+    display: grid; place-items: center;
+  }
+  .nfc-orb .ring {
+    position: absolute; inset: 0; border: 2px solid rgba(244, 114, 182, .38);
+    border-radius: 50%; animation: nfcPulse 2.1s ease-out infinite;
+  }
   .nfc-orb .ring:nth-child(2) { animation-delay: .7s; }
   .nfc-orb .ring:nth-child(3) { animation-delay: 1.4s; }
-  .nfc-orb .core { width: 86px; height: 86px; border-radius: 26px; background: #fff; border: 1px solid #ccfbf1; display: grid; place-items: center; color: var(--primary); box-shadow: 0 12px 30px rgba(15,118,110,.18); }
-  @keyframes pulse { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.15); opacity: 0; } }
+  .nfc-orb .core {
+    width: 88px; height: 88px; border-radius: 50%;
+    background: linear-gradient(180deg, var(--glossy-top), var(--glossy-mid) 55%, var(--glossy-bottom));
+    display: grid; place-items: center; color: #fff; position: relative; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(242, 91, 176, .48);
+  }
+  .nfc-orb .core::before {
+    content: ""; position: absolute; top: 4px; left: 14%; right: 14%; height: 42%;
+    border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, .48), rgba(255, 255, 255, 0));
+  }
+  @keyframes nfcPulse { 0% { transform: scale(.55); opacity: .95; } 100% { transform: scale(1.18); opacity: 0; } }
+
+  /* Misc UI */
+  .row { display: flex; align-items: center; gap: 10px; }
+  .between { justify-content: space-between; }
+  .center { text-align: center; }
+  .muted { color: var(--text-sec); }
+  .tiny { font-size: 12px; }
+  .spin {
+    width: 17px; height: 17px; border-radius: 50%;
+    border: 2.2px solid rgba(255, 255, 255, .32); border-top-color: #fff;
+    animation: spin .8s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .list-item {
+    display: flex; align-items: center; gap: 12px; padding: 13px 0;
+    border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .li {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--border);
+    display: grid; place-items: center; color: var(--text); flex: none;
+  }
+
+  .avatar-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--glossy-top), var(--glossy-bottom));
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 22px; flex: none;
+  }
+
+  .toggle {
+    width: 46px; height: 26px; border-radius: 999px; background: var(--border);
+    position: relative; cursor: pointer; transition: background .2s; flex: none;
+  }
+  .toggle.on { background: var(--primary); }
+  .toggle::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; transition: transform .2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Toast & Bottom Sheet Overlay */
   .toast {
-    position: absolute; left: 20px; right: 20px; bottom: 18px; background: #0f172a; color: #fff;
-    padding: 11px 14px; border-radius: 12px; font-size: 11.5px; z-index: 30; display: flex; gap: 8px;
-    align-items: center; box-shadow: 0 12px 30px rgba(0,0,0,.35); opacity: 0; transform: translateY(8px);
-    transition: all .2s ease; pointer-events: none;
+    position: absolute; left: 18px; right: 18px; top: 44px;
+    background: #2E1D34; border: 1px solid rgba(244, 114, 182, .5);
+    color: var(--text); padding: 11px 14px; border-radius: 14px;
+    font-size: 12.5px; font-weight: 700; z-index: 35;
+    display: flex; gap: 8px; align-items: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+    opacity: 0; transform: translateY(-10px); transition: all .22s ease; pointer-events: none;
   }
   .toast.show { opacity: 1; transform: none; }
+
   .overlay {
-    position: absolute; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(3px);
-    z-index: 25; display: none; align-items: flex-end; justify-content: center; padding: 14px;
+    position: absolute; inset: 0; background: rgba(11, 6, 14, .72); backdrop-filter: blur(4px);
+    z-index: 30; display: none; align-items: flex-end; justify-content: center; padding: 12px;
   }
   .overlay.show { display: flex; }
-  .sheet { background: #fff; border-radius: 20px; padding: 20px 16px; width: 100%; text-align: center; color: var(--ink); }
-  .sheet .fp {
-    width: 84px; height: 84px; border-radius: 50%; margin: 10px auto 14px; display: grid; place-items: center;
-    background: var(--primary-container); color: var(--primary); cursor: pointer; transition: transform .15s;
+  .sheet {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 20px 18px 18px; width: 100%;
+    color: var(--text); box-shadow: 0 -10px 40px rgba(0, 0, 0, .6);
   }
-  .sheet .fp:hover { transform: scale(1.05); }
-  .success-ic {
-    width: 74px; height: 74px; border-radius: 50%; background: #DCFCE7; color: var(--success);
-    display: grid; place-items: center; margin: 8px auto 12px;
+  .sheet-handle {
+    width: 38px; height: 4px; border-radius: 999px; background: var(--border);
+    margin: 0 auto 14px;
   }
-  .specs { position: sticky; top: 96px; }
+  .fp-ring {
+    width: 84px; height: 84px; border-radius: 50%; margin: 12px auto 14px;
+    display: grid; place-items: center;
+    background: rgba(244, 114, 182, .16); border: 1.5px solid rgba(244, 114, 182, .45);
+    color: var(--primary); cursor: pointer; transition: transform .15s;
+  }
+  .fp-ring:hover { transform: scale(1.06); }
+
+  /* State switcher pill under phone */
+  .stage-bar {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  }
+  .stage-pill {
+    all: unset; cursor: pointer; font-size: 11.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-sec);
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .stage-pill:hover { border-color: var(--primary); color: var(--text); }
+  .stage-pill.active {
+    border-color: var(--primary); color: var(--primary); background: rgba(244, 114, 182, .14);
+  }
+
+  /* Right Spec Panel */
+  .specs { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 14px; }
   .spec-card {
-    background: rgba(148,163,184,.06); border: 1px solid rgba(148,163,184,.14);
-    border-radius: 16px; padding: 16px;
+    background: rgba(37, 24, 41, .75); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px;
   }
-  .spec-card h3 { margin: 0 0 6px; font-size: 15px; color: #f1f5f9; }
-  .spec-card p { margin: 0 0 12px; font-size: 12px; color: #94a3b8; line-height: 1.55; }
-  .spec-card ul { margin: 0; padding: 0 0 0 16px; color: #cbd5e1; font-size: 11.5px; line-height: 1.7; }
-  .spec-card li::marker { color: #2dd4bf; }
-  .tagline { font-size: 10px; color: #64748b; margin-top: 14px; line-height: 1.5; }
+  .spec-badge {
+    display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--primary); margin-bottom: 6px;
+  }
+  .spec-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--text); }
+  .spec-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--text-sec); line-height: 1.55; }
+  .spec-card ul { margin: 0; padding: 0 0 0 16px; color: var(--text); font-size: 12px; line-height: 1.75; }
+  .spec-card li::marker { color: var(--primary); }
+  .token-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .swatch {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(23, 14, 26, .75); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 8px; font-size: 11px;
+  }
+  .swatch i { width: 18px; height: 18px; border-radius: 6px; border: 1px solid rgba(255,255,255,.15); flex: none; }
+  .swatch span { color: var(--text-sec); font-weight: 600; }
+  .swatch b { display: block; color: var(--text); font-size: 10.5px; }
+
   @media (max-width: 1180px) {
-    .layout { grid-template-columns: 190px minmax(0,1fr); }
+    .layout { grid-template-columns: 210px minmax(0, 1fr); }
     .specs { display: none; }
   }
   @media (max-width: 860px) {
-    .layout { grid-template-columns: 1fr; padding: 16px; }
+    .topbar { padding: 14px 16px; }
+    .pill-tag.ghost { display: none; }
+    .layout { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
     .screens { display: grid; grid-template-columns: repeat(2, 1fr); }
     .stage { order: -1; }
-    .phone { width: min(392px, 92vw); height: 780px; }
+    .phone { width: min(404px, 94vw); height: 800px; }
   }
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo">R</div>
-  <div class="brand">ReFind<small>AI-Powered Lost &amp; Found — FP PEMMOB</small></div>
-  <div class="badge-demo">INTERACTIVE MOCKUP</div>
+  <div class="brand-logo" id="topLogo"></div>
+  <div class="brand">ReFind<small>AI-Powered Lost &amp; Found — FP PEMMOB 2026</small></div>
+  <div class="topbar-actions">
+    <a class="pill-tag ghost" href="https://www.figma.com/design/Vr8qgNhJWNVxGWTsZJRZhg/ReFind---UI-Design" target="_blank" rel="noopener">Figma UI Design</a>
+    <span class="pill-tag">DARK MAGENTA · INTERACTIVE</span>
+  </div>
 </header>
 
 <div class="layout">
@@ -334,412 +683,1065 @@
     <div class="phone-wrap">
       <div class="phone">
         <div class="screen-clip">
-          <div class="statusbar"><span>9:41</span><span class="dotsc"><span>▮▮▮</span><span class="batt"></span></span></div>
+          <div class="statusbar">
+            <span>9:41</span>
+            <span class="dotsc"><span>5G</span><span>▮▮▮</span><span class="batt"></span></span>
+          </div>
           <div class="app" id="app"></div>
-          <nav class="bottomnav" id="bottomNav"></nav>
+          <div class="bottomnav-wrap" id="bottomNavWrap">
+            <nav class="bottomnav" id="bottomNav"></nav>
+          </div>
+          <div class="toast" id="toast"></div>
+          <div class="overlay" id="overlay"></div>
         </div>
-        <div class="toast" id="toast"></div>
-        <div class="overlay" id="overlay"></div>
       </div>
     </div>
+    <div class="stage-bar" id="stageBar"></div>
   </section>
 
   <aside class="specs">
     <div class="spec-card">
-      <h3 id="specTitle">Splash</h3>
+      <div class="spec-badge" id="specBadge">FIGMA DESIGN SYSTEM</div>
+      <h3 id="specTitle">Beranda</h3>
       <p id="specDesc"></p>
       <ul id="specList"></ul>
-      <p class="tagline">Mockup ini mengikuti dokumen <b>docs/03-uiux-design.md</b>. Semua layar dapat diklik — coba alur Lapor → Detail → Klaim → Fingerprint.</p>
+    </div>
+    <div class="spec-card">
+      <div class="spec-badge">DESIGN.MD TOKENS</div>
+      <p style="margin-bottom:6px">Mode gelap murni · font <b>Nunito</b> · tombol utama glossy (maks. 1 per layar).</p>
+      <div class="token-grid">
+        <div class="swatch"><i style="background:#170E1A"></i><div><b>#170E1A</b><span>background</span></div></div>
+        <div class="swatch"><i style="background:#251829"></i><div><b>#251829</b><span>surface</span></div></div>
+        <div class="swatch"><i style="background:#3A2940"></i><div><b>#3A2940</b><span>border</span></div></div>
+        <div class="swatch"><i style="background:#F472B6"></i><div><b>#F472B6</b><span>primary</span></div></div>
+        <div class="swatch"><i style="background:linear-gradient(180deg,#F25BB0,#D81B7A,#9E0F57)"></i><div><b>Glossy</b><span>primary CTA</span></div></div>
+        <div class="swatch"><i style="background:#EF4444"></i><div><b>#EF4444</b><span>error</span></div></div>
+      </div>
     </div>
   </aside>
 </div>
 
 <script>
+  const OWL_SVG = (size = 38) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}">
+    <defs>
+      <linearGradient id="rfGloss_${size}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F25BB0"/>
+        <stop offset="0.55" stop-color="#D81B7A"/>
+        <stop offset="1" stop-color="#9E0F57"/>
+      </linearGradient>
+    </defs>
+    <path d="M22 48 L28 16 L46 33 Q60 29 74 33 L92 16 L98 48 Q104 98 60 104 Q16 98 22 48 Z" fill="url(#rfGloss_${size})"/>
+    <ellipse cx="48" cy="38" rx="20" ry="7" fill="#FFFFFF" opacity="0.4"/>
+    <line x1="86" y1="74" x2="106" y2="94" stroke="#F7EEF8" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="43" cy="62" r="15" fill="#170E1A" stroke="#F7EEF8" stroke-width="5"/>
+    <circle cx="77" cy="62" r="15" fill="#170E1A" stroke="#F7EEF8" stroke-width="5"/>
+    <circle cx="47" cy="66" r="5.5" fill="#F7EEF8"/>
+    <circle cx="81" cy="66" r="5.5" fill="#F7EEF8"/>
+    <path d="M56.5 80 L63.5 80 L60 86 Z" fill="#FCD34D"/>
+  </svg>`;
+
+  document.getElementById('topLogo').innerHTML = OWL_SVG(36);
+
   const ICONS = {
-    home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
-    list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
-    map: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v15l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v15M15 6v15"/></svg>',
-    bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
-    user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
-    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>',
-    plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
-    camera: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>',
-    nfc: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a8 8 0 0 1 0 8"/><path d="M9.5 6a11 11 0 0 1 0 12"/><path d="M13 4a15 15 0 0 1 0 16"/><rect x="3" y="9" width="2" height="6" rx="1" fill="currentColor" stroke="none"/></svg>',
-    fp: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 5.5A7.5 7.5 0 0 1 19 11c0 4-1.5 6.5-3 8"/><path d="M5 11a7 7 0 0 1 12-5"/><path d="M8 11c0-2.2 1.8-4 4-4s4 1.8 4 4c0 3.2-1 5.4-2.3 7"/><path d="M11 11a1 1 0 0 1 2 0c0 3-.8 4.6-2 6"/><path d="M6.5 14c.3 1.5.8 2.8 1.5 4"/></svg>',
-    pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
-    clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m4 12.5 5 5L20 6.5"/></svg>',
-    dot: '<svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>',
-    search: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-    chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>',
-    logout: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H4V3h5"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>'
+    home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+    doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+    user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    contactless: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a8.5 8.5 0 0 1 0 12"/><path d="M15.5 3.5a12 12 0 0 1 0 17"/></svg>',
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    searchQ: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m20 20-4.2-4.2"/><path d="M9.5 8.5a1.5 1.5 0 1 1 2 1.4c-.6.2-1 .6-1 1.2"/><circle cx="10.5" cy="13.5" r=".6" fill="currentColor"/></svg>',
+    box: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></svg>',
+    tag: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v7l9.5 9.5a2 2 0 0 0 2.8 0l5.2-5.2a2 2 0 0 0 0-2.8L12 3Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor"/></svg>',
+    pin: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    wallet: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2H5a2 2 0 0 0-2 2V7Z"/><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="16.5" cy="13" r="1" fill="currentColor"/></svg>',
+    key: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="3.5"/><path d="M11 12h10M17 12v3M20 12v2"/></svg>',
+    bag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    card: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+    camera: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    gallery: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2.5-2.5L3 19"/></svg>',
+    clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    sparkle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>',
+    chev: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+    error: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>',
+    fp: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 5.5A7.5 7.5 0 0 1 19 11c0 4-1.5 6.5-3 8"/><path d="M5 11a7 7 0 0 1 12-5"/><path d="M8 11c0-2.2 1.8-4 4-4s4 1.8 4 4c0 3.2-1 5.4-2.3 7"/><path d="M11 11a1 1 0 0 1 2 0c0 3-.8 4.6-2 6"/><path d="M6.5 14c.3 1.5.8 2.8 1.5 4"/></svg>',
+    logout: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H4V3h5"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
   };
 
+  const WALLET_ART = `<svg width="92" height="72" viewBox="0 0 92 72" fill="none">
+    <rect x="8" y="10" width="76" height="54" rx="10" fill="#1D1D22" stroke="#3B3B45" stroke-width="2"/>
+    <path d="M14 16h64M14 58h64" stroke="#2F2F38" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M14 22c18-3 46-3 64 0" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+    <rect x="52" y="30" width="24" height="14" rx="5" fill="#2A2A32" stroke="#484854"/>
+    <circle cx="59" cy="37" r="2.2" fill="#9CA3AF"/>
+  </svg>`;
+
+  const DARK_ROADS_SVG = `<svg class="roads" viewBox="0 0 360 160" preserveAspectRatio="none">
+    <path d="M-10 38 L370 112" stroke="#36253C" stroke-width="7"/>
+    <path d="M-10 128 L370 28" stroke="#36253C" stroke-width="5"/>
+    <path d="M84 -10 L132 170" stroke="#36253C" stroke-width="6"/>
+    <path d="M242 -10 L218 170" stroke="#36253C" stroke-width="6"/>
+    <path d="M162 -10 L185 170" stroke="#2C1D32" stroke-width="3"/>
+    <path d="M-10 82 L370 86" stroke="#2C1D32" stroke-width="3"/>
+  </svg>`;
+
   const REPORTS = [
-    { id: 1, name: 'Dompet hitam', type: 'LOST', cat: 'Aksesoris', dist: '200 m', time: '10 menit lalu', desc: 'Dompet kulit hitam isi KTP dan kartu ATM.', emoji: '👛', cls: 't1', mine: true },
-    { id: 2, name: 'Kunci motor', type: 'FOUND', cat: 'Aksesoris', dist: '1,2 km', time: '1 jam lalu', desc: 'Ditemukan di parkiran Gedung A, ada gantungan biru.', emoji: '🔑', cls: 't2', mine: false, score: 92 },
-    { id: 3, name: 'Tas laptop', type: 'FOUND', cat: 'Tas', dist: '800 m', time: '3 jam lalu', desc: 'Tas hitam berisi charger dan buku catatan.', emoji: '🎒', cls: 't3', mine: false, score: 71 },
-    { id: 4, name: 'Kartu mahasiswa', type: 'LOST', cat: 'Dokumen', dist: '2,4 km', time: 'Kemarin', desc: 'KTM atas nama Oryza, warna biru.', emoji: '💳', cls: 't4', mine: true }
+    {
+      id: 1, name: 'Dompet hitam', type: 'LOST', status: 'MATCHED', cat: 'Dompet', color: 'Hitam',
+      loc: 'Perpustakaan pusat', time: '2 jam lalu', dist: '120 m', score: 87, icon: 'wallet',
+      desc: 'Ada stiker kucing di dalam, berisi KTM dan kartu debit.', mine: true
+    },
+    {
+      id: 2, name: 'Kunci motor', type: 'LOST', status: 'ACTIVE', cat: 'Kunci', color: 'Silver',
+      loc: 'Parkiran Teknik', time: 'kemarin', dist: '340 m', score: 0, icon: 'key',
+      desc: 'Kunci Honda Beat dengan gantungan biru.', mine: true
+    },
+    {
+      id: 3, name: 'Dompet kulit hitam', type: 'FOUND', status: 'MATCHED', cat: 'Dompet', color: 'Hitam',
+      loc: 'Perpustakaan pusat lt. 2', time: '30 menit lalu', dist: '120 m', score: 87, icon: 'wallet',
+      desc: 'Ditemukan di meja baca lantai 2 dekat colokan.', mine: false
+    },
+    {
+      id: 4, name: 'Tas laptop hitam', type: 'FOUND', status: 'ACTIVE', cat: 'Tas', color: 'Hitam',
+      loc: 'Kantin Pusat ITS', time: '3 jam lalu', dist: '480 m', score: 71, icon: 'bag',
+      desc: 'Tas ransel hitam berisi charger laptop dan buku catatan.', mine: false
+    },
+    {
+      id: 5, name: 'Kartu mahasiswa (KTM)', type: 'FOUND', status: 'RETURNED', cat: 'Lainnya', color: 'Biru',
+      loc: 'Gedung Tower 2', time: '2 hari lalu', dist: '610 m', score: 94, icon: 'card',
+      desc: 'Sudah dikembalikan ke pemilik lewat verifikasi fingerprint.', mine: false
+    }
   ];
 
   const NOTIFS = [
-    { icon: '✨', title: 'Kandidat match 92%', body: 'Dompet hitam mirip dengan laporan temuan di Gedung A.', time: '2 menit lalu', unread: true },
-    { icon: '✅', title: 'Klaim disetujui penemu', body: 'Kamu bisa mengatur waktu serah terima sekarang.', time: '1 jam lalu', unread: true },
-    { icon: '📡', title: 'NFC tag terbaca', body: 'Tag pada Dompet hitam dipindai oleh penemu.', time: 'Kemarin', unread: false },
-    { icon: 'ℹ️', title: 'Panduan klaim', body: 'Siapkan pertanyaan rahasia untuk verifikasi pemilik.', time: '3 hari lalu', unread: false }
+    { id: 1, icon: 'sparkle', title: 'Kandidat cocok 87%', body: 'Dompet hitammu mungkin ditemukan di Perpustakaan pusat lt. 2.', time: '30 menit lalu', unread: true, go: 'detail' },
+    { id: 2, icon: 'contactless', title: 'Stiker NFC dipindai', body: 'Penemu memindai tag NFC pada Dompet hitam.', time: '2 jam lalu', unread: true, go: 'detail' },
+    { id: 3, icon: 'check', title: 'Laporan aktif disimpan', body: 'Kunci motor terdaftar. AI terus memantau laporan temuan baru.', time: 'Kemarin', unread: false, go: 'reports' }
+  ];
+
+  const CATEGORIES = ['Dompet', 'Kunci', 'Elektronik', 'Tas', 'Botol', 'Lainnya'];
+
+  const SCREENS = [
+    ['dashboard', 'Beranda', true],
+    ['dashboard_empty', 'Beranda (Kosong)', true],
+    ['form', 'Form Lapor Hilang', true],
+    ['form_found', 'Form Lapor Temuan', false],
+    ['detail', 'Detail Kandidat', true],
+    ['reports', 'Laporan & Cari', false],
+    ['maps', 'Peta Temuan', false],
+    ['picker', 'Pilih Lokasi', false],
+    ['nfc', 'Scan NFC', false],
+    ['claim', 'Klaim & Verifikasi', false],
+    ['returned', 'Serah Terima', false],
+    ['notifications', 'Notifikasi', false],
+    ['items', 'Barang Saya', false],
+    ['itemform', 'Daftarkan Barang', false],
+    ['profile', 'Profil', false],
+    ['splash', 'Splash', false],
+    ['login', 'Login', false],
+    ['register', 'Register', false]
   ];
 
   const SPECS = {
-    splash: { t: 'Splash', d: 'Cek sesi login & konfigurasi Firebase sebelum masuk ke aplikasi.', l: ['Logo + nama aplikasi', 'Loading indicator', 'Auto redirect ke Login / Dashboard', 'Dialog konfigurasi jika google-services.json belum ada'] },
-    login: { t: 'Login', d: 'Autentikasi email & password lewat Firebase Auth.', l: ['Input email + password (toggle mata)', 'Validasi field kosong / format email', 'Tombol Masuk state loading', 'Tautan ke Register'] },
-    register: { t: 'Register', d: 'Pembuatan akun baru dengan nama, email, dan password.', l: ['Nama minimal 3 karakter', 'Password minimal 6 karakter', 'Simpan profil ke Firestore users/{uid}', 'Kembali ke Login setelah sukses'] },
-    dashboard: { t: 'Dashboard', d: 'Pusat aktivitas: ringkasan statistik, aksi cepat, dan laporan milik pengguna.', l: ['Sapaan pengguna + badge notifikasi', 'Statistik aktif & match', '4 aksi cepat: Hilang, Temuan, Barang, Scan NFC', 'RecyclerView laporan saya'] },
-    reports: { t: 'Laporan (Feed)', d: 'Daftar seluruh laporan aktif dengan filter jenis.', l: ['Filter chip Semua / Hilang / Temuan', 'Kartu laporan: foto, nama, kategori, jarak, waktu, badge', 'Tap kartu → Detail Laporan', 'Empty state jika tidak ada data'] },
-    maps: { t: 'Peta', d: 'Sebaran laporan aktif pada peta OpenStreetMap.', l: ['MapView full screen', 'Marker merah = Hilang, hijau = Temuan', 'Tombol lokasi saya', 'Tap marker → ringkasan + Detail'] },
-    form: { t: 'Form Laporan', d: 'Form terpadu untuk laporan Lost dan Found.', l: ['Upload foto (opsional Lost, disarankan Found)', 'Nama, kategori, warna, deskripsi, waktu', 'Pin lokasi GPS + tombol geser pin', 'Khusus Found: pertanyaan & jawaban verifikasi', 'Progress “AI menganalisis & matching…”'] },
-    picker: { t: 'Pilih Lokasi', d: 'Pengguna menggeser peta untuk menyesuaikan titik barang.', l: ['Pin tetap di tengah peta', 'Simpan koordinat ke form', 'Tombol gunakan lokasi saat ini'] },
-    detail: { t: 'Detail Laporan', d: 'Informasi lengkap laporan + kandidat match + aksi klaim.', l: ['Foto besar, nama, badge, kategori', 'Peta lokasi & tombol buka aplikasi peta', 'Kartu kandidat match dengan skor', 'CTA “Ini Barang Saya” untuk pemilik'] },
-    nfc: { t: 'Scan NFC', d: 'Membaca tag NFC pada barang temuan atau simulasi untuk demo.', l: ['Animasi pulse + instruksi tap tag', 'Foreground dispatch NfcAdapter', 'ID tag → lookup Firestore items', 'Tombol simulasi scan tanpa tag fisik'] },
-    claim: { t: 'Klaim & Verifikasi', d: 'Pemilik menjawab pertanyaan rahasia penemu (maks 3 percobaan).', l: ['Pertanyaan verifikasi dari laporan FOUND', 'Counter percobaan 1/3', 'Jawaban benar → BiometricPrompt', 'Salah 3× → klaim ditolak'] },
-    notifications: { t: 'Notifikasi', d: 'Notifikasi realtime kandidat match, klaim, dan serah terima.', l: ['Daftar notifikasi + status belum dibaca', 'Tap → Detail laporan terkait', 'Tombol tandai semua dibaca', 'Badge angka di bottom navigation'] },
-    items: { t: 'Barang Saya', d: 'Daftar barang terdaftar beserta status NFC tag.', l: ['RecyclerView barang milik user', 'Badge “NFC tersedia” / “—”', 'FAB tambah barang', 'Tap → edit / tulis ulang NFC'] },
-    itemform: { t: 'Daftarkan Barang', d: 'Registrasi barang pemilik dan penulisan NFC tag.', l: ['Foto, nama, kategori, warna, deskripsi', 'Toggle “Hubungkan NFC Tag”', 'Setelah simpan → minta tap tag', 'Tulis NDEF URI refind://item/{id}'] },
-    profile: { t: 'Profil', d: 'Identitas pengguna dan pintasan pengaturan.', l: ['Avatar, nama, email', 'Menu Barang Terdaftar & Laporan Saya', 'Bantuan, Tentang aplikasi', 'Tombol Keluar (FirebaseAuth.signOut)'] },
-    returned: { t: 'Serah Terima Berhasil', d: 'Status akhir setelah kedua pihak memverifikasi fingerprint.', l: ['Checkmark sukses', 'Status laporan RETURNED', 'Klaim COMPLETED', 'Notifikasi penutup ke kedua pihak'] }
+    dashboard: {
+      badge: 'FIGMA · DASHBOARD.PNG',
+      t: 'Beranda (Dashboard)',
+      d: 'Mengikuti docs/figma/dashboard.png: sapaan dengan logo burung hantu ReFind, kartu sorotan kandidat dengan tombol glossy tunggal, grid aksi cepat 2×2, dan daftar laporan aktif.',
+      l: ['Header: logo ReFind + "Halo, Oryza" + bel lingkaran dengan titik magenta', 'Kartu kandidat border magenta + chip "Ada kandidat" + CTA glossy "Lihat kandidat"', 'Grid aksi cepat 2×2 seragam: Lapor hilang, Lapor temuan, Barang saya, Peta temuan', 'Floating pill bottom nav: Beranda, Laporan, Scan (glossy), Notifikasi, Profil']
+    },
+    dashboard_empty: {
+      badge: 'FIGMA · DASHBOARD-KOSONG.PNG',
+      t: 'Beranda (Kondisi Kosong)',
+      d: 'Mengikuti docs/figma/dashboard-kosong.png saat pengguna belum memiliki laporan aktif.',
+      l: ['Kartu empty state dengan logo burung hantu ReFind di tengah', 'CTA glossy "Lapor barang hilang" + outline sekunder "Lapor temuan"', 'Kartu tip stiker NFC dengan ikon lingkaran magenta + tautan "Daftarkan barang"']
+    },
+    form: {
+      badge: 'FIGMA · FORM-LAPORAN-HILANG.PNG',
+      t: 'Form Lapor Barang Hilang',
+      d: 'Mengikuti docs/figma/form-laporan-hilang.png & state validasi error (form-laporan-hilang-error.png).',
+      l: ['Area foto opsional dengan tombol Kamera & Galeri (membuka bottom sheet PhotoPicker)', 'Input nama barang + chip kategori (Dompet, Kunci, Elektronik, Tas, Botol, Lainnya)', 'Field opsional diberi akhiran "(opsional)" sesuai DESIGN.md', 'Kartu lokasi kejadian dengan mini-peta gelap + tombol sticky glossy "Kirim laporan"', 'Coba klik "State error" di bawah ponsel untuk melihat validasi stroke #EF4444']
+    },
+    form_found: {
+      badge: 'DESIGN.MD · FORM TEMUAN',
+      t: 'Form Lapor Barang Temuan',
+      d: 'Diawali pertanyaan cepat stiker NFC sebelum mengisi detail barang temuan dan pertanyaan verifikasi rahasia.',
+      l: ['Prompt "Barang punya stiker NFC?" → langsung buka Scan NFC', 'Foto barang temuan (Kamera / Galeri)', 'Kartu pertanyaan & jawaban verifikasi rahasia untuk melindungi pemilik asli']
+    },
+    detail: {
+      badge: 'FIGMA · DETAIL-KANDIDAT.PNG',
+      t: 'Detail Kandidat Kecocokan',
+      d: 'Mengikuti docs/figma/detail-kandidat.png & detail-kandidat-tanpa-foto.png.',
+      l: ['Kartu skor AI besar (87% dengan foto, 72% tanpa foto) + chip alasan kecocokan', 'Perbandingan foto berdampingan ("Laporanmu" vs "Barang temuan")', 'Peta jarak lokasi 2 pin dengan garis putus-putus magenta ("120 m")', 'Baris info penemu tanpa data pribadi + catatan verifikasi', 'Tombol sekunder "Bukan milikku" + tombol glossy "Ini barangku"']
+    },
+    reports: {
+      badge: 'PR #27 · FEED & PENCARIAN',
+      t: 'Laporan & Pencarian',
+      d: 'Daftar laporan dengan pencarian client-side real-time (nama, kategori, warna, lokasi) dan filter jenis.',
+      l: ['Kolom pencarian interaktif — coba ketik "dompet", "kunci", atau "perpustakaan"', 'Filter chip Semua / Hilang / Temuan', 'Kartu kompak dengan subtle bubble chip (Aktif, Ada kandidat, Returned)', 'Empty state terpisah jika pencarian tidak menemukan hasil']
+    },
+    maps: {
+      badge: 'OSMDROID · PETA TEMUAN',
+      t: 'Peta Temuan',
+      d: 'Dibuka dari tile "Peta temuan" di Beranda (bukan tab bottom nav) sesuai DESIGN.md bagian 5.8.',
+      l: ['Peta gelap dengan marker lokasi hilang (outline) & temuan (magenta)', 'Kartu pratinjau laporan di bagian bawah — tap untuk membuka detail', 'Atribusi OpenStreetMap (osmdroid, tanpa API key)']
+    },
+    picker: {
+      badge: 'GPS · PILIH LOKASI',
+      t: 'Pilih Lokasi Kejadian',
+      d: 'Pengguna dapat menyesuaikan pin lokasi default GPS atau menggunakan titik fallback kampus ITS.',
+      l: ['Pin magenta tetap di tengah peta saat menggeser lokasi', 'Pratinjau nama lokasi di bagian bawah peta', 'Tombol sekunder "Gunakan lokasi saya" + CTA glossy "Simpan lokasi"']
+    },
+    nfc: {
+      badge: 'SENSOR NFC · SCAN',
+      t: 'Scan Stiker NFC',
+      d: 'Dibuka langsung dari tombol glossy tengah "Scan" di floating bottom nav.',
+      l: ['Animasi pulse magenta + instruksi mendekatkan HP ke stiker NFC', 'State siap, berhasil (menampilkan barang terdaftar), dan gagal (maks. 3× → buat laporan temuan)', 'Tersedia tombol simulasi untuk pengujian di emulator']
+    },
+    claim: {
+      badge: 'VERIFIKASI · 3 PERCOBAAN',
+      t: 'Klaim & Pertanyaan Verifikasi',
+      d: 'Pemilik menjawab pertanyaan rahasia dari penemu (maksimal 3 percobaan) sebelum verifikasi sidik jari.',
+      l: ['Ketik jawaban "kucing" (atau "hitam") untuk lolos ke prompt Fingerprint', 'Jawaban lain akan mengurangi sisa percobaan hingga state ditolak (0/3)', 'Verifikasi biometrik via BiometricPrompt + fallback PIN perangkat']
+    },
+    returned: {
+      badge: 'BIOMETRIK · RETURNED',
+      t: 'Serah Terima Selesai',
+      d: 'Status akhir setelah pemilik dan penemu sama-sama memverifikasi fingerprint.',
+      l: ['Chip subtle bubble "Returned" hijau (#86EFAC di atas #12301F)', 'Status laporan diperbarui menjadi RETURNED dan klaim COMPLETED']
+    },
+    notifications: {
+      badge: 'REALTIME · FIRESTORE',
+      t: 'Notifikasi',
+      d: 'Menampilkan notifikasi kecocokan AI, scan NFC, dan status klaim dengan indikator unread dot.',
+      l: ['Titik magenta pada item belum dibaca & ikon Notifikasi di bottom nav', 'Tautan "Tandai dibaca" langsung menghapus seluruh badge unread']
+    },
+    items: {
+      badge: 'BARANG SAYA · NFC',
+      t: 'Barang Saya',
+      d: 'Daftar barang pribadi pemilik yang terdaftar beserta status stiker NFC.',
+      l: ['Kartu barang kompak + chip status NFC terpasang', 'CTA glossy "Daftarkan barang" untuk menambah barang & menulis tag NDEF']
+    },
+    itemform: {
+      badge: 'TULIS NDEF · NFC',
+      t: 'Daftarkan Barang',
+      d: 'Formulir pendaftaran barang pribadi sekaligus opsi pemasangan stiker NFC.',
+      l: ['Input foto, nama barang, kategori, warna, dan deskripsi', 'Toggle "Hubungkan stiker NFC" bergaya Material 3 magenta']
+    },
+    profile: {
+      badge: 'PROFIL PENGGUNA',
+      t: 'Profil',
+      d: 'Informasi akun, ringkasan barang terdaftar & laporan, serta tombol keluar.',
+      l: ['Avatar inisial gradien magenta + nama & email', 'Pintasan ke Barang terdaftar & Laporan saya', 'Tombol outline merah "Keluar"']
+    },
+    splash: {
+      badge: 'DESIGN.MD · SPLASH',
+      t: 'Splash Screen',
+      d: 'Tampilan pembuka mode gelap murni dengan logo burung hantu ReFind sambil memeriksa sesi Firebase.',
+      l: ['Logo ReFind vertikal di atas background #170E1A', 'Indikator loading + tombol mulai demo interaktif']
+    },
+    login: {
+      badge: 'FIREBASE AUTH',
+      t: 'Masuk (Login)',
+      d: 'Autentikasi email & kata sandi dengan input gelap dan satu tombol utama glossy.',
+      l: ['Input label di atas (stroke #3A2940, fokus #F472B6)', 'Tombol glossy "Masuk" + tautan "Daftar"']
+    },
+    register: {
+      badge: 'FIREBASE AUTH',
+      t: 'Daftar Akun',
+      d: 'Registrasi akun baru yang menyimpan profil ke Firestore koleksi users/{uid}.',
+      l: ['Input nama lengkap, email, dan kata sandi (min. 6 karakter)', 'Tombol glossy "Daftar" + kembali ke Login']
+    }
   };
 
-  const SCREENS = [
-    ['splash', 'Splash'], ['login', 'Login'], ['register', 'Register'], ['dashboard', 'Dashboard'],
-    ['reports', 'Laporan'], ['maps', 'Peta'], ['form', 'Form Laporan'], ['picker', 'Pilih Lokasi'],
-    ['detail', 'Detail Laporan'], ['nfc', 'Scan NFC'], ['claim', 'Klaim'], ['notifications', 'Notifikasi'],
-    ['items', 'Barang Saya'], ['itemform', 'Form Barang'], ['profile', 'Profil'], ['returned', 'Serah Terima']
-  ];
+  const state = {
+    screen: 'dashboard',
+    prevScreen: 'dashboard',
+    filter: 'ALL',
+    search: '',
+    formCategory: 'Dompet',
+    formName: 'Dompet hitam',
+    formError: false,
+    formPhotoPicked: false,
+    detailNoPhoto: false,
+    nfcState: 'ready',
+    nfcFails: 0,
+    claimAttempts: 0,
+    claimError: '',
+    claimAnswer: '',
+    itemNfcOn: true,
+    currentReport: REPORTS[0]
+  };
 
-  const state = { screen: 'splash', formType: 'LOST', attempts: 0, currentReport: REPORTS[0], filter: 'ALL' };
   const app = document.getElementById('app');
+  const bottomNavWrap = document.getElementById('bottomNavWrap');
   const bottomNav = document.getElementById('bottomNav');
+  const stageBar = document.getElementById('stageBar');
   const overlay = document.getElementById('overlay');
   const toastEl = document.getElementById('toast');
 
-  const badge = (type) => type === 'LOST' ? '<span class="badge lost">HILANG</span>' : '<span class="badge found">TEMUAN</span>';
-  const appbar = (title, back = true) => `<div class="appbar">${back ? `<button class="iconbtn" data-go="dashboard">${ICONS.back}</button>` : ''}<h1>${title}</h1></div>`;
+  function statusChip(status) {
+    if (status === 'MATCHED') return `<span class="status-chip matched">${ICONS.sparkle} Ada kandidat</span>`;
+    if (status === 'CLAIMED') return `<span class="status-chip claimed">${ICONS.check} Diklaim</span>`;
+    if (status === 'RETURNED') return `<span class="status-chip returned">${ICONS.check} Returned</span>`;
+    if (status === 'LOST_BADGE') return `<span class="status-chip error">Hilang</span>`;
+    if (status === 'FOUND_BADGE') return `<span class="status-chip active">Temuan</span>`;
+    return `<span class="status-chip active">${ICONS.clock} Aktif</span>`;
+  }
 
-  function reportCard(r, showScore) {
+  function appbar(title, backTo = 'dashboard') {
+    return `<div class="appbar">
+      <button class="iconbtn" data-go="${backTo}" aria-label="Kembali">${ICONS.back}</button>
+      <h1>${title}</h1>
+    </div>`;
+  }
+
+  function reportCard(r, showType = false) {
+    const ic = ICONS[r.icon] || ICONS.wallet;
     return `<div class="card report-card" data-open="${r.id}">
-      <div class="thumb ${r.cls}">${r.emoji}</div>
+      <div class="thumb-box">${ic}</div>
       <div class="rc-body">
-        <div class="rc-top"><b>${r.name}</b>${badge(r.type)}</div>
-        <div class="rc-meta"><span>${r.cat}</span><span>·</span><span>${r.dist}</span>${showScore && r.score ? `<span>·</span><span style="color:#b45309;font-weight:700">${r.score}% match</span>` : ''}</div>
-        <div class="rc-desc">${r.desc}</div>
+        <div class="rc-title">${r.name}</div>
+        <div class="rc-meta">${r.loc} · ${r.time}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          ${statusChip(r.status)}
+          ${showType ? statusChip(r.type === 'LOST' ? 'LOST_BADGE' : 'FOUND_BADGE') : ''}
+        </div>
       </div>
     </div>`;
   }
 
-  function stat(value, label) { return `<div class="stat"><b>${value}</b><span>${label}</span></div>`; }
-
-  function quick(icon, title, sub, cls, action) {
-    return `<div class="quick ${cls || ''}" data-action="${action}">
-      <div class="qi">${icon}</div><div><div class="qt">${title}</div><div class="qs">${sub}</div></div>
-    </div>`;
-  }
-
-  function field(label, placeholder, area) {
-    return `<div class="field"><label>${label}</label><div class="input ${area ? 'area' : ''}"><span class="ph">${placeholder}</span></div></div>`;
+  function unreadCount() {
+    return NOTIFS.filter(n => n.unread).length;
   }
 
   const screens = {
-    splash: () => `<div class="screen" style="justify-content:center;align-items:center;background:linear-gradient(160deg,#0f766e,#0b1220)">
-      <div class="auth-logo" style="width:76px;height:76px;font-size:32px;border-radius:24px">R</div>
-      <div style="color:#fff;font-size:26px;font-weight:800;letter-spacing:-.03em">ReFind</div>
-      <div style="color:#99f6e4;font-size:11px;margin-top:4px">AI-Powered Lost &amp; Found</div>
-      <div class="spin" style="margin-top:40px;width:22px;height:22px;border-width:3px"></div>
-      <button class="btn" style="width:170px;margin-top:60px;background:rgba(255,255,255,.14);box-shadow:none" data-go="login">Mulai Demo</button>
+    splash: () => `<div class="screen" style="justify-content:center;align-items:center;padding:32px 28px;text-align:center">
+      ${OWL_SVG(96)}
+      <div style="font-size:32px;font-weight:800;margin-top:14px;letter-spacing:-.02em">ReFind</div>
+      <div style="font-size:14px;color:var(--text-sec);margin-top:4px">AI-Powered Lost &amp; Found</div>
+      <div class="spin" style="margin-top:34px;width:24px;height:24px;border-width:3px;border-top-color:var(--primary)"></div>
+      <div style="width:100%;max-width:220px;margin-top:44px">
+        <button class="btn-glossy" data-go="dashboard">Masuk ke demo</button>
+      </div>
+      <button class="text-btn" style="margin-top:14px;font-size:13px" data-go="login">Lihat halaman login</button>
     </div>`,
 
-    login: () => `<div class="screen"><div class="auth">
-      <div class="auth-logo">R</div>
-      <h2>Masuk ke ReFind</h2>
-      <p class="sub">Temukan kembali barang berhargamu dengan bantuan AI.</p>
-      <div class="field"><label>Email</label><div class="input"><span class="ph">✉️&nbsp; nama@email.com</span></div></div>
-      <div class="field"><label>Password</label><div class="input password"><span class="ph">🔒&nbsp; ••••••••</span><span style="margin-left:auto;color:#94a3b8">👁</span></div></div>
-      <button class="btn" style="margin-top:8px" data-action="login">Masuk</button>
-      <div class="center tiny muted" style="margin-top:16px">Belum punya akun? <span class="link" data-go="register">Daftar</span></div>
-    </div></div>`,
+    login: () => `<div class="screen" style="padding:26px 20px 30px;justify-content:center">
+      <div style="margin-bottom:20px">${OWL_SVG(60)}</div>
+      <h2 style="font-size:24px;font-weight:800;margin:0 0 4px">Masuk ke ReFind</h2>
+      <p class="muted" style="font-size:14px;margin:0 0 24px">Temukan kembali barangmu dengan bantuan AI &amp; NFC.</p>
+      <div class="field"><label>Email</label><div class="input-box"><input type="email" value="oryza@email.com" placeholder="nama@email.com" /></div></div>
+      <div class="field"><label>Kata sandi</label><div class="input-box"><input type="password" value="••••••••" placeholder="Minimal 6 karakter" /></div></div>
+      <button class="btn-glossy" style="margin-top:10px" data-action="login">Masuk</button>
+      <div class="center muted" style="font-size:13.5px;margin-top:18px">Belum punya akun? <button class="text-btn" data-go="register">Daftar</button></div>
+    </div>`,
 
-    register: () => `<div class="screen">${appbar('Buat Akun')}<div class="content">
-      <div class="field"><label>Nama lengkap</label><div class="input"><span class="ph">👤&nbsp; Nama kamu</span></div></div>
-      <div class="field"><label>Email</label><div class="input"><span class="ph">✉️&nbsp; nama@email.com</span></div></div>
-      <div class="field"><label>Password</label><div class="input"><span class="ph">🔒&nbsp; minimal 6 karakter</span></div></div>
-      <button class="btn" data-action="register">Daftar Akun</button>
-      <div class="center tiny muted" style="margin-top:14px">Sudah punya akun? <span class="link" data-go="login">Masuk</span></div>
-    </div></div>`,
-
-    dashboard: () => `<div class="screen">
-      <div class="hero">
-        <div class="row between"><div><h2>Halo, Oryza 👋</h2><p>Ada 2 laporan aktif dan 1 kandidat match.</p></div><button class="iconbtn" style="color:#fff;background:rgba(255,255,255,.14)" data-go="notifications">${ICONS.bell}</button></div>
-        <div class="stats">${stat(2, 'Laporan aktif')}${stat(1, 'Kandidat match')}</div>
+    register: () => `<div class="screen">
+      ${appbar('Buat akun', 'login')}
+      <div class="content" style="padding-top:8px">
+        <div class="field"><label>Nama lengkap</label><div class="input-box"><input type="text" placeholder="Oryza Qiara" /></div></div>
+        <div class="field"><label>Email</label><div class="input-box"><input type="email" placeholder="nama@email.com" /></div></div>
+        <div class="field"><label>Kata sandi</label><div class="input-box"><input type="password" placeholder="Minimal 6 karakter" /></div></div>
+        <button class="btn-glossy" style="margin-top:12px" data-action="register">Daftar akun</button>
+        <div class="center muted" style="font-size:13.5px;margin-top:18px">Sudah punya akun? <button class="text-btn" data-go="login">Masuk</button></div>
       </div>
-      <div class="section"><div class="section-head"><h3>Aksi cepat</h3></div>
-        <div class="quickgrid">
-          ${quick('🔎', 'Lapor Hilang', 'Barangmu hilang?', 'rose', 'lost')}
-          ${quick('📦', 'Lapor Temuan', 'Kamu menemukan barang?', '', 'found')}
-          ${quick('🏷️', 'Barang Saya', 'Daftar + NFC tag', 'amber', 'items')}
-          ${quick(ICONS.nfc, 'Scan NFC', 'Tempel tag barang', '', 'nfc')}
+    </div>`,
+
+    dashboard: () => `<div class="screen has-nav">
+      <div class="section" style="padding-top:10px">
+        <div class="row between" style="margin-bottom:18px">
+          <div class="row" style="gap:12px">
+            ${OWL_SVG(40)}
+            <div>
+              <div style="font-size:22px;font-weight:800;line-height:1.15">Halo, Oryza</div>
+              <div style="font-size:13px;color:var(--text-sec);margin-top:2px">Ada 1 kandidat cocok untuk barangmu</div>
+            </div>
+          </div>
+          <button class="bell-circle" data-go="notifications" aria-label="Notifikasi">
+            ${ICONS.bell}
+            ${unreadCount() > 0 ? '<span class="dot"></span>' : ''}
+          </button>
+        </div>
+
+        <div class="card highlight" style="padding:18px;margin-bottom:4px">
+          ${statusChip('MATCHED')}
+          <div style="font-size:19px;font-weight:800;line-height:1.3;margin:14px 0 8px">Dompet hitammu mungkin sudah ditemukan</div>
+          <div style="font-size:13.5px;color:var(--text-sec);line-height:1.45;margin-bottom:16px">Kecocokan 87% · Ditemukan di Perpustakaan pusat, 30 menit lalu</div>
+          <button class="btn-glossy" data-open="1">Lihat kandidat</button>
         </div>
       </div>
-      <div class="section"><div class="section-head"><h3>Laporan saya</h3><a data-go="reports">Lihat →</a></div>
+
+      <div class="section">
+        <div class="section-head"><h3>Aksi cepat</h3></div>
+        <div class="quickgrid">
+          <div class="quick-tile" data-action="goLost">
+            <div class="quick-ic">${ICONS.searchQ}</div>
+            <div><div class="quick-title">Lapor hilang</div><div class="quick-sub">Barangmu tercecer?</div></div>
+          </div>
+          <div class="quick-tile" data-action="goFound">
+            <div class="quick-ic">${ICONS.box}</div>
+            <div><div class="quick-title">Lapor temuan</div><div class="quick-sub">Menemukan barang?</div></div>
+          </div>
+          <div class="quick-tile" data-go="items">
+            <div class="quick-ic">${ICONS.tag}</div>
+            <div><div class="quick-title">Barang saya</div><div class="quick-sub">Kelola stiker NFC</div></div>
+          </div>
+          <div class="quick-tile" data-go="maps">
+            <div class="quick-ic">${ICONS.pin}</div>
+            <div><div class="quick-title">Peta temuan</div><div class="quick-sub">Lihat di sekitarmu</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h3>Laporan aktif</h3>
+          <button class="text-btn" data-go="reports">Lihat semua</button>
+        </div>
         ${REPORTS.filter(r => r.mine).map(r => reportCard(r)).join('')}
       </div>
     </div>`,
 
-    reports: () => `<div class="screen">
-      <div class="appbar" style="padding-bottom:2px"><h1>Laporan</h1></div>
-      <div class="chips">
-        <button class="chip ${state.filter === 'ALL' ? 'active' : ''}" data-filter="ALL">Semua</button>
-        <button class="chip ${state.filter === 'LOST' ? 'active' : ''}" data-filter="LOST">Hilang</button>
-        <button class="chip ${state.filter === 'FOUND' ? 'active' : ''}" data-filter="FOUND">Temuan</button>
-      </div>
-      <div class="content">
-        ${REPORTS.filter(r => state.filter === 'ALL' || r.type === state.filter).map(r => reportCard(r, true)).join('')}
-      </div>
-    </div>`,
+    dashboard_empty: () => `<div class="screen has-nav">
+      <div class="section" style="padding-top:10px">
+        <div class="row between" style="margin-bottom:18px">
+          <div class="row" style="gap:12px">
+            ${OWL_SVG(40)}
+            <div>
+              <div style="font-size:22px;font-weight:800;line-height:1.15">Halo, Oryza</div>
+              <div style="font-size:13px;color:var(--text-sec);margin-top:2px">Belum ada laporan aktif</div>
+            </div>
+          </div>
+          <button class="bell-circle" data-go="notifications" aria-label="Notifikasi">${ICONS.bell}</button>
+        </div>
 
-    maps: () => `<div class="screen">
-      <div class="appbar"><h1>Peta Laporan</h1></div>
-      <div style="position:relative;flex:1;min-height:560px;margin:0 16px 16px;border-radius:20px;overflow:hidden;border:1px solid #dbeafe;
-        background:linear-gradient(90deg,rgba(191,219,254,.55) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(rgba(191,219,254,.55) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(140deg,#ecfeff,#eff6ff)">
-        <div style="position:absolute;left:-10%;top:46%;width:130%;height:14px;background:#dbeafe;transform:rotate(-8deg)"></div>
-        <div style="position:absolute;left:56%;top:-10%;width:14px;height:130%;background:#dbeafe;transform:rotate(9deg)"></div>
-        <div class="pin" style="left:30%;top:36%"></div>
-        <div class="pin teal" style="left:62%;top:28%"></div>
-        <div class="pin teal" style="left:72%;top:62%;width:22px;height:22px"></div>
-        <div class="pin" style="left:44%;top:70%;width:22px;height:22px"></div>
-        <div class="card" style="position:absolute;left:12px;right:12px;bottom:12px;margin:0" data-open="2">
-          <div class="row" style="gap:10px"><div class="thumb t2" style="width:44px;height:44px;font-size:20px">🔑</div>
-          <div style="flex:1"><div class="row between"><b style="font-size:12px">Kunci motor</b><span class="badge found">TEMUAN</span></div><div class="rc-meta">Gedung A · 1,2 km · 92% match</div></div>${ICONS.chev}</div>
+        <div class="card center" style="padding:26px 18px 20px">
+          <div style="margin-bottom:14px">${OWL_SVG(68)}</div>
+          <div style="font-size:20px;font-weight:800;line-height:1.3">Belum ada barang yang kamu laporkan</div>
+          <div style="font-size:13.5px;color:var(--text-sec);line-height:1.5;margin:10px 0 20px">Laporkan barang hilang atau temuan. ReFind akan mencocokkannya otomatis dengan AI.</div>
+          <button class="btn-glossy" data-action="goLost">Lapor barang hilang</button>
+          <button class="btn-secondary" style="margin-top:12px" data-action="goFound">Lapor temuan</button>
+        </div>
+
+        <div class="card" style="padding:16px">
+          <div class="row" style="align-items:flex-start;gap:12px">
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none">${ICONS.tag}</div>
+            <div style="flex:1">
+              <div style="font-size:15.5px;font-weight:800;line-height:1.3">Pasang stiker NFC di barang berhargamu</div>
+              <div style="font-size:13px;color:var(--text-sec);line-height:1.45;margin:6px 0 10px">Kalau barangmu ditemukan, penemu cukup menempelkan HP ke stikernya.</div>
+              <button class="text-btn" data-go="itemform">Daftarkan barang</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>`,
 
-    form: () => `<div class="screen">
-      ${appbar(state.formType === 'LOST' ? 'Lapor Barang Hilang' : 'Lapor Barang Temuan')}
-      <div class="content">
-        <div class="photo-drop" data-action="photo">📷&nbsp; Tambah Foto</div>
-        ${field('Nama barang', 'Dompet hitam')}
-        ${field('Kategori', 'Aksesoris')}
-        ${field('Warna', 'Hitam')}
-        ${field('Deskripsi', 'Ciri-ciri, isi barang, tanda khusus...', true)}
-        ${field('Waktu kejadian', '01 Des 2026, 10:00')}
-        <label style="font-size:11px;font-weight:700;color:#334155;display:block;margin-bottom:5px">Lokasi</label>
-        <div class="mapbox" data-go="picker"><div class="pin" style="left:50%;top:54%"></div></div>
-        <button class="btn ghost small" data-go="picker" style="margin-bottom:12px">${ICONS.pin}&nbsp; Geser pin di peta</button>
-        ${state.formType === 'FOUND' ? `<div class="card" style="background:#FFFBEB;border-color:#FDE68A">
-          <b style="font-size:11px">Pertanyaan verifikasi klaim</b>
-          <div class="tiny muted" style="margin:3px 0 8px">Hanya pemilik asli yang tahu jawabannya.</div>
-          ${field('Pertanyaan', 'Apa warna dompetnya?')}
-          <div style="margin-bottom:0">${field('Jawaban rahasia', 'Hitam')}</div>
-        </div>` : ''}
-        <button class="btn" data-action="submitReport">Simpan Laporan</button>
-      </div>
-    </div>`,
+    form: () => {
+      const nameErr = state.formError && !state.formName.trim();
+      const catErr = state.formError && !state.formCategory;
+      return `<div class="screen has-sticky">
+        ${appbar('Lapor barang hilang')}
+        <div class="content">
+          <div class="card dashed" style="padding:14px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:10px">Tambah foto (opsional)</div>
+            <div class="row" style="gap:10px;margin-bottom:10px">
+              <button class="btn-mini ${state.formPhotoPicked ? 'active' : ''}" data-action="openPhotoSheet">${ICONS.camera} Kamera</button>
+              <button class="btn-mini" data-action="openPhotoSheet">${ICONS.gallery} Galeri</button>
+            </div>
+            <div style="font-size:12.5px;color:${state.formPhotoPicked ? 'var(--st-returned-fg)' : 'var(--text-sec)'}">
+              ${state.formPhotoPicked ? '✓ Foto dompet terpasang (1280px · EXIF siap dianalisis ML Kit)' : 'Foto membantu AI mencocokkan barangmu'}
+            </div>
+          </div>
 
-    picker: () => `<div class="screen">
-      ${appbar('Pilih Lokasi')}
-      <div style="padding:0 16px"><div style="position:relative;height:440px;border-radius:18px;overflow:hidden;border:1px solid #dbeafe;
-        background:linear-gradient(90deg,rgba(191,219,254,.55) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(rgba(191,219,254,.55) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(140deg,#ecfeff,#eff6ff)">
-        <div style="position:absolute;left:-10%;top:38%;width:130%;height:16px;background:#dbeafe;transform:rotate(-6deg)"></div>
-        <div style="position:absolute;left:48%;top:-10%;width:16px;height:130%;background:#dbeafe;transform:rotate(6deg)"></div>
-        <div class="pin" style="left:50%;top:48%;width:34px;height:34px"></div>
-        <div style="position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:12px;padding:10px 12px;font-size:11px;color:#475569;box-shadow:0 6px 16px rgba(15,23,42,.08)">📍 Dekat Perpustakaan ITS, Sukolilo</div>
-      </div>
-      <div class="center tiny muted" style="margin:10px 0 14px">Geser peta untuk mengatur titik lokasi barang.</div>
-      <button class="btn ghost small" style="margin-bottom:10px">◎&nbsp; Gunakan lokasi saya</button>
-      <button class="btn" data-action="saveLocation">Simpan Lokasi</button></div>
-    </div>`,
+          <div class="field">
+            <label>Nama barang</label>
+            <div class="input-box ${nameErr ? 'err' : ''}">
+              <input id="inputItemName" type="text" value="${state.formName}" placeholder="Masukkan nama barang" />
+              ${nameErr ? `<span style="color:var(--error-border)">${ICONS.error}</span>` : ''}
+            </div>
+            ${nameErr ? `<div class="err-msg">${ICONS.error} Nama barang wajib diisi</div>` : ''}
+          </div>
 
-    detail: () => {
-      const r = state.currentReport;
-      return `<div class="screen">
-        ${appbar('Detail Laporan')}
-        <div class="detail-hero">${r.emoji || '👛'}</div>
-        <div class="content" style="margin-top:12px">
-          <div class="row between"><b style="font-size:18px">${r.name}</b>${badge(r.type)}</div>
-          <div class="rc-meta" style="margin-top:4px">${r.cat} · Hitam</div>
-          <div class="tiny" style="color:#475569;margin-top:8px;line-height:1.55">${r.desc || 'Dompet kulit hitam isi KTP dan kartu ATM.'}</div>
-          <div class="mapbox" style="height:96px;margin-top:12px"><div class="pin" style="left:46%;top:56%"></div></div>
-          <div class="kv">${ICONS.pin} Dekat Perpustakaan ITS, Sukolilo</div>
-          <div class="kv">${ICONS.clock} 01 Des 2026 · 10:00</div>
-          ${r.type === 'FOUND' ? `<div class="card" style="margin-top:12px;background:#FEF3C7;border-color:#FDE68A">
-            <div class="row between"><b style="font-size:11.5px">✨ AI menemukan kecocokan</b><span class="badge match">${r.score || 92}%</span></div>
-            <div class="tiny" style="color:#92400e;margin-top:4px">Dompet hitam milikmu mirip dengan laporan temuan ini.</div>
-          </div>` : `<div class="card" style="margin-top:12px;background:#F0FDFA;border-color:#99F6E4">
-            <div class="row between"><b style="font-size:11.5px">✨ 1 kandidat match</b><span class="badge match">92%</span></div>
-            <div class="tiny" style="color:#0f766e;margin-top:4px">Kunci motor ditemukan di Gedung A.</div>
-          </div>`}
-          <button class="btn" style="margin-top:6px" data-action="claim" ${state.currentReport.mine ? 'disabled style="opacity:.45"' : ''}>Ini Barang Saya</button>
-          <button class="btn ghost small" style="margin-top:10px" data-action="openMaps">Buka di Peta</button>
+          <div class="field">
+            <label>Kategori</label>
+            <div class="chip-wrap ${catErr ? 'err-box' : ''}">
+              ${CATEGORIES.map(c => `<button class="cat-chip ${state.formCategory === c ? 'active' : ''}" data-cat="${c}">${state.formCategory === c ? ICONS.check : ''}${c}</button>`).join('')}
+            </div>
+            ${catErr ? `<div class="err-msg">${ICONS.error} Pilih satu kategori barang</div>` : ''}
+          </div>
+
+          <div class="field">
+            <label>Warna (opsional)</label>
+            <div class="input-box"><input type="text" value="Hitam" placeholder="Contoh: Hitam" /></div>
+          </div>
+
+          <div class="field">
+            <label>Deskripsi (opsional)</label>
+            <div class="input-box area"><textarea rows="2" placeholder="Ciri khusus barangmu...">Ada stiker kucing di dalam.</textarea></div>
+          </div>
+
+          <div class="field">
+            <label>Waktu kejadian</label>
+            <div class="input-box" style="cursor:pointer" data-action="pickTime">
+              <span style="color:var(--text-sec)">${ICONS.clock}</span>
+              <span style="flex:1">Hari ini, 10.30</span>
+              <span style="color:var(--text-sec)">${ICONS.chev}</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:6px">
+            <label>Lokasi kejadian</label>
+            <div class="card clickable" style="padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:0" data-go="picker">
+              <div class="dark-map" style="width:74px;height:66px;flex:none">
+                ${DARK_ROADS_SVG}
+                <div class="map-pin-pink" style="left:50%;top:64%">
+                  <svg width="24" height="30" viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 18 12 18s12-9.5 12-18C24 5.4 18.6 0 12 0Z" fill="#F472B6"/><circle cx="12" cy="11" r="4" fill="#170E1A"/></svg>
+                </div>
+              </div>
+              <div style="flex:1">
+                <div style="font-size:14.5px;font-weight:700">Perpustakaan pusat</div>
+                <span class="text-btn" style="font-size:13px;display:inline-block;margin-top:4px">Ubah lokasi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sticky-cta">
+          <button class="btn-glossy" data-action="submitReport">Kirim laporan</button>
         </div>
       </div>`;
     },
 
-    nfc: () => `<div class="screen">
-      ${appbar('Scan NFC')}
-      <div class="nfc-orb"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="core">${ICONS.nfc}</div></div>
-      <div class="center"><b style="font-size:15px">Tempelkan tag NFC</b><div class="tiny muted" style="margin-top:4px">Dekatkan punggung HP ke stiker NFC pada barang.</div></div>
-      <div style="padding:26px 16px 0"><button class="btn" data-action="scanNfc">Simulasikan scan</button>
-      <div class="center tiny muted" style="margin-top:12px">NFC aktif · foreground dispatch siap</div></div>
-    </div>`,
-
-    claim: () => `<div class="screen">
-      ${appbar('Klaim Barang')}
+    form_found: () => `<div class="screen has-sticky">
+      ${appbar('Lapor barang temuan')}
       <div class="content">
-        <div class="card" style="background:#F0FDFA;border-color:#99F6E4">
-          <div class="tiny" style="color:#0f766e;font-weight:700">PERTANYAAN DARI PENEMU</div>
-          <div style="font-size:14px;font-weight:700;margin-top:5px">${state.claimQuestion || 'Apa warna dompetnya?'}</div>
+        <div class="card highlight" style="padding:14px">
+          <div class="row between" style="gap:10px">
+            <div>
+              <div style="font-size:14.5px;font-weight:800">Barang punya stiker NFC?</div>
+              <div style="font-size:12.5px;color:var(--text-sec);margin-top:3px">Scan langsung agar pemilik cepat dihubungi.</div>
+            </div>
+            <button class="btn-mini active" data-go="nfc">Scan NFC</button>
+          </div>
         </div>
-        <div class="field"><label>Jawaban kamu</label><div class="input"><span class="ph">Contoh: Hitam</span></div></div>
-        <div class="row between tiny" style="margin:0 2px 14px"><span class="muted">Percobaan <b style="color:#0f172a">${state.attempts}/3</b></span><span class="muted">Jawaban diverifikasi penemu</span></div>
-        ${state.attempts >= 3 ? '<div class="card" style="background:#FEE2E2;border-color:#FECACA;color:#991B1B;font-size:11px">Klaim ditolak setelah 3 percobaan. Hubungi penemu untuk verifikasi manual.</div>' : ''}
-        <button class="btn" data-action="submitClaim" ${state.attempts >= 3 ? 'disabled style="opacity:.45"' : ''}>Verifikasi Klaim</button>
-        <div class="center tiny muted" style="margin-top:12px">Jawaban benar → verifikasi fingerprint pemilik.</div>
+
+        <div class="card dashed" style="padding:14px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:10px">Foto barang temuan</div>
+          <div class="row" style="gap:10px;margin-bottom:8px">
+            <button class="btn-mini" data-action="openPhotoSheet">${ICONS.camera} Kamera</button>
+            <button class="btn-mini" data-action="openPhotoSheet">${ICONS.gallery} Galeri</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-sec)">ML Kit tetap membaca fitur visual walau upload Storage nonaktif.</div>
+        </div>
+
+        <div class="field"><label>Nama barang</label><div class="input-box"><input type="text" value="Dompet kulit hitam" /></div></div>
+        <div class="field">
+          <label>Kategori</label>
+          <div class="chip-wrap">
+            ${CATEGORIES.map(c => `<button class="cat-chip ${state.formCategory === c ? 'active' : ''}" data-cat="${c}">${state.formCategory === c ? ICONS.check : ''}${c}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(252,211,77,.35);background:rgba(58,42,16,.28)">
+          <div style="font-size:14px;font-weight:800;color:var(--st-matched-fg);margin-bottom:4px">Pertanyaan verifikasi klaim</div>
+          <div style="font-size:12px;color:var(--text-sec);margin-bottom:12px">Hanya pemilik asli yang tahu jawabannya (maks. 3 percobaan).</div>
+          <div class="field"><label>Pertanyaan rahasia</label><div class="input-box"><input type="text" value="Apa stiker di dalam dompetnya?" /></div></div>
+          <div class="field" style="margin-bottom:0"><label>Jawaban benar</label><div class="input-box"><input type="text" value="Kucing" /></div></div>
+        </div>
+      </div>
+      <div class="sticky-cta">
+        <button class="btn-glossy" data-action="submitFound">Kirim laporan temuan</button>
       </div>
     </div>`,
 
-    notifications: () => `<div class="screen">
-      <div class="appbar"><h1>Notifikasi</h1><a class="link" style="margin-left:auto;font-size:11px" data-action="readAll">Tandai dibaca</a></div>
+    detail: () => {
+      const noPhoto = state.detailNoPhoto;
+      const score = noPhoto ? 72 : 87;
+      return `<div class="screen">
+        ${appbar('Kandidat cocok')}
+        <div class="content">
+          <div class="card" style="padding:16px">
+            <div class="row" style="align-items:flex-start;gap:14px;margin-bottom:14px">
+              <div style="font-size:34px;font-weight:800;color:var(--primary);line-height:1">${score}%</div>
+              <div>
+                <div style="font-size:16px;font-weight:800">Kecocokan AI</div>
+                <div style="font-size:12.5px;color:var(--text-sec);margin-top:2px">${noPhoto ? 'Berdasarkan teks &amp; lokasi (tanpa foto)' : 'Berdasarkan detail laporan'}</div>
+              </div>
+            </div>
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+              ${!noPhoto ? '<span class="reason-chip">Warna sama</span>' : ''}
+              <span class="reason-chip">Kategori sama</span>
+              <span class="reason-chip">Lokasi berdekatan (120 m)</span>
+            </div>
+          </div>
+
+          <div style="font-size:16px;font-weight:800;margin:16px 0 10px">Bandingkan barang</div>
+          <div class="compare-grid">
+            <div class="compare-card">
+              <div class="compare-photo wood">${WALLET_ART}</div>
+              <div class="compare-meta">
+                <div class="kicker">Laporanmu</div>
+                <div class="name">Dompet hitam</div>
+                <div class="time">2 jam lalu</div>
+              </div>
+            </div>
+            <div class="compare-card">
+              ${noPhoto
+                ? `<div class="compare-photo empty">${ICONS.wallet}<span style="font-size:11px;line-height:1.3">Penemu tidak menyertakan foto</span></div>`
+                : `<div class="compare-photo stone">${WALLET_ART}</div>`}
+              <div class="compare-meta">
+                <div class="kicker">Barang temuan</div>
+                <div class="name">Perpustakaan pusat lt. 2</div>
+                <div class="time">30 menit lalu</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div class="row between" style="margin-bottom:10px">
+              <span style="font-size:14.5px;font-weight:800">Jarak lokasi</span>
+              <span style="font-size:14px;font-weight:800;color:var(--primary)">120 m</span>
+            </div>
+            <div class="dark-map" style="height:104px">
+              ${DARK_ROADS_SVG}
+              <svg viewBox="0 0 340 104" style="position:absolute;inset:0;width:100%;height:100%;z-index:2">
+                <path d="M108 54 Q175 18 232 62" stroke="#F472B6" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+              </svg>
+              <div class="map-pin-outline" style="left:32%;top:56%">
+                <svg width="22" height="28" viewBox="0 0 24 30"><path d="M12 1C6 1 1 6 1 12c0 8 11 16.5 11 16.5S23 20 23 12C23 6 18 1 12 1Z" fill="#170E1A" stroke="#F7EEF8" stroke-width="2"/><circle cx="12" cy="11" r="3.5" fill="#F7EEF8"/></svg>
+              </div>
+              <div class="map-pin-pink" style="left:68%;top:64%">
+                <svg width="24" height="30" viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 18 12 18s12-9.5 12-18C24 5.4 18.6 0 12 0Z" fill="#F472B6"/><circle cx="12" cy="11" r="4" fill="#170E1A"/></svg>
+              </div>
+            </div>
+            <div class="row" style="gap:16px;margin-top:10px;font-size:12px;color:var(--text-sec)">
+              <span class="row" style="gap:6px"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid var(--text-sec);display:inline-block"></span>Lokasi hilang</span>
+              <span class="row" style="gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:var(--primary);display:inline-block"></span>Lokasi temuan</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div class="row between" style="gap:10px">
+              <div style="font-size:14.5px;font-weight:700;line-height:1.3">Ditemukan oleh pengguna ReFind</div>
+              ${statusChip('MATCHED')}
+            </div>
+          </div>
+
+          <div class="row" style="align-items:flex-start;gap:10px;margin:4px 4px 18px;color:var(--text-sec);font-size:13px;line-height:1.45">
+            <span style="flex:none;color:var(--text)">${ICONS.key}</span>
+            <span>Kamu akan diminta menjawab pertanyaan verifikasi dari penemu.</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <button class="btn-secondary" data-action="notMine">Bukan milikku</button>
+            <button class="btn-glossy" data-action="startClaim">Ini barangku</button>
+          </div>
+        </div>
+      </div>`;
+    },
+
+    reports: () => {
+      const q = state.search.trim().toLowerCase();
+      const list = REPORTS.filter(r => {
+        if (state.filter !== 'ALL' && r.type !== state.filter) return false;
+        if (!q) return true;
+        const hay = `${r.name} ${r.cat} ${r.color} ${r.desc} ${r.loc}`.toLowerCase();
+        return q.split(/\s+/).every(tok => hay.includes(tok));
+      });
+      return `<div class="screen has-nav">
+        <div class="appbar" style="padding-bottom:6px"><h1>Laporan</h1></div>
+        <div class="search-bar">
+          <span style="color:var(--text-sec)">${ICONS.search}</span>
+          <input id="searchInput" type="text" value="${state.search}" placeholder="Cari barang, warna, atau lokasi..." />
+          ${state.search ? `<button class="iconbtn" style="width:28px;height:28px" data-action="clearSearch">${ICONS.close}</button>` : ''}
+        </div>
+        <div class="content" style="padding-top:2px">
+          <div class="chip-wrap" style="margin-bottom:14px">
+            <button class="cat-chip ${state.filter === 'ALL' ? 'active' : ''}" data-filter="ALL">Semua</button>
+            <button class="cat-chip ${state.filter === 'LOST' ? 'active' : ''}" data-filter="LOST">Hilang</button>
+            <button class="cat-chip ${state.filter === 'FOUND' ? 'active' : ''}" data-filter="FOUND">Temuan</button>
+          </div>
+          ${list.length
+            ? list.map(r => reportCard(r, true)).join('')
+            : `<div class="card center" style="padding:28px 18px">
+                <div style="font-size:16px;font-weight:800">Tidak ada hasil untuk "${state.search}"</div>
+                <div class="muted tiny" style="margin:6px 0 14px">Coba kata kunci lain seperti "dompet", "kunci", atau "perpustakaan".</div>
+                <button class="text-btn" data-action="clearSearch">Reset pencarian</button>
+              </div>`}
+        </div>
+      </div>`;
+    },
+
+    maps: () => `<div class="screen">
+      ${appbar('Peta temuan')}
+      <div style="padding:0 16px;flex:1;display:flex;flex-direction:column">
+        <div class="dark-map" style="flex:1;min-height:590px;border-radius:20px">
+          ${DARK_ROADS_SVG}
+          <div class="map-pin-outline" style="left:28%;top:36%">
+            <svg width="26" height="32" viewBox="0 0 24 30"><path d="M12 1C6 1 1 6 1 12c0 8 11 16.5 11 16.5S23 20 23 12C23 6 18 1 12 1Z" fill="#170E1A" stroke="#F7EEF8" stroke-width="2"/><circle cx="12" cy="11" r="3.5" fill="#F7EEF8"/></svg>
+          </div>
+          <div class="map-pin-pink" style="left:60%;top:42%;cursor:pointer" data-open="3">
+            <svg width="30" height="36" viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 18 12 18s12-9.5 12-18C24 5.4 18.6 0 12 0Z" fill="#F472B6"/><circle cx="12" cy="11" r="4" fill="#170E1A"/></svg>
+          </div>
+          <div class="map-pin-pink" style="left:72%;top:64%;cursor:pointer" data-open="4">
+            <svg width="24" height="30" viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 18 12 18s12-9.5 12-18C24 5.4 18.6 0 12 0Z" fill="#F472B6"/><circle cx="12" cy="11" r="4" fill="#170E1A"/></svg>
+          </div>
+
+          <div style="position:absolute;top:12px;right:12px;background:rgba(23,14,26,.85);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:10.5px;color:var(--text-sec)">© OpenStreetMap</div>
+
+          <div class="card clickable" style="position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:13px" data-open="3">
+            <div class="row" style="gap:12px">
+              <div class="thumb-box" style="width:48px;height:48px">${ICONS.wallet}</div>
+              <div style="flex:1;min-width:0">
+                <div class="row between"><b style="font-size:14.5px">Dompet kulit hitam</b>${statusChip('MATCHED')}</div>
+                <div style="font-size:12px;color:var(--text-sec);margin-top:3px">Perpustakaan pusat lt. 2 · 120 m · 87% match</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`,
+
+    picker: () => `<div class="screen has-sticky">
+      ${appbar('Pilih lokasi', 'form')}
       <div class="content">
-        ${NOTIFS.map(n => `<div class="card" style="display:flex;gap:10px;align-items:flex-start">
-          <div class="thumb ${n.unread ? 't4' : 't1'}" style="width:36px;height:36px;font-size:16px;border-radius:10px">${n.icon}</div>
-          <div style="flex:1;min-width:0"><div class="row between"><b style="font-size:12px">${n.title}</b>${n.unread ? '<span style="width:7px;height:7px;border-radius:50%;background:#0f766e;display:block"></span>' : ''}</div>
-          <div class="tiny" style="color:#475569;margin-top:2px;line-height:1.4">${n.body}</div>
-          <div class="tiny muted" style="margin-top:4px">${n.time}</div></div>
+        <div class="dark-map" style="height:410px;border-radius:18px;margin-bottom:14px">
+          ${DARK_ROADS_SVG}
+          <div class="map-pin-pink" style="left:50%;top:50%">
+            <svg width="34" height="42" viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 18 12 18s12-9.5 12-18C24 5.4 18.6 0 12 0Z" fill="#F472B6"/><circle cx="12" cy="11" r="4" fill="#170E1A"/></svg>
+          </div>
+          <div style="position:absolute;left:12px;right:12px;bottom:12px;background:rgba(37,24,41,.95);border:1px solid var(--border);border-radius:14px;padding:12px 14px">
+            <div style="font-size:13.5px;font-weight:700">Perpustakaan pusat, Kampus ITS</div>
+            <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px">-7.2819, 112.7951 · Apakah barang hilang di lokasi ini?</div>
+          </div>
+        </div>
+        <button class="btn-secondary" data-action="useGps">${ICONS.pin} Gunakan lokasi saya</button>
+      </div>
+      <div class="sticky-cta">
+        <button class="btn-glossy" data-action="saveLocation">Simpan lokasi</button>
+      </div>
+    </div>`,
+
+    nfc: () => {
+      if (state.nfcState === 'success') {
+        return `<div class="screen">
+          ${appbar('Scan NFC')}
+          <div class="content" style="padding-top:16px">
+            <div class="card highlight center" style="padding:24px 18px">
+              <div style="width:68px;height:68px;border-radius:50%;background:var(--st-returned-bg);border:1px solid rgba(134,239,172,.4);color:var(--st-returned-fg);display:grid;place-items:center;margin:0 auto 14px">${ICONS.check}</div>
+              <div style="font-size:20px;font-weight:800">Stiker NFC terdeteksi</div>
+              <div class="muted" style="font-size:13.5px;margin:6px 0 16px">Barang terdaftar milik pengguna ReFind</div>
+              <div class="card" style="text-align:left;background:var(--bg);margin-bottom:18px">
+                <div class="row between"><b style="font-size:15px">Dompet hitam</b>${statusChip('ACTIVE')}</div>
+                <div class="muted tiny" style="margin-top:4px">ID Tag: RF-ITEM-8421 · Notifikasi dikirim ke pemilik</div>
+              </div>
+              <button class="btn-glossy" data-open="1">Lanjut ke detail</button>
+              <button class="text-btn" style="margin-top:12px" data-action="nfcReset">Scan ulang</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (state.nfcState === 'failed') {
+        return `<div class="screen">
+          ${appbar('Scan NFC')}
+          <div class="content" style="padding-top:16px">
+            <div class="card center" style="padding:24px 18px;border-color:rgba(239,68,68,.45)">
+              <div style="width:68px;height:68px;border-radius:50%;background:var(--st-error-bg);border:1px solid rgba(252,165,165,.4);color:var(--st-error-fg);display:grid;place-items:center;margin:0 auto 14px">${ICONS.error}</div>
+              <div style="font-size:19px;font-weight:800">Gagal membaca stiker (${state.nfcFails}/3)</div>
+              <div class="muted" style="font-size:13.5px;margin:6px 0 18px">${state.nfcFails >= 3 ? 'Stiker tidak terbaca setelah 3 percobaan. Kamu bisa tetap membuat laporan temuan.' : 'Pastikan punggung HP menempel pada stiker NFC lalu coba lagi.'}</div>
+              ${state.nfcFails >= 3
+                ? `<button class="btn-glossy" data-go="form_found">Buat laporan temuan</button>`
+                : `<button class="btn-glossy" data-action="nfcReset">Coba scan lagi</button>`}
+              <button class="text-btn" style="margin-top:12px" data-action="nfcReset">Kembali siap</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      return `<div class="screen">
+        ${appbar('Scan NFC')}
+        <div class="content center">
+          <div class="nfc-orb">
+            <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+            <div class="core">${ICONS.contactless}</div>
+          </div>
+          <div style="font-size:20px;font-weight:800">Dekatkan HP ke stiker</div>
+          <div class="muted" style="font-size:13.5px;margin:6px 0 28px;line-height:1.5">Tempelkan punggung perangkat ke stiker NFC pada barang untuk identifikasi otomatis.</div>
+          <button class="btn-glossy" data-action="scanNfc">Simulasikan scan berhasil</button>
+          <button class="btn-secondary" style="margin-top:12px" data-action="scanNfcFail">Simulasikan gagal baca</button>
+          <div class="muted tiny" style="margin-top:16px">NFC aktif · mode simulasi siap untuk emulator</div>
+        </div>
+      </div>`;
+    },
+
+    claim: () => {
+      const rem = Math.max(0, 3 - state.claimAttempts);
+      const locked = rem === 0;
+      return `<div class="screen">
+        ${appbar('Klaim barang', 'detail')}
+        <div class="content">
+          <div class="card highlight" style="padding:16px">
+            <div style="font-size:11.5px;font-weight:800;color:var(--primary);letter-spacing:.04em">Pertanyaan dari penemu</div>
+            <div style="font-size:17px;font-weight:800;margin-top:6px;line-height:1.35">Apa stiker yang ada di dalam dompet?</div>
+          </div>
+
+          <div class="field">
+            <label>Jawabanmu</label>
+            <div class="input-box ${state.claimError ? 'err' : ''}">
+              <input id="claimInput" type="text" value="${state.claimAnswer}" placeholder="Ketik jawaban (contoh: kucing)" ${locked ? 'disabled' : ''} />
+            </div>
+            ${state.claimError ? `<div class="err-msg">${ICONS.error} ${state.claimError}</div>` : ''}
+          </div>
+
+          <div class="row between" style="margin:2px 2px 16px;font-size:13px">
+            <span class="muted">Sisa percobaan: <b style="color:var(--text)">${rem}</b></span>
+            <button class="text-btn" style="font-size:12.5px" data-action="fillCorrectClaim">Isi jawaban demo</button>
+          </div>
+
+          ${locked
+            ? `<div class="card" style="background:var(--st-error-bg);border-color:rgba(252,165,165,.4);color:var(--st-error-fg);font-size:13px;line-height:1.45">Klaim ditolak setelah 3 kali salah menjawab.</div>`
+            : ''}
+
+          <button class="btn-glossy" data-action="submitClaim" ${locked ? 'disabled' : ''}>Verifikasi jawaban</button>
+          <div class="center muted tiny" style="margin-top:14px">Jawaban benar → lanjut verifikasi sidik jari (BiometricPrompt).</div>
+        </div>
+      </div>`;
+    },
+
+    returned: () => `<div class="screen" style="justify-content:center;padding:28px 20px;text-align:center">
+      <div style="width:76px;height:76px;border-radius:50%;background:var(--st-returned-bg);border:1.5px solid rgba(134,239,172,.45);color:var(--st-returned-fg);display:grid;place-items:center;margin:0 auto 18px">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
+      </div>
+      <div style="font-size:24px;font-weight:800;margin-bottom:8px">Serah terima selesai</div>
+      <div class="muted" style="font-size:14px;line-height:1.5;margin-bottom:22px">Fingerprint pemilik &amp; penemu terverifikasi. Barang resmi kembali ke pemiliknya.</div>
+      <div class="card" style="text-align:left;margin-bottom:22px">
+        <div class="row between" style="margin-bottom:6px"><b style="font-size:15.5px">Dompet hitam</b>${statusChip('RETURNED')}</div>
+        <div class="muted tiny">Klaim COMPLETED · Perpustakaan pusat</div>
+      </div>
+      <button class="btn-glossy" data-go="dashboard">Kembali ke beranda</button>
+    </div>`,
+
+    notifications: () => `<div class="screen has-nav">
+      <div class="appbar">
+        <h1 style="flex:1">Notifikasi</h1>
+        <button class="text-btn" style="font-size:13px" data-action="readAll">Tandai dibaca</button>
+      </div>
+      <div class="content">
+        ${NOTIFS.map(n => `<div class="card clickable" style="display:flex;gap:12px;align-items:flex-start" data-go="${n.go}">
+          <div class="quick-ic" style="${n.unread ? 'background:rgba(244,114,182,.2);color:var(--primary)' : ''}">${ICONS[n.icon] || ICONS.bell}</div>
+          <div style="flex:1;min-width:0">
+            <div class="row between"><b style="font-size:14.5px">${n.title}</b>${n.unread ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none"></span>' : ''}</div>
+            <div style="font-size:13px;color:var(--text-sec);margin:4px 0;line-height:1.4">${n.body}</div>
+            <div style="font-size:11.5px;color:var(--text-sec);opacity:.75">${n.time}</div>
+          </div>
         </div>`).join('')}
       </div>
     </div>`,
 
-    items: () => `<div class="screen">
-      ${appbar('Barang Saya')}
+    items: () => `<div class="screen has-sticky">
+      ${appbar('Barang saya')}
       <div class="content">
-        <div class="card" style="display:flex;gap:12px;align-items:center">
-          <div class="thumb t1" style="width:56px;height:56px;font-size:24px">👛</div>
-          <div style="flex:1"><b style="font-size:13px">Dompet hitam</b><div class="tiny muted" style="margin-top:2px">Aksesoris · Hitam</div><div class="tiny" style="color:#0f766e;font-weight:700;margin-top:3px">NFC: TERSEDIA</div></div>${ICONS.chev}
+        <div class="card clickable" style="display:flex;gap:13px;align-items:center" data-go="itemform">
+          <div class="thumb-box">${ICONS.wallet}</div>
+          <div style="flex:1">
+            <div style="font-size:15.5px;font-weight:700">Dompet hitam</div>
+            <div class="rc-meta" style="margin-bottom:6px">Dompet · Hitam</div>
+            ${statusChip('RETURNED').replace('Returned', 'Stiker NFC aktif')}
+          </div>
+          <span style="color:var(--text-sec)">${ICONS.chev}</span>
         </div>
-        <div class="card" style="display:flex;gap:12px;align-items:center">
-          <div class="thumb t2" style="width:56px;height:56px;font-size:24px">🔑</div>
-          <div style="flex:1"><b style="font-size:13px">Kunci motor</b><div class="tiny muted" style="margin-top:2px">Aksesoris · Silver</div><div class="tiny muted" style="margin-top:3px">NFC: —</div></div>${ICONS.chev}
+        <div class="card clickable" style="display:flex;gap:13px;align-items:center" data-go="itemform">
+          <div class="thumb-box">${ICONS.key}</div>
+          <div style="flex:1">
+            <div style="font-size:15.5px;font-weight:700">Kunci motor</div>
+            <div class="rc-meta" style="margin-bottom:6px">Kunci · Silver</div>
+            <span class="reason-chip">Belum ada NFC</span>
+          </div>
+          <span style="color:var(--text-sec)">${ICONS.chev}</span>
         </div>
-        <button class="btn" style="margin-top:8px" data-go="itemform">${ICONS.plus}&nbsp; Daftarkan Barang</button>
+      </div>
+      <div class="sticky-cta">
+        <button class="btn-glossy" data-go="itemform">Daftarkan barang</button>
       </div>
     </div>`,
 
-    itemform: () => `<div class="screen">
-      ${appbar('Daftarkan Barang')}
+    itemform: () => `<div class="screen has-sticky">
+      ${appbar('Daftarkan barang', 'items')}
       <div class="content">
-        <div class="photo-drop">📷&nbsp; Tambah Foto</div>
-        ${field('Nama barang', 'Dompet hitam')}
-        ${field('Kategori', 'Aksesoris')}
-        ${field('Warna', 'Hitam')}
-        ${field('Deskripsi', 'Ciri-ciri barang...', true)}
-        <div class="card" style="display:flex;align-items:center;justify-content:space-between">
-          <div><b style="font-size:12px">Hubungkan NFC Tag</b><div class="tiny muted">Tulis ID unik ke tag</div></div>
-          <div style="width:42px;height:24px;border-radius:999px;background:#0f766e;position:relative"><span style="position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff"></span></div>
+        <div class="card dashed" style="padding:14px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:10px">Foto barang (opsional)</div>
+          <div class="row" style="gap:10px">
+            <button class="btn-mini" data-action="openPhotoSheet">${ICONS.camera} Kamera</button>
+            <button class="btn-mini" data-action="openPhotoSheet">${ICONS.gallery} Galeri</button>
+          </div>
         </div>
-        <button class="btn" style="margin-top:12px" data-action="saveItem">Simpan Barang</button>
+        <div class="field"><label>Nama barang</label><div class="input-box"><input type="text" value="Dompet hitam" /></div></div>
+        <div class="field"><label>Warna (opsional)</label><div class="input-box"><input type="text" value="Hitam" /></div></div>
+        <div class="field"><label>Deskripsi (opsional)</label><div class="input-box area"><textarea rows="2">Ada stiker kucing di dalam.</textarea></div></div>
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <div style="font-size:14.5px;font-weight:700">Hubungkan stiker NFC</div>
+            <div class="muted tiny" style="margin-top:2px">Tulis tautan refind://item ke tag NDEF</div>
+          </div>
+          <div class="toggle ${state.itemNfcOn ? 'on' : ''}" data-action="toggleItemNfc"></div>
+        </div>
+      </div>
+      <div class="sticky-cta">
+        <button class="btn-glossy" data-action="saveItem">Simpan barang</button>
       </div>
     </div>`,
 
-    profile: () => `<div class="screen">
-      ${appbar('Profil')}
+    profile: () => `<div class="screen has-nav">
+      <div class="appbar"><h1>Profil</h1></div>
       <div class="content">
-        <div class="row" style="gap:12px;margin:4px 0 18px"><div class="avatar">O</div>
-          <div><b style="font-size:15px">Oryza Qiara</b><div class="tiny muted">oryza@email.com</div></div></div>
-        <div class="card" style="padding:4px 14px">
-          <div class="list-item" data-go="items"><div class="li">🏷️</div><span style="flex:1">Barang terdaftar</span><b class="tiny">2</b>${ICONS.chev}</div>
-          <div class="list-item" data-go="reports"><div class="li">📋</div><span style="flex:1">Laporan saya</span><b class="tiny">4</b>${ICONS.chev}</div>
-          <div class="list-item"><div class="li">❓</div><span style="flex:1">Bantuan &amp; panduan</span>${ICONS.chev}</div>
-          <div class="list-item"><div class="li">ℹ️</div><span style="flex:1">Tentang ReFind</span>${ICONS.chev}</div>
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px">
+          <div class="avatar-circle">O</div>
+          <div>
+            <div style="font-size:17px;font-weight:800">Oryza Qiara</div>
+            <div class="muted" style="font-size:13px;margin-top:2px">oryza@email.com</div>
+          </div>
         </div>
-        <button class="btn dark" style="margin-top:14px;color:#f87171;background:#fff;border:1px solid #fecaca;box-shadow:none" data-action="logout">${ICONS.logout}&nbsp; Keluar</button>
-        <div class="center tiny muted" style="margin-top:14px">ReFind v1.0 · FP PEMMOB 2026</div>
+        <div class="card" style="padding:4px 16px">
+          <div class="list-item" data-go="items"><div class="li">${ICONS.tag}</div><span style="flex:1">Barang saya</span><span class="muted tiny">2</span>${ICONS.chev}</div>
+          <div class="list-item" data-go="reports"><div class="li">${ICONS.doc}</div><span style="flex:1">Laporan saya</span><span class="muted tiny">2</span>${ICONS.chev}</div>
+          <div class="list-item" data-go="maps"><div class="li">${ICONS.pin}</div><span style="flex:1">Peta temuan</span>${ICONS.chev}</div>
+        </div>
+        <button class="btn-secondary danger" style="margin-top:8px" data-action="logout">${ICONS.logout} Keluar</button>
+        <div class="center muted tiny" style="margin-top:16px">ReFind v1.0 · Dark Magenta · FP PEMMOB 2026</div>
       </div>
-    </div>`,
-
-    returned: () => `<div class="screen"><div class="auth" style="justify-content:center;align-items:center;text-align:center">
-      <div class="success-ic">${ICONS.check}</div>
-      <h2 style="margin-bottom:6px">Serah terima selesai</h2>
-      <p class="sub" style="margin-bottom:18px">Fingerprint penemu &amp; pemilik terverifikasi. Status barang diperbarui menjadi <b>RETURNED</b>.</p>
-      <div class="card" style="width:100%;text-align:left"><div class="row between"><b style="font-size:12px">Dompet hitam</b><span class="badge returned">RETURNED</span></div>
-      <div class="tiny muted" style="margin-top:4px">Klaim COMPLETED · 01 Des 2026</div></div>
-      <button class="btn" style="margin-top:10px" data-go="dashboard">Kembali ke Dashboard</button>
-    </div></div>`
+    </div>`
   };
 
   function renderBottomNav() {
-    const main = ['dashboard', 'reports', 'maps', 'notifications', 'profile'];
-    if (!main.includes(state.screen)) { bottomNav.style.display = 'none'; return; }
-    bottomNav.style.display = 'flex';
-    const items = [
-      ['dashboard', ICONS.home, 'Dashboard'],
-      ['reports', ICONS.list, 'Laporan'],
-      ['maps', ICONS.map, 'Peta'],
-      ['notifications', ICONS.bell, 'Notifikasi'],
-      ['profile', ICONS.user, 'Profil']
-    ];
-    bottomNav.innerHTML = items.map(([key, icon, label]) => `<button class="${state.screen === key ? 'active' : ''}" data-go="${key}">${icon}<span>${label}</span>${key === 'notifications' ? '<span class="dot-badge">2</span>' : ''}</button>`).join('');
+    const mainTabs = ['dashboard', 'dashboard_empty', 'reports', 'notifications', 'profile'];
+    const show = mainTabs.includes(state.screen);
+    bottomNavWrap.classList.toggle('show', show);
+    if (!show) return;
+
+    const activeKey = state.screen === 'dashboard_empty' ? 'dashboard' : state.screen;
+    const unread = unreadCount();
+
+    bottomNav.innerHTML = `
+      <button class="${activeKey === 'dashboard' ? 'active' : ''}" data-go="dashboard">
+        <span class="nav-ic">${ICONS.home}</span><span>Beranda</span>
+      </button>
+      <button class="${activeKey === 'reports' ? 'active' : ''}" data-go="reports">
+        <span class="nav-ic">${ICONS.doc}</span><span>Laporan</span>
+      </button>
+      <button class="scan-btn" data-go="nfc" aria-label="Scan NFC">
+        <span class="scan-orb">${ICONS.contactless}</span>
+        <span>Scan</span>
+      </button>
+      <button class="${activeKey === 'notifications' ? 'active' : ''}" data-go="notifications">
+        <span class="nav-ic">${ICONS.bell}${unread > 0 ? '<span class="unread-dot"></span>' : ''}</span><span>Notifikasi</span>
+      </button>
+      <button class="${activeKey === 'profile' ? 'active' : ''}" data-go="profile">
+        <span class="nav-ic">${ICONS.user}</span><span>Profil</span>
+      </button>`;
+  }
+
+  function renderStageBar() {
+    let html = '';
+    if (state.screen === 'dashboard' || state.screen === 'dashboard_empty') {
+      html = `
+        <button class="stage-pill ${state.screen === 'dashboard' ? 'active' : ''}" data-go="dashboard">Beranda normal</button>
+        <button class="stage-pill ${state.screen === 'dashboard_empty' ? 'active' : ''}" data-go="dashboard_empty">Beranda kosong (Figma)</button>`;
+    } else if (state.screen === 'form') {
+      html = `
+        <button class="stage-pill ${!state.formError ? 'active' : ''}" data-action="formNormal">State terisi (Figma)</button>
+        <button class="stage-pill ${state.formError ? 'active' : ''}" data-action="formError">State validasi error (Figma)</button>`;
+    } else if (state.screen === 'detail') {
+      html = `
+        <button class="stage-pill ${!state.detailNoPhoto ? 'active' : ''}" data-action="detailWithPhoto">Dengan foto · 87% (Figma)</button>
+        <button class="stage-pill ${state.detailNoPhoto ? 'active' : ''}" data-action="detailWithoutPhoto">Tanpa foto · 72% (Figma)</button>`;
+    }
+    stageBar.innerHTML = html;
   }
 
   function render() {
     app.innerHTML = screens[state.screen]();
     app.scrollTop = 0;
     renderBottomNav();
+    renderStageBar();
+
     const spec = SPECS[state.screen] || SPECS.dashboard;
+    document.getElementById('specBadge').textContent = spec.badge;
     document.getElementById('specTitle').textContent = spec.t;
     document.getElementById('specDesc').textContent = spec.d;
-    document.getElementById('specList').innerHTML = spec.l.map(item => `<li>${item}</li>`).join('');
-    document.querySelectorAll('#screenList button').forEach(btn => btn.classList.toggle('active', btn.dataset.screen === state.screen));
+    document.getElementById('specList').innerHTML = spec.l.map(x => `<li>${x}</li>`).join('');
+    document.querySelectorAll('#screenList button').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.screen === state.screen)
+    );
   }
 
   function go(screen, opts) {
+    state.prevScreen = state.screen;
     Object.assign(state, opts || {});
     state.screen = screen;
     render();
   }
 
   function toast(msg) {
-    toastEl.innerHTML = `${ICONS.check}<span>${msg}</span>`;
+    toastEl.innerHTML = `<span style="color:var(--primary)">${ICONS.check}</span><span>${msg}</span>`;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
   }
 
   function showOverlay(html) { overlay.innerHTML = html; overlay.classList.add('show'); }
   function hideOverlay() { overlay.classList.remove('show'); overlay.innerHTML = ''; }
 
-  function showFingerprint(afterMessage) {
+  function showPhotoSheet() {
     showOverlay(`<div class="sheet">
-      <div class="tiny" style="color:#0f766e;font-weight:800;letter-spacing:.08em">VERIFIKASI FINGERPRINT</div>
-      <div class="fp" data-action="fingerprint">${ICONS.fp}</div>
-      <b style="font-size:14px">Sentuh sensor sidik jari</b>
-      <div class="tiny muted" style="margin-top:4px">Atau gunakan PIN perangkat sebagai cadangan.</div>
-      <button class="btn" style="margin-top:16px;height:38px;font-size:12px" data-action="fingerprint">Konfirmasi</button>
+      <div class="sheet-handle"></div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:14px">Pilih sumber foto</div>
+      <div class="list-item" data-action="pickCamera"><div class="li">${ICONS.camera}</div><div style="flex:1">Ambil foto dengan kamera<div class="muted tiny">Auto resize 1280px &amp; koreksi rotasi EXIF</div></div></div>
+      <div class="list-item" data-action="pickGallery"><div class="li">${ICONS.gallery}</div><div style="flex:1">Pilih dari galeri<div class="muted tiny">Fallback otomatis jika izin kamera ditolak</div></div></div>
     </div>`);
-    setTimeout(() => {
-      hideOverlay();
-      if (afterMessage) { toast(afterMessage); go('returned'); }
-    }, 1600);
   }
 
-  // Build sidebar
-  document.getElementById('screenList').innerHTML = SCREENS.map(([key, label], i) =>
-    `<button data-screen="${key}" class="${state.screen === key ? 'active' : ''}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${label}</button>`
+  function showFingerprint() {
+    showOverlay(`<div class="sheet center">
+      <div class="sheet-handle"></div>
+      <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--primary)">BIOMETRICPROMPT</div>
+      <div class="fp-ring" data-action="confirmFp">${ICONS.fp}</div>
+      <div style="font-size:17px;font-weight:800">Sentuh sensor sidik jari</div>
+      <div class="muted tiny" style="margin:6px 0 18px">Verifikasi pemilik untuk menyetujui serah terima barang.</div>
+      <button class="btn-glossy" data-action="confirmFp">Konfirmasi sidik jari</button>
+      <button class="text-btn" style="margin-top:12px;font-size:13px" data-action="confirmFp">Gunakan PIN perangkat</button>
+    </div>`);
+  }
+
+  // Sidebar build
+  document.getElementById('screenList').innerHTML = SCREENS.map(([key, label, isFigma], i) =>
+    `<button data-screen="${key}" class="${state.screen === key ? 'active' : ''}">
+      <span class="num">${String(i + 1).padStart(2, '0')}</span>
+      <span>${label}</span>
+      ${isFigma ? '<span class="figma-dot">Figma</span>' : ''}
+    </button>`
   ).join('');
 
+  // Live input handlers
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'searchInput') {
+      const pos = e.target.selectionStart;
+      state.search = e.target.value;
+      render();
+      const el = document.getElementById('searchInput');
+      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    }
+    if (e.target.id === 'inputItemName') {
+      state.formName = e.target.value;
+    }
+    if (e.target.id === 'claimInput') {
+      state.claimAnswer = e.target.value;
+    }
+  });
+
+  // Click delegation
   document.addEventListener('click', (e) => {
     const screenBtn = e.target.closest('#screenList button');
     if (screenBtn) { go(screenBtn.dataset.screen); return; }
-
-    const goEl = e.target.closest('[data-go]');
-    if (goEl) { go(goEl.dataset.go); return; }
 
     const openEl = e.target.closest('[data-open]');
     if (openEl) {
@@ -747,51 +1749,114 @@
       if (r) { go('detail', { currentReport: r }); return; }
     }
 
+    const catEl = e.target.closest('[data-cat]');
+    if (catEl) {
+      state.formCategory = catEl.dataset.cat;
+      render();
+      return;
+    }
+
     const filterEl = e.target.closest('[data-filter]');
     if (filterEl) { state.filter = filterEl.dataset.filter; render(); return; }
 
     const actionEl = e.target.closest('[data-action]');
-    if (!actionEl) return;
-    const action = actionEl.dataset.action;
+    if (actionEl) {
+      const a = actionEl.dataset.action;
+      if (a === 'goLost') { go('form', { formError: false, formName: 'Dompet hitam', formCategory: 'Dompet' }); return; }
+      if (a === 'goFound') { go('form_found'); return; }
+      if (a === 'formNormal') { state.formError = false; state.formName = 'Dompet hitam'; state.formCategory = 'Dompet'; render(); return; }
+      if (a === 'formError') { state.formError = true; state.formName = ''; state.formCategory = ''; render(); return; }
+      if (a === 'detailWithPhoto') { state.detailNoPhoto = false; render(); return; }
+      if (a === 'detailWithoutPhoto') { state.detailNoPhoto = true; render(); return; }
+      if (a === 'openPhotoSheet') { showPhotoSheet(); return; }
+      if (a === 'pickCamera' || a === 'pickGallery') {
+        hideOverlay();
+        state.formPhotoPicked = true;
+        render();
+        toast(a === 'pickCamera' ? 'Foto diambil lewat kamera (EXIF + ML Kit siap)' : 'Foto dipilih dari galeri');
+        return;
+      }
+      if (a === 'pickTime') { toast('Waktu kejadian: Hari ini, 10.30'); return; }
+      if (a === 'useGps') { toast('Pin diperbarui ke lokasi GPS saat ini'); return; }
+      if (a === 'saveLocation') { toast('Lokasi kejadian disimpan'); go('form'); return; }
+      if (a === 'submitReport') {
+        if (!state.formName.trim() || !state.formCategory) {
+          state.formError = true;
+          render();
+          toast('Lengkapi nama barang dan kategori dulu');
+          return;
+        }
+        actionEl.innerHTML = '<span class="spin"></span> Mencocokkan dengan AI…';
+        setTimeout(() => {
+          toast('Laporan tersimpan · 1 kandidat cocok (87%)');
+          go('detail', { detailNoPhoto: false });
+        }, 1000);
+        return;
+      }
+      if (a === 'submitFound') {
+        actionEl.innerHTML = '<span class="spin"></span> Menganalisis foto &amp; mencocokkan…';
+        setTimeout(() => {
+          toast('Laporan temuan tersimpan · notifikasi dikirim');
+          go('dashboard');
+        }, 1000);
+        return;
+      }
+      if (a === 'notMine') { toast('Kandidat ditandai bukan milikmu'); go('dashboard'); return; }
+      if (a === 'startClaim') { go('claim', { claimAttempts: 0, claimError: '', claimAnswer: '' }); return; }
+      if (a === 'fillCorrectClaim') { state.claimAnswer = 'Kucing'; state.claimError = ''; render(); return; }
+      if (a === 'submitClaim') {
+        const ans = state.claimAnswer.trim().toLowerCase();
+        if (ans.includes('kucing') || ans.includes('hitam')) {
+          state.claimError = '';
+          showFingerprint();
+        } else {
+          state.claimAttempts += 1;
+          state.claimError = state.claimAttempts >= 3
+            ? 'Jawaban salah 3 kali — klaim ditolak'
+            : 'Jawaban belum sesuai, coba lagi';
+          render();
+        }
+        return;
+      }
+      if (a === 'confirmFp') {
+        hideOverlay();
+        toast('Sidik jari terverifikasi · status RETURNED');
+        go('returned');
+        return;
+      }
+      if (a === 'scanNfc') {
+        actionEl.innerHTML = '<span class="spin"></span> Membaca tag NFC…';
+        setTimeout(() => { state.nfcState = 'success'; render(); }, 900);
+        return;
+      }
+      if (a === 'scanNfcFail') {
+        state.nfcFails = Math.min(3, state.nfcFails + 1);
+        state.nfcState = 'failed';
+        render();
+        return;
+      }
+      if (a === 'nfcReset') { state.nfcState = 'ready'; if (state.nfcFails >= 3) state.nfcFails = 0; render(); return; }
+      if (a === 'readAll') { NOTIFS.forEach(n => n.unread = false); render(); toast('Semua notifikasi ditandai dibaca'); return; }
+      if (a === 'clearSearch') { state.search = ''; render(); return; }
+      if (a === 'toggleItemNfc') { state.itemNfcOn = !state.itemNfcOn; render(); return; }
+      if (a === 'saveItem') { toast(state.itemNfcOn ? 'Barang tersimpan · siap tulis tag NFC' : 'Barang tersimpan'); go('items'); return; }
+      if (a === 'login' || a === 'register') {
+        actionEl.innerHTML = '<span class="spin"></span> Memproses…';
+        setTimeout(() => { toast(a === 'login' ? 'Berhasil masuk' : 'Akun berhasil dibuat'); go('dashboard'); }, 750);
+        return;
+      }
+      if (a === 'logout') { toast('Berhasil keluar'); go('login'); return; }
+    }
 
-    if (action === 'login' || action === 'register') {
-      const btn = actionEl; btn.innerHTML = '<span class="spin"></span>&nbsp; Memproses…';
-      setTimeout(() => toast(action === 'login' ? 'Login berhasil — selamat datang!' : 'Akun berhasil dibuat') , 700);
-      setTimeout(() => go('dashboard'), 900);
-    }
-    if (action === 'lost') go('form', { formType: 'LOST' });
-    if (action === 'found') go('form', { formType: 'FOUND' });
-    if (action === 'items') go('items');
-    if (action === 'nfc') go('nfc');
-    if (action === 'photo') toast('Membuka galeri / kamera (demo)');
-    if (action === 'saveLocation') { toast('Lokasi disimpan'); go('form', { formType: state.formType }); }
-    if (action === 'submitReport') {
-      const btn = actionEl; btn.innerHTML = '<span class="spin"></span>&nbsp; AI menganalisis…';
-      setTimeout(() => { toast('Laporan tersimpan · 1 kandidat match ditemukan'); go('detail', { currentReport: REPORTS[0] }); }, 1300);
-    }
-    if (action === 'claim') go('claim', { attempts: 0 });
-    if (action === 'openMaps') toast('Membuka aplikasi peta…');
-    if (action === 'scanNfc') {
-      const btn = actionEl; btn.innerHTML = '<span class="spin"></span>&nbsp; Membaca tag…';
-      setTimeout(() => { toast('NFC tag terdaftar: Dompet hitam'); go('detail', { currentReport: REPORTS[0] }); }, 1400);
-    }
-    if (action === 'submitClaim') {
-      // demo rule: correct answer is "hitam"
-      state.attempts += 1;
-      // simulate user typed the right answer on first tap for demo
-      if (state.attempts >= 1) { showFingerprint('Fingerprint terverifikasi — klaim disetujui'); }
-    }
-    if (action === 'fingerprint') { toast('Fingerprint terverifikasi'); }
-    if (action === 'readAll') { NOTIFS.forEach(n => n.unread = false); render(); toast('Semua notifikasi ditandai dibaca'); }
-    if (action === 'saveItem') { toast('Barang tersimpan · tempelkan NFC tag'); setTimeout(() => go('items'), 1100); }
-    if (action === 'logout') { toast('Berhasil keluar'); setTimeout(() => go('login'), 700); }
+    const goEl = e.target.closest('[data-go]');
+    if (goEl) { go(goEl.dataset.go); return; }
   });
 
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) hideOverlay();
   });
 
-  go('splash');
+  go('dashboard');
 </script>
 </body>
 </html>
