@@ -2,7 +2,8 @@
 
 Dokumen ini adalah rancangan flow aplikasi ReFind (AI-Powered Lost & Found) untuk FP PEMMOB.
 Sumber flow: `FP PEMMOB.drawio` (8 diagram) yang sudah dirapikan dan dilengkapi detail teknis
-(Firebase, ML Kit, sensor GPS/NFC/Fingerprint).
+(Firebase, ML Kit, 4 sensor **GPS/Kamera/NFC/Fingerprint**). Versi visual juga tersedia di
+halaman **`User Flow`** pada file Figma `ReFind - UI Design` (`docs/figma/user-flow.png`).
 
 ## 1. Aktor dan Peran
 
@@ -168,8 +169,17 @@ flowchart TD
 
 Catatan implementasi:
 - `Lost Item` dan `Found Item` memakai **satu form activity** (`ReportFormActivity`) dengan extra `type`.
-- Untuk `FOUND`, tambah field **pertanyaan verifikasi** + **jawaban rahasia** (dipakai saat klaim).
-- Foto disimpan ke Firebase Storage (`reports/{uid}/{timestamp}.jpg`) lalu URL-nya disimpan di Firestore.
+- Pengambilan foto memakai `PhotoPicker` (**Kamera + Galeri** dengan izin runtime `CAMERA`, fallback
+  galeri jika ditolak, auto-resize 1280 px + rotasi EXIF). Jika Firebase Storage nonaktif, unggah
+  foto bersifat **non-fatal** (retry cap 15 detik): label ML Kit tetap diekstrak dari foto lokal dan
+  laporan tetap tersimpan tanpa `photoUrl`.
+- Kategori memakai **chip tunggal** (`ChipGroup`, 6 kategori sesuai Figma: Dompet, Kunci, Elektronik,
+  Tas, Botol, Lainnya).
+- Field **Nama tempat (`address`)** diisi otomatis via reverse geocode (`Geocoder` di background thread)
+  saat pin berubah dan tetap dapat disunting manual pengguna untuk pencarian lokasi.
+- Untuk `FOUND`, tersedia pertanyaan **"Barang punya stiker NFC?"** (dapat langsung memindai tag via
+  `NfcScanActivity` mode `EXTRA_NFC_SCAN_ONLY`), serta field wajib **pertanyaan verifikasi** +
+  **jawaban rahasia** (dipakai saat klaim).
 - Setelah simpan, matching dijalankan otomatis (Flow D).
 
 ### 3.4 Flow D — AI Object Recognition & Matching
@@ -303,9 +313,12 @@ flowchart TD
     L --> M
 ```
 
-Implementasi notifikasi:
+Implementasi notifikasi & detail kandidat:
 - Dokumen `notifications/{id}` ditulis saat match dibuat; diterima lawan secara **realtime** lewat
-  Firestore snapshot listener (badge di bottom nav).
+  Firestore snapshot listener (indikator *unread dot* di bottom nav).
+- Pada `ReportDetailActivity`, kartu kecocokan menampilkan **skor `%` AI asli**, **chip alasan
+  kecocokan** (`SimilarityScorer.MatchAnalysis`), baris laporan kandidat lawan + tombol buka, pin
+  kedua di peta, serta tombol **Bukan milikku** yang menandai dokumen match menjadi `REJECTED`.
 - FCM push notification disiapkan sebagai enhancement (butuh kredensial server); untuk demo
   notifikasi in-app sudah cukup.
 
@@ -351,16 +364,16 @@ Catatan implementasi:
 | Splash | `SplashActivity` | — |
 | Login / Register | `LoginActivity`, `RegisterActivity` | — |
 | Dashboard | `MainActivity` + `DashboardFragment` | uid sesi |
-| Feed laporan | `ReportsFragment` | filter `type` |
-| Peta | `MapsFragment` | laporan `ACTIVE` |
+| Feed laporan | `ReportsFragment` | filter `type` + pencarian teks (`search`) |
+| Peta | `MapsFragment` | laporan `ACTIVE` (dibuka dari tile Dashboard) |
 | Notifikasi | `NotificationsFragment` | uid |
 | Profil | `ProfileFragment` | uid |
 | Barang saya | `ItemsActivity` | uid |
 | Form barang | `ItemFormActivity` | `itemId` (opsional) |
-| Form laporan | `ReportFormActivity` | `type` (LOST/FOUND), `nfcTagId` |
+| Form laporan | `ReportFormActivity` | `type` (LOST/FOUND), `nfcTagId`, `address` |
 | Pilih lokasi | `LocationPickerActivity` | lat/lng awal |
-| Detail laporan | `ReportDetailActivity` | `reportId` |
-| Scan NFC | `NfcScanActivity` | — |
+| Detail laporan | `ReportDetailActivity` | `reportId` (+ match score `%`, chip alasan, counterpart) |
+| Scan NFC | `NfcScanActivity` | `EXTRA_NFC_SCAN_ONLY` (opsional, dari form temuan) |
 | Klaim & verifikasi | `ClaimActivity` | `reportId`, `matchId` |
 
 ## 5. Status dan Transisi Data
