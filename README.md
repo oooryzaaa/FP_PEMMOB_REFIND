@@ -94,6 +94,10 @@ ReFind menyatukan seluruh siklus *Lost &amp; Found* ke dalam satu aplikasi Andro
 
 Referensi layar dari Figma (`docs/figma/`) yang menjadi acuan implementasi UI Dark Magenta di aplikasi:
 
+**User Flow ReFind (4 alur utama &amp; 4 sensor).**
+
+![User Flow ReFind: autentikasi NFC, pelaporan & AI matching, scan NFC, serta klaim biometrik](docs/figma/user-flow.png)
+
 **Beranda dan daftar laporan aktif.**
 
 <table>
@@ -338,7 +342,7 @@ FP-PEMMOB/
 │   ├── 01-flow-aplikasi.md          # 8 flowchart + sitemap + state laporan/klaim
 │   ├── 02-database-arsitektur.md    # 6 koleksi Firestore, ERD, arsitektur MVVM, status issue
 │   ├── 03-uiux-design.md            # prinsip desain, rujukan DESIGN.md, wireframe layar
-│   └── figma/                       # logo SVG (refind-logo.svg) + 20 referensi PNG dari Figma
+│   └── figma/                       # logo SVG (refind-logo.svg) + 21 referensi PNG (termasuk User Flow)
 ├── exports/
 │   ├── ReFind-Rancangan-FP-PEMMOB.pdf   # dokumen rancangan gabungan (69 halaman)
 │   └── ReFind-Rancangan-FP-PEMMOB.docx  # sumber Word rancangan gabungan
