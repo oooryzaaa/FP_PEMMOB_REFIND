@@ -31,6 +31,11 @@ public class Report {
     private String address;
     private long occurredAt;
     private String verificationQuestion;
+    /**
+     * Finder's verification answer. Local only: it is written to
+     * {@code reports/{id}/private/verification} by the repository, never to the public report.
+     */
+    @Exclude
     private String verificationAnswer;
     private String status;
     private List<String> mlLabels = new ArrayList<>();
@@ -160,10 +165,12 @@ public class Report {
         this.verificationQuestion = verificationQuestion;
     }
 
+    @Exclude
     public String getVerificationAnswer() {
         return verificationAnswer;
     }
 
+    @Exclude
     public void setVerificationAnswer(String verificationAnswer) {
         this.verificationAnswer = verificationAnswer;
     }

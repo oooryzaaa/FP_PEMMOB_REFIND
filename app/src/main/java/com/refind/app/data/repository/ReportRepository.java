@@ -7,18 +7,22 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.WriteBatch;
 import com.refind.app.data.model.AppNotification;
 import com.refind.app.data.model.Item;
 import com.refind.app.data.model.MatchCandidate;
 import com.refind.app.data.model.Report;
 import com.refind.app.ml.SimilarityScorer;
+import com.refind.app.util.AnswerNormalizer;
 import com.refind.app.util.Constants;
 import com.refind.app.util.RepositoryCallback;
 import com.refind.app.util.StorageUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ReportRepository {
 
@@ -57,7 +61,17 @@ public class ReportRepository {
         if (report.getStatus() == null) {
             report.setStatus(Report.STATUS_ACTIVE);
         }
-        reference.set(report)
+        WriteBatch batch = db.batch();
+        batch.set(reference, report);
+        String answer = AnswerNormalizer.normalize(report.getVerificationAnswer());
+        if (Report.TYPE_FOUND.equals(report.getType()) && !answer.isEmpty()) {
+            // The answer lives in a reporter-only subdoc, written atomically with the report.
+            Map<String, Object> verification = new HashMap<>();
+            verification.put("answer", answer);
+            batch.set(reference.collection(Constants.SUBCOLLECTION_PRIVATE)
+                    .document(Constants.DOC_VERIFICATION), verification);
+        }
+        batch.commit()
                 .addOnSuccessListener(unused -> {
                     runMatching(report);
                     notifyNfcOwner(report);
