@@ -10,7 +10,7 @@ Pelaporan barang hilang &amp; temuan dengan analisis foto on-device (ML Kit), pe
 
 <p align="center">
   <img alt="android" src="https://img.shields.io/badge/android-Java%20%C2%B7%20API%2024--37-D81B7A" />
-  <img alt="firebase" src="https://img.shields.io/badge/backend-Firebase%20Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-9E0F57" />
+  <img alt="backend" src="https://img.shields.io/badge/backend-Firebase%20Auth%20%2B%20Firestore%20%C2%B7%20Supabase%20Storage-9E0F57" />
   <img alt="ai" src="https://img.shields.io/badge/ai-ML%20Kit%20%2B%20Similarity%20Scorer-7C3AED" />
   <img alt="sensors" src="https://img.shields.io/badge/4%20sensor-GPS%20%C2%B7%20Kamera%20%C2%B7%20NFC%20%C2%B7%20Fingerprint-2563EB" />
   <img alt="maps" src="https://img.shields.io/badge/maps-OpenStreetMap%20(osmdroid)-059669" />
@@ -83,7 +83,7 @@ ReFind menyatukan seluruh siklus *Lost &amp; Found* ke dalam satu aplikasi Andro
 |---|---|
 | Sistem desain Dark Magenta | Seluruh layar mengikuti [DESIGN.md](DESIGN.md): mode gelap murni (`#170E1A` / `#251829`), aksen magenta (`#F472B6`), font **Nunito** (`TextAppearance.ReFind.*`), tombol utama glossy (satu per layar), status chip *subtle bubble*, dan floating pill bottom nav dengan tombol **Scan** di tengah. |
 | Beranda &amp; aksi cepat | `DashboardFragment`: grid aksi cepat 2×2 setinggi seragam (Lapor hilang, Lapor temuan, Barang saya, Peta temuan) dan daftar **Laporan aktif** yang menampilkan 5 laporan `ACTIVE`/`MATCHED` terbaru lengkap dengan badge jumlah total aktif. |
-| Kamera &amp; pengunggahan foto aman | `PhotoPicker`: bottom sheet *Ambil foto* / *Pilih dari galeri*, izin runtime `CAMERA` (dengan fallback ke galeri jika ditolak), kompresi otomatis 1280 px + koreksi rotasi EXIF + JPEG 80%. Bila Firebase Storage belum aktif (butuh paket Blaze), kegagalan unggah bersifat **non-fatal** (timeout retry 15 detik), label ML Kit tetap dihitung dari foto lokal, dan laporan tetap tersimpan. |
+| Kamera &amp; pengunggahan foto | `PhotoPicker`: bottom sheet *Ambil foto* / *Pilih dari galeri*, izin runtime `CAMERA` (dengan fallback ke galeri jika ditolak), kompresi otomatis 1280 px + koreksi rotasi EXIF + JPEG 80%. Foto diunggah ke bucket publik Supabase; bila konfigurasi atau upload gagal, kegagalan tetap **non-fatal**, label ML Kit dihitung dari foto lokal, dan data laporan/barang tetap tersimpan di Firebase. |
 | Pencarian &amp; filter laporan | `ReportsFragment`: pencarian client-side real-time (debounce 300 ms, case-insensitive, multi-kata) pada nama, kategori, warna, deskripsi, dan lokasi, tergabung dengan filter *Semua / Hilang / Temuan*, tetap bertahan saat rotasi layar, dan menyembunyikan nav pill ketika keyboard aktif. |
 | AI Object Recognition &amp; Matching | Ekstraksi label objek on-device menggunakan ML Kit + warna dominan RGB, lalu dicocokkan terhadap hingga 20 laporan lawan jenis terbaru; skor `>= 0.55` otomatis membuat dokumen `matches` dan mengirim notifikasi ke kedua pihak. |
 | Peta OpenStreetMap tanpa API key | `osmdroid` (`TileSourceFactory.MAPNIK`) dengan atribusi `CopyrightOverlay`, pin lokasi GPS default (fallback koordinat ITS jika izin ditolak), geser pin manual, marker laporan, serta tombol navigasi ke aplikasi peta. |
@@ -207,7 +207,10 @@ Prasyarat: **Android Studio** (dengan Android SDK API 37), **JDK 11+**, dan **Gr
    *(Tidak di-commit ke git; lihat format contoh di [app/google-services.json.example](app/google-services.json.example).)*
 4. **Authentication** → Sign-in method → aktifkan **Email/Password**.
 5. **Cloud Firestore** → Create database → salin isi [firebase/firestore.rules](firebase/firestore.rules) ke tab **Rules** → Publish.
-6. **Firebase Storage** *(opsional bila menggunakan paket Blaze)* → aktifkan Storage lalu salin [firebase/storage.rules](firebase/storage.rules) ke tab **Rules** → Publish. Jika Storage belum aktif, unggah foto tetap aman (non-fatal) dan laporan tetap tersimpan di Firestore.
+6. **Supabase Storage untuk foto**:
+   - Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` di `local.properties` pada root project. Nilai publishable key akan masuk ke APK dan memang ditujukan untuk aplikasi client; jangan pernah gunakan secret/service-role key.
+   - Jalankan [supabase/storage-setup.sql](supabase/storage-setup.sql) di Supabase **SQL Editor** untuk membuat bucket publik `refind-photos` (maks. 10 MB, JPEG) dan policy upload.
+   - Policy upload `anon` ini hanya untuk demo: pengguna publik dapat mencoba mengunggah foto. Jangan gunakan untuk produksi tanpa backend yang memverifikasi Firebase Auth. Jika upload gagal, proses laporan/barang tetap berjalan tanpa URL foto.
 
 ### 3. Peta OpenStreetMap (tanpa API key)
 Peta menggunakan **osmdroid 6.1.20** dengan tile OpenStreetMap (`TileSourceFactory.MAPNIK`). Tidak memerlukan API key maupun billing account; aplikasi hanya butuh koneksi internet saat pertama kali memuat tile, dan atribusi `© OpenStreetMap contributors` tampil otomatis lewat `CopyrightOverlay`.
@@ -263,10 +266,10 @@ flowchart TB
         S6[SimilarityScorer<br/>Weighted Matching]
     end
 
-    subgraph CLOUD["Firebase Backend"]
+    subgraph CLOUD["Firebase + Supabase"]
         F1[(Firebase Auth)]
         F2[(Cloud Firestore<br/>6 Koleksi)]
-        F3[(Firebase Storage<br/>Non-fatal Upload)]
+        F3[(Supabase Storage<br/>Foto, upload non-fatal)]
     end
 
     U1 --> V1 --> R1 --> F1
@@ -292,9 +295,9 @@ flowchart TB
 |---|---|---|
 | **UI Layer** | `app/src/main/java/com/refind/app/ui/` &amp; `res/` | Render state Material 3 (ViewBinding), input pengguna, navigasi floating pill, dan interaksi sensor di layar. |
 | **ViewModel Layer** | `ui/{auth,dashboard,report,claim}/*ViewModel.java` | Menyimpan state layar (`LiveData`), state pencarian/filter laporan, dan memanggil repository tanpa menyentuh Firestore langsung. |
-| **Repository Layer** | `data/repository/` (`Auth`, `Item`, `Report`, `Match`, `Claim`, `Notification`) | Satu-satunya pintu akses ke Firebase Auth, Firestore (6 koleksi), dan Storage dengan callback terstruktur (`RepositoryCallback<T>`). |
+| **Repository Layer** | `data/repository/` (`Auth`, `Item`, `Report`, `Match`, `Claim`, `Notification`) | Satu-satunya pintu akses ke Firebase Auth/Firestore untuk akun dan data aplikasi, serta Supabase Storage untuk foto melalui callback terstruktur (`RepositoryCallback<T>`). |
 | **AI &amp; Sensor Layer** | `ml/`, `sensor/`, `util/PhotoPicker.java` | Analisis gambar ML Kit + ekstraksi warna dominan, perhitungan skor kemiripan, GPS/osmdroid, NFC NDEF, BiometricPrompt, dan kamera + EXIF. |
-| **Firebase Rules** | `firebase/firestore.rules`, `firebase/storage.rules` | Aturan akses baca/tulis berbasis autentikasi pengguna untuk 6 koleksi Firestore dan penyimpanan foto. |
+| **Backend rules** | `firebase/firestore.rules`, `supabase/storage-setup.sql` | Rules Firestore membatasi akses data; policy Supabase membatasi upload foto pada bucket dan jalur objek yang disediakan (role `anon`, demo only). |
 
 ## Metode dan dasar keputusan
 
@@ -306,13 +309,13 @@ flowchart TB
 | Kedekatan geografis | Jarak Haversine (km): `<= 1 km` bernilai `1.0`, `>= 5 km` bernilai `0.0`, interpolasi linear `(5 - km) / 4` di antaranya. | `SimilarityScorer.haversineKm` |
 | Verifikasi klaim dua lapis | Jawaban pertanyaan rahasia dibatasi maksimal **3 percobaan** sebelum ditolak otomatis, dilanjutkan verifikasi `BiometricPrompt` dari pemilik dan penemu. | `ClaimRepository`, `BiometricHelper` |
 | Query tanpa composite index | Daftar "Laporan aktif" di Beranda dan pencarian di halaman Laporan difilter serta diurutkan di sisi klien agar tidak memerlukan konfigurasi composite index Firestore pada skala demo. | `ReportRepository.listenMyActiveReports`, `ReportViewModel` |
-| Ketahanan unggah foto | Foto di-resize ke maks. 1280 px (JPEG 80%, rotasi EXIF), retry Storage dibatasi 15 detik, dan error Storage ditandai `@Exclude` lokal (`photoUploadFailed`) agar laporan tetap tersimpan. | `PhotoPicker`, `StorageUtils`, `Report.java` |
+| Ketahanan unggah foto | Foto di-resize ke maks. 1280 px (JPEG 80%, rotasi EXIF), timeout koneksi Supabase 15 detik, dan error upload ditandai `@Exclude` lokal (`photoUploadFailed`) agar laporan/barang tetap tersimpan. | `PhotoPicker`, `StorageUtils`, `Report.java` |
 
 ## Validasi dan batasan
 
 - **Matching dijalankan di sisi klien.** Pencocokan otomatis mengevaluasi maksimal 20 laporan lawan jenis terbaru tanpa Cloud Functions; cukup responsif untuk skala demo, namun untuk produksi sebaiknya dipindah ke backend.
 - **Keamanan `verificationAnswer` bersifat demo-grade.** Jawaban verifikasi masih tersimpan pada dokumen `reports` dan secara teknis dapat dibaca klien lain; untuk rilis produksi validasi jawaban wajib dipindah ke Cloud Functions / server tepercaya, dan [firebase/firestore.rules](firebase/firestore.rules) perlu diperketat per field.
-- **Firebase Storage memerlukan paket Blaze.** Jika proyek Firebase belum mengaktifkan Storage, foto tidak gagal total — label ML Kit tetap diekstrak dari foto lokal dan laporan disimpan tanpa `photoUrl` dengan notifikasi yang jelas ke pengguna.
+- **Upload Supabase memakai policy `anon` untuk demo.** Publishable key memang boleh berada di client, tetapi siapa pun dapat mencoba mengunggah ke bucket publik. Untuk produksi, pindahkan upload ke backend yang memverifikasi Firebase Auth; jangan pernah memasukkan Supabase secret/service-role key ke APK.
 - **Notifikasi realtime in-app (tanpa FCM push).** Notifikasi berjalan realtime selama aplikasi aktif menggunakan Firestore `SnapshotListener`; push notification background (FCM) dicatat sebagai pengembangan lanjutan (#24).
 - **Keterbatasan fitur visual tertentu terhadap Figma.** Sebagian elemen lanjutan (chip kategori &amp; prompt NFC di form #17, reverse geocoding alamat #23, serta beberapa state lanjutan Scan NFC/Claim) sedang dalam penyempurnaan di GitHub Issues.
 
@@ -401,4 +404,4 @@ Departemen Teknologi Informasi, Fakultas Teknologi Elektro dan Informatika Cerda
 
 ## Atribusi dan pustaka terbuka
 
-Peta menggunakan **OpenStreetMap** melalui pustaka [osmdroid](https://github.com/osmdroid/osmdroid) (`© OpenStreetMap contributors`). Analisis objek on-device menggunakan **Google ML Kit Image Labeling**. Backend menggunakan **Firebase Android SDK** (Auth, Firestore, Storage). Antarmuka dibangun dengan **Material Components for Android**, **Glide**, **AndroidX Biometric &amp; ExifInterface**, serta tipografi **Nunito** (Google Fonts, SIL OFL).
+Peta menggunakan **OpenStreetMap** melalui pustaka [osmdroid](https://github.com/osmdroid/osmdroid) (`© OpenStreetMap contributors`). Analisis objek on-device menggunakan **Google ML Kit Image Labeling**. Backend menggunakan **Firebase Android SDK** (Auth, Firestore) dan **Supabase Storage** untuk foto. Antarmuka dibangun dengan **Material Components for Android**, **Glide**, **AndroidX Biometric &amp; ExifInterface**, serta tipografi **Nunito** (Google Fonts, SIL OFL).

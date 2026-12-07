@@ -169,7 +169,7 @@ flowchart TD
 Catatan implementasi:
 - `Lost Item` dan `Found Item` memakai **satu form activity** (`ReportFormActivity`) dengan extra `type`.
 - Untuk `FOUND`, tambah field **pertanyaan verifikasi** + **jawaban rahasia** (dipakai saat klaim).
-- Foto disimpan ke Firebase Storage (`reports/{uid}/{timestamp}.jpg`) lalu URL-nya disimpan di Firestore.
+- Foto disimpan ke Supabase Storage (`refind-photos/reports/{uid}/{timestamp}.jpg`) lalu URL publiknya disimpan di Firestore.
 - Setelah simpan, matching dijalankan otomatis (Flow D).
 
 ### 3.4 Flow D — AI Object Recognition & Matching
