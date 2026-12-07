@@ -86,6 +86,7 @@ Aturan penting:
 | `users` | Profil pengguna | `uid` |
 | `items` | Barang terdaftar milik pemilik + NFC tag | auto ID |
 | `reports` | Laporan Lost / Found | auto ID |
+| `reports/{id}/private` | Subkoleksi khusus pelapor; dok `verification` berisi jawaban verifikasi | `verification` |
 | `matches` | Kandidat kecocokan Lost ↔ Found | auto ID |
 | `claims` | Klaim & verifikasi serah terima | auto ID |
 | `notifications` | Notifikasi in-app per pengguna | auto ID |
@@ -135,7 +136,6 @@ erDiagram
         string address
         timestamp occurredAt
         string verificationQuestion
-        string verificationAnswer
         string status
         array mlLabels
         string dominantColorHex
@@ -158,6 +158,7 @@ erDiagram
         string ownerId FK
         string finderId FK
         int attempts
+        string answer
         string status "PENDING | APPROVED | REJECTED | COMPLETED"
         bool ownerFingerprintVerified
         bool finderFingerprintVerified
@@ -216,11 +217,19 @@ erDiagram
 | `address` | string? | nama tempat/alamat dari reverse geocode atau input pengguna (opsional, digunakan untuk pencarian lokasi) |
 | `occurredAt` | number | waktu kejadian |
 | `verificationQuestion` | string? | **khusus FOUND**: pertanyaan rahasia |
-| `verificationAnswer` | string? | **khusus FOUND**: jawaban rahasia |
 | `status` | string | `ACTIVE` → `MATCHED` → `CLAIMED` → `RETURNED` / `EXPIRED` |
 | `mlLabels` | array<string> | top-5 label ML Kit |
 | `dominantColorHex` | string? | warna dominan foto, mis. `#1A1A1A` |
 | `createdAt` | number | epoch millis |
+
+> `verificationAnswer` **tidak lagi** ada di dokumen report (#21). Field di `Report.java`
+> ditandai `@Exclude` (hanya lokal) dan jawabannya ditulis ke subdoc di bawah.
+
+#### `reports/{reportId}/private/verification`
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `answer` | string | **khusus FOUND**: jawaban verifikasi, sudah `trim` + lowercase (`AnswerNormalizer`). Ditulis dalam `WriteBatch` yang sama dengan report. Hanya pelapor yang bisa membaca. |
 
 #### `matches/{matchId}`
 
@@ -239,7 +248,8 @@ erDiagram
 |---|---|---|
 | `id`, `matchId`, `reportId` | string | relasi |
 | `ownerId`, `finderId` | string | dua pihak |
-| `attempts` | number | jumlah percobaan jawaban (maks 3) |
+| `attempts` | number | jumlah jawaban salah sebelum klaim ini (maks 3, dihitung di klien) |
+| `answer` | string | jawaban pengklaim (ternormalisasi); rules mencocokkannya dengan `private/verification` saat create |
 | `status` | string | `PENDING`, `APPROVED`, `REJECTED`, `COMPLETED` |
 | `ownerFingerprintVerified` | boolean | pemilik sudah verifikasi |
 | `finderFingerprintVerified` | boolean | penemu sudah verifikasi |
@@ -266,6 +276,9 @@ agar tidak memerlukan composite index saat demo:
 | `reports` | `whereEqualTo(status, "ACTIVE")` (+ `type` saat filter) |
 | `reports` | `whereEqualTo(reporterId, uid)` |
 | `matches` | `whereEqualTo(ownerId, uid)` |
+| `matches` | `lost/foundReportId == id AND (ownerId == uid OR finderId == uid)` (`Filter.or`) |
+| `claims` | `reportId == id AND finderId == uid` (serah terima) |
+| `claims` | `reportId == id AND (ownerId == uid OR finderId == uid)` |
 | `notifications` | `whereEqualTo(userId, uid)` |
 | `items` | `whereEqualTo(ownerId, uid)` |
 | `items` | `whereEqualTo(nfcTagId, tagId)` |
@@ -280,43 +293,28 @@ Jika nanti pindah ke query `orderBy` di server (untuk data besar), index komposi
 | `notifications` | `userId ASC, read ASC, createdAt DESC` | daftar notifikasi |
 | `items` | `ownerId ASC, createdAt DESC` | barang saya |
 
-### 2.5 Aturan keamanan (demo-grade)
+### 2.5 Aturan keamanan (#21)
 
-```js
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+Sumber: [`firebase/firestore.rules`](../firebase/firestore.rules). Diuji otomatis di emulator
+(`firebase/test`, 33 kasus); hasil dan langkah uji manual di
+[`docs/security-rules-test.md`](security-rules-test.md).
 
-    match /users/{uid} {
-      allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == uid;
-    }
-    match /items/{itemId} {
-      allow read: if signedIn();
-      allow write: if signedIn();
-    }
-    match /reports/{reportId} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.reporterId == request.auth.uid;
-      allow update, delete: if signedIn();
-    }
-    match /matches/{matchId} {
-      allow read, write: if signedIn();
-    }
-    match /claims/{claimId} {
-      allow read, write: if signedIn();
-    }
-    match /notifications/{notificationId} {
-      allow read, write: if signedIn();
-    }
-  }
-}
-```
+| Koleksi | Baca | Tulis |
+|---|---|---|
+| `users` | semua user login | hanya dokumen sendiri; tidak bisa dihapus |
+| `items` | semua user login (lookup NFC) | hanya pemilik (`ownerId == uid`) |
+| `reports` | semua user login | pelapor: bebas (tipe tetap); pihak lain: hanya `status` → `MATCHED`/`CLAIMED`/`RETURNED`; `verificationAnswer` tidak boleh ditulis |
+| `reports/{id}/private` | hanya pelapor | hanya pelapor (boleh dalam batch yang sama dengan create report) |
+| `matches` | hanya `ownerId`/`finderId` | create oleh salah satu pihak, status `NEW`; update hanya `status` oleh peserta |
+| `claims` | hanya `ownerId`/`finderId` | create oleh pengklaim, `PENDING`, `finderId` = pelapor report, `answer` cocok; transisi status dikunci per peran |
+| `notifications` | hanya penerima | create oleh siapa saja (`read == false`); update hanya `read` oleh penerima |
 
-> Catatan: rules di atas cocok untuk **demo FP**. Produksi perlu membatasi update per-field
-> (mis. hanya penemu yang boleh mengubah `finderFingerprintVerified`) dan memindahkan matching
-> ke Cloud Functions.
+Query ke `matches`/`claims` **wajib** memfilter uid peserta, karena Firestore menolak seluruh
+query jika ada hasil yang tidak boleh dibaca.
+
+> Keterbatasan tanpa Cloud Functions (Spark plan): batas 3 percobaan klaim di klien,
+> notifikasi bisa dibuat ke siapa saja, status report bisa diubah pihak lain tanpa bukti
+> klaim, dan email user terbaca semua user login. Detail di `docs/security-rules-test.md`.
 
 ## 3. Arsitektur Fitur AI Matching
 
@@ -491,7 +489,7 @@ implementasi, deploy, QA, dan dokumentasi turunan yang perlu PIC masing-masing.
 | GPS + osmdroid | `sensor/LocationHelper`, `MapView` | Selesai; reverse geocode lanjut (#23) |
 | NFC | `sensor/NfcHelper` | Kode selesai; uji tag fisik belum (#19) |
 | Fingerprint | `sensor/BiometricHelper` | Kode selesai; uji device belum (#20) |
-| Security & Storage rules | `firebase/firestore.rules`, `supabase/storage-setup.sql` | Setup siap; perlu diterapkan ke Firebase/Supabase dan diuji (#21) |
+| Security & Storage rules | `firebase/firestore.rules`, `firebase/test`, `supabase/storage-setup.sql` | Rules Firestore diperketat (33 tes emulator lulus, #21); setup bucket Supabase siap diterapkan & diuji |
 | Index Firestore | filter & sort client-side | Tidak diperlukan untuk demo |
 | Expiry laporan (`EXPIRED`) | - | Belum diimplementasikan (opsional) |
 | FCM push | - | Belum (opsional; notifikasi in-app + unread dot sudah) |
@@ -532,7 +530,7 @@ Checklist lengkap ada di masing-masing issue; tabel ini ringkasannya.
 | 18 | AI matching | ML Kit, warna dominan, skor %, chip alasan, link kandidat lawan, 7 unit test (`SimilarityScorerTest`) | QA tuning skor dengan data live | Selesai (PR #30) |
 | 19 | NFC | Form barang, tulis tag + simulasi, scan + simulasi | Uji tag fisik, tag read-only, NFC mati, 3 kali gagal | Dikerjakan |
 | 20 | Klaim & fingerprint | 3 percobaan, BiometricPrompt, handover, status returned | Uji device, fallback PIN, cegah klaim ganda, tampilkan status klaim | Dikerjakan |
-| 21 | Keamanan | File rules | Deploy rules, batasi update per field, sembunyikan `verificationAnswer`, uji akses | Belum mulai |
+| 21 | Keamanan | Rules per peran, jawaban di subdoc private, query di-scope, 33 tes emulator | Hapus data lama, publish rules, uji 2 akun di HP | Dikerjakan |
 | 22 | Feed/detail/peta | Feed + filter + search + unit test, dashboard 5 laporan aktif, detail + peta, marker | Jarak laporan, loading/empty lengkap, daftar kandidat, uji offline | Dikerjakan |
 | 23 | GPS/lokasi | FusedLocation, picker, fallback ITS | Reverse geocode mengisi `address` dan dapat diedit; uji izin ditolak/GPS mati | Dikerjakan |
 | 24 | Notifikasi | In-app realtime, unread dot nav, mark all read, buka detail | Badge angka, FCM opsional, tandai satu dibaca, uji background | Dikerjakan |

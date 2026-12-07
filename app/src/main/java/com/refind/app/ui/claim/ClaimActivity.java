@@ -21,7 +21,8 @@ public class ClaimActivity extends AppCompatActivity {
     private String reportId;
     private String matchId = "";
     private Report report;
-    private int attempts = 0;
+    /** Last attempt count rendered, so a rotation does not replay the "wrong answer" snackbar. */
+    private int renderedAttempts = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +43,9 @@ public class ClaimActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(ClaimViewModel.class);
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnVerify.setOnClickListener(v -> submitAnswer());
-        updateAttempts();
+
+        viewModel.getAttempts().observe(this, this::renderAttempts);
+        viewModel.getSubmitting().observe(this, busy -> updateVerifyEnabled());
 
         viewModel.getReport().observe(this, data -> {
             report = data;
@@ -52,6 +55,7 @@ public class ClaimActivity extends AppCompatActivity {
         });
 
         viewModel.getClaimCreated().observe(this, created -> {
+            updateVerifyEnabled();
             if (Boolean.TRUE.equals(created)) {
                 requestFingerprint();
             }
@@ -77,8 +81,8 @@ public class ClaimActivity extends AppCompatActivity {
         if (report == null) {
             return;
         }
-        String expected = report.getVerificationAnswer();
-        if (expected == null || expected.trim().isEmpty()) {
+        String question = report.getVerificationQuestion();
+        if (question == null || question.trim().isEmpty()) {
             Snackbar.make(binding.getRoot(), R.string.claim_unavailable, Snackbar.LENGTH_LONG).show();
             return;
         }
@@ -88,22 +92,29 @@ public class ClaimActivity extends AppCompatActivity {
             Snackbar.make(binding.getRoot(), R.string.fill_fields, Snackbar.LENGTH_SHORT).show();
             return;
         }
+        viewModel.submitClaim(report, matchId, answer);
+    }
 
-        if (expected.trim().equalsIgnoreCase(answer)) {
-            binding.btnVerify.setEnabled(false);
-            viewModel.createClaim(report, matchId, attempts);
-        } else {
-            attempts++;
-            updateAttempts();
-            if (attempts >= 3) {
-                binding.btnVerify.setEnabled(false);
-                binding.tvInfo.setText(R.string.claim_rejected);
-            } else {
-                Snackbar.make(binding.getRoot(),
-                        getString(R.string.wrong_answer, 3 - attempts),
-                        Snackbar.LENGTH_LONG).show();
-            }
+    private void renderAttempts(Integer value) {
+        int attempts = value == null ? 0 : value;
+        binding.tvAttempts.setText(getString(R.string.attempts, attempts));
+        if (attempts >= ClaimViewModel.MAX_ATTEMPTS) {
+            binding.tvInfo.setText(R.string.claim_rejected);
+        } else if (renderedAttempts >= 0 && attempts > renderedAttempts) {
+            Snackbar.make(binding.getRoot(),
+                    getString(R.string.wrong_answer, ClaimViewModel.MAX_ATTEMPTS - attempts),
+                    Snackbar.LENGTH_LONG).show();
         }
+        renderedAttempts = attempts;
+        updateVerifyEnabled();
+    }
+
+    private void updateVerifyEnabled() {
+        Integer attempts = viewModel.getAttempts().getValue();
+        boolean busy = Boolean.TRUE.equals(viewModel.getSubmitting().getValue());
+        boolean created = Boolean.TRUE.equals(viewModel.getClaimCreated().getValue());
+        boolean exhausted = attempts != null && attempts >= ClaimViewModel.MAX_ATTEMPTS;
+        binding.btnVerify.setEnabled(!busy && !created && !exhausted);
     }
 
     private void requestFingerprint() {
@@ -133,7 +144,4 @@ public class ClaimActivity extends AppCompatActivity {
         }
     }
 
-    private void updateAttempts() {
-        binding.tvAttempts.setText(getString(R.string.attempts, attempts));
-    }
 }
