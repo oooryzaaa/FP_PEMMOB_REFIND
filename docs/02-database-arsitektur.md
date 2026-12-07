@@ -1,6 +1,6 @@
 # ReFind — Struktur Database & Arsitektur Aplikasi
 
-Stack: **Android native Java** + **Firebase** (Auth, Firestore, Storage) + **ML Kit** (image
+Stack: **Android native Java** + **Firebase** (Auth, Firestore) + **Supabase Storage** (foto) + **ML Kit** (image
 labeling on-device) + sensor **GPS, kamera, NFC, fingerprint** + **osmdroid (OpenStreetMap)**.
 
 ## 1. Arsitektur Aplikasi
@@ -32,7 +32,7 @@ flowchart TB
     subgraph DATA["Data Sources"]
         F1[(Firebase Auth)]
         F2[(Cloud Firestore)]
-        F3[(Firebase Storage)]
+        F3[(Supabase Storage<br/>foto)]
     end
 
     subgraph SENSOR["Device / Sensor Layer"]
@@ -195,7 +195,7 @@ erDiagram
 | `id` | string | auto ID, disalin ke field agar mudah dipakai |
 | `ownerId` | string | referensi `users.uid` |
 | `name`, `category`, `color`, `description` | string | data barang |
-| `photoUrl` | string? | Firebase Storage URL |
+| `photoUrl` | string? | Supabase Storage public URL (URL Firebase lama tetap dapat dibaca) |
 | `nfcTagId` | string? | ID unik yang ditulis ke tag (null jika tanpa NFC) |
 | `createdAt` | number | epoch millis |
 
@@ -211,7 +211,7 @@ erDiagram
 | `category` | string | mis. Elektronik, Dompet, Kunci, Tas, Dokumen |
 | `color` | string | nama warna (mis. Hitam) |
 | `description` | string | detail barang |
-| `photoUrl` | string? | Storage URL |
+| `photoUrl` | string? | Supabase Storage public URL (URL Firebase lama tetap dapat dibaca) |
 | `nfcTagId` | string? | terisi jika laporan dari scan NFC |
 | `latitude`, `longitude` | number | koordinat pin |
 | `address` | string? | nama tempat/alamat dari reverse geocode atau input pengguna (opsional, digunakan untuk pencarian lokasi) |
@@ -323,7 +323,7 @@ sequenceDiagram
     participant U as User (Pemilik/Penemu)
     participant APP as ReportFormActivity
     participant REPO as ReportRepository
-    participant ST as Firebase Storage
+    participant ST as Supabase Storage
     participant FS as Firestore
     participant ML as ImageFeatureAnalyzer (ML Kit)
     participant SC as SimilarityScorer
@@ -443,7 +443,7 @@ com.refind.app
 ## 6. Alur Data Kunci
 
 1. **Lapor hilang**: form → validasi → pilih/ambil foto (`PhotoPicker`) → analisis ML lokal →
-   upload foto (non-fatal jika Storage nonaktif) → simpan report → matching → kandidat +
+   upload foto (non-fatal jika Supabase belum dikonfigurasi) → simpan report → matching → kandidat +
    notifikasi (jika ada) → detail.
 2. **Lapor temuan**: sama, ditambah pertanyaan & jawaban verifikasi (wajib).
 3. **Scan NFC**: tag → `nfcTagId` → lookup item → notifikasi pemilik + penemu → klaim.
@@ -459,10 +459,13 @@ com.refind.app
   dipindahkan ke server/Cloud Function.
 - Push notification (FCM) belum diaktifkan penuh; notifikasi in-app realtime + unread dot sudah
   berfungsi.
-- Foto memakai Firebase Storage (memerlukan paket Blaze untuk upload aktif). Jika unggah gagal,
-  proses dibatasi retry 15 detik dan bersifat **non-fatal** (ditandai `@Exclude photoUploadFailed`
-  secara lokal): label ML Kit tetap diekstrak dari foto lokal dan laporan tetap tersimpan tanpa
-  `photoUrl`.
+- Foto baru memakai bucket publik Supabase `refind-photos`; URL publiknya disimpan di Firestore.
+  Jika unggah gagal, timeout koneksi 15 detik dan kegagalan bersifat **non-fatal** (ditandai
+  `@Exclude photoUploadFailed` secara lokal): label ML Kit tetap diekstrak dari foto lokal dan
+  laporan/barang tetap tersimpan tanpa URL foto. URL Firebase lama tetap dapat dibaca.
+- Policy demo mengizinkan role `anon` mengunggah JPEG ke jalur `reports/` atau `items/` pada bucket
+  tersebut. Karena Firebase Auth tidak memberikan identitas kepada Supabase, upload ini tidak
+  mengikat objek ke Firebase user dan rentan disalahgunakan; produksi memerlukan backend verifier.
 - AI memakai ML Kit Image Labeling on-device (gratis, tanpa API key) + heuristik warna/teks;
   bukan model embedding khusus.
 
@@ -486,7 +489,7 @@ implementasi, deploy, QA, dan dokumentasi turunan yang perlu PIC masing-masing.
 | GPS + osmdroid | `sensor/LocationHelper`, `MapView` | Selesai; reverse geocode lanjut (#23) |
 | NFC | `sensor/NfcHelper` | Kode selesai; uji tag fisik belum (#19) |
 | Fingerprint | `sensor/BiometricHelper` | Kode selesai; uji device belum (#20) |
-| Security rules Firestore | `firebase/firestore.rules`, `firebase/test` | Diperketat + 33 tes emulator lulus; belum di-publish (#21) |
+| Security & Storage rules | `firebase/firestore.rules`, `firebase/test`, `supabase/storage-setup.sql` | Rules Firestore diperketat (33 tes emulator lulus, #21); setup bucket Supabase siap diterapkan & diuji |
 | Index Firestore | filter & sort client-side | Tidak diperlukan untuk demo |
 | Expiry laporan (`EXPIRED`) | - | Belum diimplementasikan (opsional) |
 | FCM push | - | Belum (opsional; notifikasi in-app + unread dot sudah) |
@@ -521,7 +524,7 @@ Checklist lengkap ada di masing-masing issue; tabel ini ringkasannya.
 
 | # | Tugas | Sudah ada | Sisa pekerjaan | Status |
 |---|---|---|---|---|
-| 15 | Setup Firebase | Struktur project, `google-services.json.example`, `.gitignore` | Buat project, config, aktifkan Auth/Firestore/Storage, deploy rules, uji | Belum mulai |
+| 15 | Setup Firebase & Supabase Storage | Struktur project, konfigurasi Firebase dan `local.properties`, `supabase/storage-setup.sql` | Aktifkan Auth/Firestore di Firebase, terapkan setup bucket Supabase, uji upload | Belum mulai |
 | 16 | Autentikasi | Register/login/logout, simpan profil, cek sesi | Uji dengan Firebase asli, rapikan pesan error | Dikerjakan |
 | 17 | Form Lost/Found | Form, kamera (`PhotoPicker`) + galeri, fallback upload, lokasi, pertanyaan verifikasi | Time picker, chip kategori (Figma), QA state error | Dikerjakan |
 | 18 | AI matching | ML Kit, warna dominan, skor %, chip alasan, link kandidat lawan, 7 unit test (`SimilarityScorerTest`) | QA tuning skor dengan data live | Selesai (PR #30) |
@@ -544,7 +547,7 @@ Ringkasan status label:
 
 ### 8.4 Urutan pengerjaan yang disarankan (H-2 menuju 8 Desember)
 
-1. **#15 & #21 Firebase Storage + Rules** (Alfa) — finalisasi keputusan Storage (Blaze / alternatif) dan ketatkan `firestore.rules`.
+1. **#15 & #21 Firebase + Supabase Storage** (Alfa) — terapkan bucket/policy Supabase, deploy `firestore.rules`, dan uji akses.
 2. **#17 & #23 Form & Dashboard polish** (Erlinda) — kategori chip, pertanyaan NFC pada form temuan, isi field `address`, avatar Dashboard.
 3. **#12 Prototype Figma** — sambungkan garis klik antar layar P1 di tab Prototype Figma.
 4. **#19 NFC** dan **#20 Klaim/fingerprint** — uji langsung di HP fisik (2 akun).

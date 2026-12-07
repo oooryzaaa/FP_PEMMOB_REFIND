@@ -22,7 +22,7 @@
 ## Stack dan versi
 
 - Java, Gradle 9.6.0, AGP 9.4.1, compileSdk 37, minSdk 24, Java 11.
-- Firebase Auth, Firestore, Storage (Firebase BOM 33.7.0).
+- Firebase Auth + Firestore (Firebase BOM 33.7.0); Supabase Storage untuk foto (publishable key di `local.properties`).
 - ML Kit Image Labeling + heuristik warna/teks/lokasi.
 - osmdroid 6.1.20 (OpenStreetMap, tanpa API key) + play-services-location.
 - NFC (Ndef/NdefFormatable) + BiometricPrompt.
@@ -58,7 +58,7 @@
 - `exports/ReFind-Rancangan-FP-PEMMOB.docx` dan `.pdf` - gabungan 3 dokumen + lampiran diagram
   (PDF 69 halaman).
 - `mockups/refind-mockup.html` - mockup interaktif Dark Magenta (live di Surge).
-- `firebase/firestore.rules`, `firebase/storage.rules`.
+- `firebase/firestore.rules`, `supabase/storage-setup.sql` (`firebase/storage.rules` is legacy and not used for new photo uploads).
 
 ## Manajemen tugas (GitHub)
 
@@ -74,8 +74,8 @@
 
 ## Sisa pekerjaan utama (H-2 menuju 8 Desember)
 
-1. **Alfa (#15 & #21)**: keputusan Firebase Storage (Blaze vs fallback foto di Firestore) + deploy
-   `firestore.rules` yang lebih ketat.
+1. **Alfa (#15 & #21)**: terapkan bucket/policy Supabase Storage untuk foto + deploy `firestore.rules`
+   yang lebih ketat.
 2. **Erlinda (#17 & #23)**: kategori chip & pertanyaan NFC di form temuan, isi field `address`,
    avatar header Dashboard, tes manual di HP.
 3. **#12 Prototype Figma**: sambungkan interaksi klik antar layar P1 di tab Prototype Figma.
@@ -90,7 +90,7 @@
 - Notifikasi in-app realtime; FCM push belum diimplementasikan.
 - Peta osmdroid butuh internet untuk tile; atribusi OSM via `CopyrightOverlay`.
 - Chat koordinasi dan expiry laporan belum diimplementasikan (opsional).
-- Rules Firestore demo-grade; belum untuk produksi.
+- Rules Firestore demo-grade; upload anon Supabase Storage juga hanya untuk demo dan belum aman untuk produksi.
 
 ## Perintah penting
 

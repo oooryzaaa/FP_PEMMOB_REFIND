@@ -1,6 +1,18 @@
+import groovy.json.JsonOutput
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+
+def supabaseUrl = localProperties.getProperty('NEXT_PUBLIC_SUPABASE_URL', '').trim()
+def supabasePublishableKey = localProperties.getProperty('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', '').trim()
 
 // Apply the Google services plugin only when google-services.json exists,
 // so the project can still build before Firebase is configured.
@@ -22,6 +34,8 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField 'String', 'SUPABASE_URL', JsonOutput.toJson(supabaseUrl)
+        buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', JsonOutput.toJson(supabasePublishableKey)
     }
 
     buildTypes {
@@ -36,6 +50,7 @@ android {
         targetCompatibility JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig true
         viewBinding true
     }
 }
@@ -52,7 +67,6 @@ dependencies {
     implementation platform(libs.firebase.bom)
     implementation libs.firebase.auth
     implementation libs.firebase.firestore
-    implementation libs.firebase.storage
 
     implementation libs.osmdroid
     implementation libs.play.services.location

@@ -170,9 +170,10 @@ flowchart TD
 Catatan implementasi:
 - `Lost Item` dan `Found Item` memakai **satu form activity** (`ReportFormActivity`) dengan extra `type`.
 - Pengambilan foto memakai `PhotoPicker` (**Kamera + Galeri** dengan izin runtime `CAMERA`, fallback
-  galeri jika ditolak, auto-resize 1280 px + rotasi EXIF). Jika Firebase Storage nonaktif, unggah
-  foto bersifat **non-fatal** (retry cap 15 detik): label ML Kit tetap diekstrak dari foto lokal dan
-  laporan tetap tersimpan tanpa `photoUrl`.
+  galeri jika ditolak, auto-resize 1280 px + rotasi EXIF). Foto diunggah ke Supabase Storage
+  (`refind-photos/reports/{uid}/{timestamp}.jpg`) lalu URL publiknya disimpan di Firestore. Jika
+  Supabase belum dikonfigurasi atau gagal, unggah foto bersifat **non-fatal** (timeout 15 detik):
+  label ML Kit tetap diekstrak dari foto lokal dan laporan tetap tersimpan tanpa `photoUrl`.
 - Kategori memakai **chip tunggal** (`ChipGroup`, 6 kategori sesuai Figma: Dompet, Kunci, Elektronik,
   Tas, Botol, Lainnya).
 - Field **Nama tempat (`address`)** diisi otomatis via reverse geocode (`Geocoder` di background thread)
