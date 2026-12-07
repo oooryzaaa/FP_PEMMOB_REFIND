@@ -58,7 +58,7 @@
     <string name="empty_dashboard_body">Kehilangan barang? Laporkan sekarang, AI akan bantu mencocokkan dengan laporan temuan.</string>
     <string name="empty_report_lost">Lapor barang hilang</string>
     <string name="nfc_tip_title">Tips: pasang stiker NFC</string>
-    <string name="nfc_tip_body">Daftarkan barangmu dan tempel stiker NFC supaya penemu bisa langsung menghubungimu.</string>
+    <string name="nfc_tip_body">Daftarkan barang dan hubungkan stiker NFC.</string>
     <string name="see_all">Lihat semua</string>
 
     <!-- Reports -->
@@ -116,7 +116,7 @@
     <string name="location_not_set">Lokasi belum dipilih</string>
     <string name="pick_location">Ubah lokasi</string>
     <string name="verification_title">Pertanyaan verifikasi klaim</string>
-    <string name="verification_hint">Hanya pemilik asli yang tahu jawabannya.</string>
+    <string name="verification_hint">Pastikan hanya pemilik asli yang tahu jawabannya.</string>
     <string name="question">Pertanyaan</string>
     <string name="question_hint">Contoh: Apa warna dompetnya?</string>
     <string name="answer">Jawaban rahasia</string>
@@ -129,7 +129,7 @@
     <string name="required_fields">Nama, kategori, deskripsi, dan lokasi wajib diisi</string>
     <string name="verification_required">Pertanyaan dan jawaban verifikasi wajib diisi untuk laporan temuan</string>
     <string name="nfc_found_prompt">Barang punya stiker NFC?</string>
-    <string name="nfc_found_hint">Pindai stikernya agar pemilik lebih cepat dihubungi.</string>
+    <string name="nfc_found_hint">Pindai/tempel stiker NFC untuk langsung menghubungi pemilik.</string>
     <string name="scan_found_nfc">Pindai stiker NFC</string>
     <string name="nfc_tag_attached">Stiker NFC berhasil ditambahkan ke laporan.</string>
     <string name="yes">Ya</string>
@@ -155,12 +155,12 @@
     <string name="picker_title">Pilih lokasi</string>
     <string name="save_location">Simpan lokasi</string>
     <string name="use_my_location">Gunakan lokasi saya</string>
-    <string name="picker_hint">Geser peta untuk mengatur titik lokasi barang.</string>
+    <string name="picker_hint">Geser peta untuk menyesuaikan titik lokasi.</string>
 
     <!-- NFC -->
     <string name="nfc_title">Scan NFC</string>
     <string name="nfc_instruction">Dekatkan HP ke stiker</string>
-    <string name="nfc_waiting">Tempelkan stiker NFC ke bagian belakang HP…</string>
+    <string name="nfc_waiting">Dekatkan belakang HP ke stiker NFC pada barang.</string>
     <string name="simulate_scan">Simulasikan scan</string>
     <string name="nfc_not_supported">Perangkat ini tidak mendukung NFC</string>
     <string name="nfc_disabled">NFC belum aktif. Aktifkan di pengaturan.</string>
@@ -174,12 +174,12 @@
     <string name="your_answer">Jawaban kamu</string>
     <string name="attempts">Percobaan %1$d dari 3</string>
     <string name="verify_claim">Verifikasi klaim</string>
-    <string name="claim_rejected">Klaim ditolak setelah 3 percobaan</string>
+    <string name="claim_rejected">Klaim ditolak setelah 3 kali jawaban salah.</string>
     <string name="claim_unavailable">Pertanyaan verifikasi tidak tersedia untuk laporan ini</string>
     <string name="claim_approved">Fingerprint terverifikasi — klaim disetujui</string>
     <string name="wrong_answer">Jawaban salah. Sisa percobaan: %1$d</string>
     <string name="fingerprint_title">Verifikasi pemilik</string>
-    <string name="fingerprint_subtitle">Sentuh sensor sidik jari untuk mengonfirmasi</string>
+    <string name="fingerprint_subtitle">Konfirmasi sidik jari bersama penemu untuk menyelesaikan serah terima.</string>
     <string name="fingerprint_failed">Verifikasi gagal</string>
     <string name="fingerprint_success">Fingerprint terverifikasi</string>
     <string name="handover_success">Serah terima selesai — status Returned</string>
@@ -202,7 +202,7 @@
     <string name="skip">Lewati</string>
     <string name="change">Ubah</string>
     <string name="photo_label">Foto barang</string>
-    <string name="photo_hint">Foto membantu AI mencocokkan barang lebih akurat.</string>
+    <string name="photo_hint">ML Kit mendeteksi foto untuk mengenali barang lebih akurat.</string>
     <string name="not_mine">Bukan milikku</string>
     <string name="handover_note">Pastikan bertemu langsung dan cek barang sebelum konfirmasi.</string>
     <string name="verification_note">Jawaban verifikasi dicek tanpa membuka data pribadi penemu.</string>
