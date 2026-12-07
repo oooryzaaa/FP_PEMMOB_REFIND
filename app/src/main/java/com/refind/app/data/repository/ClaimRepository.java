@@ -1,6 +1,7 @@
 package com.refind.app.data.repository;
 
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Filter;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -44,9 +45,15 @@ public class ClaimRepository {
                 });
     }
 
-    public ListenerRegistration listenClaimForReport(String reportId, RepositoryCallback<Claim> callback) {
+    /** Newest claim on {@code reportId} that {@code uid} takes part in (owner or finder). */
+    public ListenerRegistration listenClaimForReport(String reportId, String uid,
+                                                     RepositoryCallback<Claim> callback) {
         return db.collection(Constants.COLLECTION_CLAIMS)
-                .whereEqualTo("reportId", reportId)
+                .where(Filter.and(
+                        Filter.equalTo("reportId", reportId),
+                        Filter.or(
+                                Filter.equalTo("ownerId", uid),
+                                Filter.equalTo("finderId", uid))))
                 .addSnapshotListener((snapshot, error) -> {
                     if (error != null) {
                         callback.onError(error.getMessage());
@@ -122,9 +129,11 @@ public class ClaimRepository {
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
-    public void completeHandoverByReport(String reportId, RepositoryCallback<Void> callback) {
+    /** Called by the finder: only claims where they are the finder are visible to them. */
+    public void completeHandoverByReport(String reportId, String finderUid, RepositoryCallback<Void> callback) {
         db.collection(Constants.COLLECTION_CLAIMS)
                 .whereEqualTo("reportId", reportId)
+                .whereEqualTo("finderId", finderUid)
                 .get()
                 .addOnSuccessListener(snapshot -> {
                     if (snapshot == null || snapshot.isEmpty()) {
