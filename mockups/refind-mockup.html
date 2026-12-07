@@ -1046,6 +1046,7 @@
     register: () => `<div class="screen">
       ${appbar('Buat akun', 'login')}
       <div class="content" style="padding-top:8px">
+        <p class="muted" style="font-size:13px;margin:0 0 16px">Buat akun untuk melapor barang dan kelola stiker NFC.</p>
         <div class="field"><label>Nama lengkap</label><div class="input-box"><input type="text" placeholder="Oryza Qiara" /></div></div>
         <div class="field"><label>Email</label><div class="input-box"><input type="email" placeholder="nama@email.com" /></div></div>
         <div class="field"><label>Kata sandi</label><div class="input-box"><input type="password" placeholder="Minimal 6 karakter" /></div></div>
@@ -1235,7 +1236,7 @@
           <div class="row between" style="gap:10px">
             <div>
               <div style="font-size:14.5px;font-weight:800">Barang punya stiker NFC?</div>
-              <div style="font-size:12.5px;color:var(--text-sec);margin-top:3px">Scan langsung agar pemilik cepat dihubungi.</div>
+              <div style="font-size:12.5px;color:var(--text-sec);margin-top:3px">Pindai/tempel stiker NFC untuk langsung menghubungi pemilik.</div>
             </div>
             <button class="btn-mini active" data-go="nfc">Scan NFC</button>
           </div>
@@ -1247,7 +1248,7 @@
             <button class="btn-mini" data-action="openPhotoSheet">${ICONS.camera} Kamera</button>
             <button class="btn-mini" data-action="openPhotoSheet">${ICONS.gallery} Galeri</button>
           </div>
-          <div style="font-size:12px;color:var(--text-sec)">ML Kit tetap membaca fitur visual walau upload Storage nonaktif.</div>
+          <div style="font-size:12px;color:var(--text-sec)">ML Kit mendeteksi foto untuk mengenali barang lebih akurat.</div>
         </div>
 
         <div class="field"><label>Nama barang</label><div class="input-box"><input type="text" value="Dompet kulit hitam" /></div></div>
@@ -1274,7 +1275,7 @@
 
         <div class="card" style="border-color:rgba(252,211,77,.35);background:rgba(58,42,16,.28)">
           <div style="font-size:14px;font-weight:800;color:var(--st-matched-fg);margin-bottom:4px">Pertanyaan verifikasi klaim</div>
-          <div style="font-size:12px;color:var(--text-sec);margin-bottom:12px">Hanya pemilik asli yang tahu jawabannya (maks. 3 percobaan).</div>
+          <div style="font-size:12px;color:var(--text-sec);margin-bottom:12px">Pastikan hanya pemilik asli yang tahu jawabannya.</div>
           <div class="field"><label>Pertanyaan rahasia</label><div class="input-box"><input type="text" value="Apa stiker di dalam dompetnya?" /></div></div>
           <div class="field" style="margin-bottom:0"><label>Jawaban benar</label><div class="input-box"><input type="text" value="Kucing" /></div></div>
         </div>
@@ -1442,7 +1443,7 @@
           </div>
           <div style="position:absolute;left:12px;right:12px;bottom:12px;background:rgba(37,24,41,.95);border:1px solid var(--border);border-radius:14px;padding:12px 14px">
             <div style="font-size:13.5px;font-weight:700">Perpustakaan pusat, Kampus ITS</div>
-            <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px">-7.2819, 112.7951 · Apakah barang hilang di lokasi ini?</div>
+            <div style="font-size:11.5px;color:var(--text-sec);margin-top:2px">Geser peta untuk menyesuaikan titik lokasi. Tanpa izin lokasi, pin dimulai di Kampus ITS.</div>
           </div>
         </div>
         <button class="btn-secondary" data-action="useGps">${ICONS.pin} Gunakan lokasi saya</button>
@@ -1478,7 +1479,7 @@
             <div class="card center" style="padding:24px 18px;border-color:rgba(239,68,68,.45)">
               <div style="width:68px;height:68px;border-radius:50%;background:var(--st-error-bg);border:1px solid rgba(252,165,165,.4);color:var(--st-error-fg);display:grid;place-items:center;margin:0 auto 14px">${ICONS.error}</div>
               <div style="font-size:19px;font-weight:800">Gagal membaca stiker (${state.nfcFails}/3)</div>
-              <div class="muted" style="font-size:13.5px;margin:6px 0 18px">${state.nfcFails >= 3 ? 'Stiker tidak terbaca setelah 3 percobaan. Kamu bisa tetap membuat laporan temuan.' : 'Pastikan punggung HP menempel pada stiker NFC lalu coba lagi.'}</div>
+              <div class="muted" style="font-size:13.5px;margin:6px 0 18px">${state.nfcFails >= 3 ? 'Gagal terbaca 3 kali? Lanjutkan dengan laporan temuan.' : 'Dekatkan belakang HP ke stiker NFC pada barang.'}</div>
               ${state.nfcFails >= 3
                 ? `<button class="btn-glossy" data-go="form_found">Buat laporan temuan</button>`
                 : `<button class="btn-glossy" data-action="nfcReset">Coba scan lagi</button>`}
@@ -1495,7 +1496,7 @@
             <div class="core">${ICONS.contactless}</div>
           </div>
           <div style="font-size:20px;font-weight:800">Dekatkan HP ke stiker</div>
-          <div class="muted" style="font-size:13.5px;margin:6px 0 28px;line-height:1.5">Tempelkan punggung perangkat ke stiker NFC pada barang untuk identifikasi otomatis.</div>
+          <div class="muted" style="font-size:13.5px;margin:6px 0 28px;line-height:1.5">Dekatkan belakang HP ke stiker NFC pada barang.</div>
           <button class="btn-glossy" data-action="scanNfc">Simulasikan scan berhasil</button>
           <button class="btn-secondary" style="margin-top:12px" data-action="scanNfcFail">Simulasikan gagal baca</button>
           <div class="muted tiny" style="margin-top:16px">NFC aktif · mode simulasi siap untuk emulator</div>
@@ -1528,11 +1529,11 @@
           </div>
 
           ${locked
-            ? `<div class="card" style="background:var(--st-error-bg);border-color:rgba(252,165,165,.4);color:var(--st-error-fg);font-size:13px;line-height:1.45">Klaim ditolak setelah 3 kali salah menjawab.</div>`
+            ? `<div class="card" style="background:var(--st-error-bg);border-color:rgba(252,165,165,.4);color:var(--st-error-fg);font-size:13px;line-height:1.45">Klaim ditolak setelah 3 kali jawaban salah.</div>`
             : ''}
 
           <button class="btn-glossy" data-action="submitClaim" ${locked ? 'disabled' : ''}>Verifikasi jawaban</button>
-          <div class="center muted tiny" style="margin-top:14px">Jawaban benar → lanjut verifikasi sidik jari (BiometricPrompt).</div>
+          <div class="center muted tiny" style="margin-top:14px">Jika benar, lanjut ke verifikasi sidik jari.</div>
         </div>
       </div>`;
     },
@@ -1570,6 +1571,7 @@
     items: () => `<div class="screen has-sticky">
       ${appbar('Barang saya')}
       <div class="content">
+        <p class="muted" style="font-size:13px;margin:0 0 14px">Daftarkan barang dan hubungkan stiker NFC.</p>
         <div class="card clickable" style="display:flex;gap:13px;align-items:center" data-go="itemform">
           <div class="thumb-box">${ICONS.wallet}</div>
           <div style="flex:1">
@@ -1735,7 +1737,7 @@
       <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--primary)">BIOMETRICPROMPT</div>
       <div class="fp-ring" data-action="confirmFp">${ICONS.fp}</div>
       <div style="font-size:17px;font-weight:800">Sentuh sensor sidik jari</div>
-      <div class="muted tiny" style="margin:6px 0 18px">Verifikasi pemilik untuk menyetujui serah terima barang.</div>
+      <div class="muted tiny" style="margin:6px 0 18px">Konfirmasi sidik jari bersama penemu untuk menyelesaikan serah terima.</div>
       <button class="btn-glossy" data-action="confirmFp">Konfirmasi sidik jari</button>
       <button class="text-btn" style="margin-top:12px;font-size:13px" data-action="confirmFp">Gunakan PIN perangkat</button>
     </div>`);
