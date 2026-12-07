@@ -76,6 +76,10 @@ public class ReportDetailActivity extends AppCompatActivity {
         binding.btnClaim.setOnClickListener(v -> {
             Intent intent = new Intent(this, ClaimActivity.class);
             intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
+            if (currentMatch != null && currentMatch.getId() != null) {
+                // Lets the handover mark this match ACCEPTED.
+                intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
+            }
             startActivity(intent);
         });
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
@@ -143,9 +147,13 @@ public class ReportDetailActivity extends AppCompatActivity {
         if (matchRegistration != null) {
             matchRegistration.remove();
         }
+        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
         matchListenerType = type;
         matchRegistration = matchRepository.listenBestMatchForReport(
-                reportId, type, new RepositoryCallback<MatchCandidate>() {
+                reportId, type, user.getUid(), new RepositoryCallback<MatchCandidate>() {
                     @Override
                     public void onSuccess(MatchCandidate data) {
                         currentMatch = data;
@@ -390,7 +398,11 @@ public class ReportDetailActivity extends AppCompatActivity {
     }
 
     private void finishHandover() {
-        claimRepository.completeHandoverByReport(reportId, new RepositoryCallback<Void>() {
+        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        claimRepository.completeHandoverByReport(reportId, user.getUid(), new RepositoryCallback<Void>() {
             @Override
             public void onSuccess(Void data) {
                 Toast.makeText(ReportDetailActivity.this,

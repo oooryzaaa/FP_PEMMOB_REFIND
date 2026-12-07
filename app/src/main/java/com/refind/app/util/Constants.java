@@ -8,6 +8,9 @@ public final class Constants {
     public static final String COLLECTION_MATCHES = "matches";
     public static final String COLLECTION_CLAIMS = "claims";
     public static final String COLLECTION_NOTIFICATIONS = "notifications";
+    /** Subcollection under reports/{id} that only the reporter can read. */
+    public static final String SUBCOLLECTION_PRIVATE = "private";
+    public static final String DOC_VERIFICATION = "verification";
 
     public static final String EXTRA_REPORT_TYPE = "extra_report_type";
     public static final String EXTRA_REPORT_ID = "extra_report_id";

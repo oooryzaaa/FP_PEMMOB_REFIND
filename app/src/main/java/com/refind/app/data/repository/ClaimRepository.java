@@ -1,7 +1,9 @@
 package com.refind.app.data.repository;
 
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Filter;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.WriteBatch;
 import com.refind.app.data.model.AppNotification;
@@ -12,6 +14,9 @@ import com.refind.app.util.Constants;
 import com.refind.app.util.RepositoryCallback;
 
 public class ClaimRepository {
+
+    /** Sentinel passed to onError when Firestore rules refuse the claim (wrong answer). */
+    public static final String ERROR_WRONG_ANSWER = "claim/wrong-answer";
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final NotificationRepository notificationRepository = new NotificationRepository();
@@ -28,12 +33,27 @@ public class ClaimRepository {
         }
         reference.set(claim)
                 .addOnSuccessListener(unused -> callback.onSuccess(claim))
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> {
+                    // Rules reject a claim whose answer does not match the private answer.
+                    if (e instanceof FirebaseFirestoreException
+                            && ((FirebaseFirestoreException) e).getCode()
+                            == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                        callback.onError(ERROR_WRONG_ANSWER);
+                    } else {
+                        callback.onError(e.getMessage());
+                    }
+                });
     }
 
-    public ListenerRegistration listenClaimForReport(String reportId, RepositoryCallback<Claim> callback) {
+    /** Newest claim on {@code reportId} that {@code uid} takes part in (owner or finder). */
+    public ListenerRegistration listenClaimForReport(String reportId, String uid,
+                                                     RepositoryCallback<Claim> callback) {
         return db.collection(Constants.COLLECTION_CLAIMS)
-                .whereEqualTo("reportId", reportId)
+                .where(Filter.and(
+                        Filter.equalTo("reportId", reportId),
+                        Filter.or(
+                                Filter.equalTo("ownerId", uid),
+                                Filter.equalTo("finderId", uid))))
                 .addSnapshotListener((snapshot, error) -> {
                     if (error != null) {
                         callback.onError(error.getMessage());
@@ -109,9 +129,11 @@ public class ClaimRepository {
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
-    public void completeHandoverByReport(String reportId, RepositoryCallback<Void> callback) {
+    /** Called by the finder: only claims where they are the finder are visible to them. */
+    public void completeHandoverByReport(String reportId, String finderUid, RepositoryCallback<Void> callback) {
         db.collection(Constants.COLLECTION_CLAIMS)
                 .whereEqualTo("reportId", reportId)
+                .whereEqualTo("finderId", finderUid)
                 .get()
                 .addOnSuccessListener(snapshot -> {
                     if (snapshot == null || snapshot.isEmpty()) {

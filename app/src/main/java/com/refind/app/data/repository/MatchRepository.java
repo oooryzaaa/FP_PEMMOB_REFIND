@@ -1,6 +1,7 @@
 package com.refind.app.data.repository;
 
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Filter;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.refind.app.data.model.MatchCandidate;
@@ -42,14 +43,20 @@ public class MatchRepository {
     }
 
     /**
-     * Listens for the best non-rejected match involving {@code reportId}. Uses a single-field
-     * equality query so no composite Firestore index is required.
+     * Listens for the best non-rejected match involving {@code reportId} that {@code uid} takes
+     * part in (as owner or finder). The participant filter is required by Firestore rules: a
+     * query that could return someone else's match is refused as a whole. Equality-only
+     * disjunctions are served by single-field indexes, so no composite index is needed.
      */
-    public ListenerRegistration listenBestMatchForReport(String reportId, String reportType,
+    public ListenerRegistration listenBestMatchForReport(String reportId, String reportType, String uid,
                                                          RepositoryCallback<MatchCandidate> callback) {
         String field = Report.TYPE_LOST.equals(reportType) ? "lostReportId" : "foundReportId";
         return db.collection(Constants.COLLECTION_MATCHES)
-                .whereEqualTo(field, reportId)
+                .where(Filter.and(
+                        Filter.equalTo(field, reportId),
+                        Filter.or(
+                                Filter.equalTo("ownerId", uid),
+                                Filter.equalTo("finderId", uid))))
                 .addSnapshotListener((snapshot, error) -> {
                     if (error != null) {
                         callback.onError(error.getMessage());

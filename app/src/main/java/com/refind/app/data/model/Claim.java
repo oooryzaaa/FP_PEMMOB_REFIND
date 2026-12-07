@@ -13,6 +13,8 @@ public class Claim {
     private String ownerId;
     private String finderId;
     private int attempts;
+    /** Claimant's answer, normalized; checked by Firestore rules against the private answer. */
+    private String answer;
     private String status;
     private boolean ownerFingerprintVerified;
     private boolean finderFingerprintVerified;
@@ -67,6 +69,14 @@ public class Claim {
 
     public void setAttempts(int attempts) {
         this.attempts = attempts;
+    }
+
+    public String getAnswer() {
+        return answer;
+    }
+
+    public void setAnswer(String answer) {
+        this.answer = answer;
     }
 
     public String getStatus() {

@@ -9,9 +9,12 @@ import com.refind.app.data.model.Claim;
 import com.refind.app.data.model.Report;
 import com.refind.app.data.repository.ClaimRepository;
 import com.refind.app.data.repository.ReportRepository;
+import com.refind.app.util.AnswerNormalizer;
 import com.refind.app.util.RepositoryCallback;
 
 public class ClaimViewModel extends ViewModel {
+
+    public static final int MAX_ATTEMPTS = 3;
 
     private final ClaimRepository claimRepository = new ClaimRepository();
     private final ReportRepository reportRepository = new ReportRepository();
@@ -20,6 +23,9 @@ public class ClaimViewModel extends ViewModel {
     private final MutableLiveData<Boolean> claimCreated = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> approved = new MutableLiveData<>(false);
     private final MutableLiveData<String> error = new MutableLiveData<>();
+    /** Wrong answers so far. Survives rotation; still client-side only (see issue #21). */
+    private final MutableLiveData<Integer> attempts = new MutableLiveData<>(0);
+    private final MutableLiveData<Boolean> submitting = new MutableLiveData<>(false);
 
     private Claim currentClaim;
 
@@ -39,6 +45,14 @@ public class ClaimViewModel extends ViewModel {
         return error;
     }
 
+    public LiveData<Integer> getAttempts() {
+        return attempts;
+    }
+
+    public LiveData<Boolean> getSubmitting() {
+        return submitting;
+    }
+
     public void loadReport(String reportId) {
         reportRepository.getReport(reportId, new RepositoryCallback<Report>() {
             @Override
@@ -53,8 +67,17 @@ public class ClaimViewModel extends ViewModel {
         });
     }
 
-    public void createClaim(Report report, String matchId, int attempts) {
-        if (report == null) {
+    /**
+     * Creates the claim with the claimant's answer. The client never sees the expected answer:
+     * Firestore rules compare it with reports/{id}/private/verification and refuse a wrong one,
+     * which is counted as a failed attempt.
+     */
+    public void submitClaim(Report report, String matchId, String rawAnswer) {
+        if (report == null || Boolean.TRUE.equals(submitting.getValue())) {
+            return;
+        }
+        int used = attempts.getValue() == null ? 0 : attempts.getValue();
+        if (used >= MAX_ATTEMPTS) {
             return;
         }
         String ownerId = FirebaseAuth.getInstance().getCurrentUser() != null
@@ -66,19 +89,27 @@ public class ClaimViewModel extends ViewModel {
         claim.setReportId(report.getId());
         claim.setOwnerId(ownerId);
         claim.setFinderId(report.getReporterId());
-        claim.setAttempts(attempts);
+        claim.setAttempts(used);
+        claim.setAnswer(AnswerNormalizer.normalize(rawAnswer));
         claim.setStatus(Claim.STATUS_PENDING);
 
+        submitting.setValue(true);
         claimRepository.createClaim(claim, new RepositoryCallback<Claim>() {
             @Override
             public void onSuccess(Claim data) {
                 currentClaim = data;
+                submitting.postValue(false);
                 claimCreated.postValue(true);
             }
 
             @Override
             public void onError(String message) {
-                error.postValue(message);
+                if (ClaimRepository.ERROR_WRONG_ANSWER.equals(message)) {
+                    attempts.postValue(used + 1);
+                } else {
+                    error.postValue(message);
+                }
+                submitting.postValue(false);
             }
         });
     }
