@@ -452,6 +452,11 @@ com.refind.app
    report hilang pasangannya `CLAIMED`, match `ACCEPTED` → penemu konfirmasi fingerprint → kedua
    report `RETURNED`, claim `COMPLETED`. Laporan `CLAIMED`/`RETURNED` keluar dari daftar aktif dan
    tetap terlihat di Profil → Laporan saya.
+4a. **Kandidat cocok** (`MatchDetailActivity`): notifikasi match, kartu kandidat Dashboard, dan
+   "Lihat kandidat" di detail laporan membuka satu layar yang sama untuk pemilik dan penemu (skor,
+   alasan, dua laporan berdampingan, peta dua pin). Pemilik: "Bukan milikku" / "Ini barangku";
+   penemu: "Bukan barang yang sama", lalu "Konfirmasi serah terima" setelah klaim disetujui.
+   Matching juga mempertimbangkan laporan `MATCHED`, dan kedua laporan ditandai `MATCHED`.
 4b. **Cabut laporan**: pelapor menekan "Cabut laporan" → report `CLOSED` (keluar dari daftar &
    matching) dan match `NEW` miliknya ditandai `REJECTED`.
 5. **Notifikasi**: dokumen `notifications` realtime → unread dot pada bottom nav → daftar

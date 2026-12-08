@@ -17,6 +17,8 @@ public final class Constants {
     public static final String EXTRA_MATCH_ID = "extra_match_id";
     /** Report that opened this detail screen, so "Buka" on it goes back instead of looping. */
     public static final String EXTRA_PARENT_REPORT_ID = "extra_parent_report_id";
+    /** Set when a report detail is opened from Kandidat cocok, so its match link goes back. */
+    public static final String EXTRA_FROM_MATCH = "extra_from_match";
     public static final String EXTRA_ITEM_ID = "extra_item_id";
     public static final String EXTRA_NFC_TAG_ID = "extra_nfc_tag_id";
     public static final String EXTRA_NFC_SCAN_ONLY = "extra_nfc_scan_only";

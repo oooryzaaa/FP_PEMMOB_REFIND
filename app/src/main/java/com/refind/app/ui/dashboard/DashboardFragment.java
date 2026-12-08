@@ -109,12 +109,12 @@ public class DashboardFragment extends Fragment {
     /** Opens the candidate (found report) itself; it has the claim button. */
     private void openLatestCandidate() {
         MatchCandidate match = viewModel.getLatestMatch().getValue();
-        if (match == null || match.getFoundReportId() == null || match.getFoundReportId().isEmpty()) {
+        if (match == null || match.getId() == null || match.getId().isEmpty()) {
             ((MainActivity) requireActivity()).selectTab(R.id.nav_reports);
             return;
         }
-        Intent intent = new Intent(requireContext(), ReportDetailActivity.class);
-        intent.putExtra(Constants.EXTRA_REPORT_ID, match.getFoundReportId());
+        Intent intent = new Intent(requireContext(), com.refind.app.ui.report.MatchDetailActivity.class);
+        intent.putExtra(Constants.EXTRA_MATCH_ID, match.getId());
         startActivity(intent);
     }
 

@@ -109,9 +109,11 @@ public class ReportRepository {
     private void runMatching(Report report) {
         String oppositeType = Report.TYPE_LOST.equals(report.getType()) ? Report.TYPE_FOUND : Report.TYPE_LOST;
         db.collection(Constants.COLLECTION_REPORTS)
-                .whereEqualTo("type", oppositeType)
-                .whereEqualTo("status", Report.STATUS_ACTIVE)
-                .limit(50)
+                // Open reports only, MATCHED included: a lost report that already has one
+                // candidate must still meet a better found report posted later. The type is
+                // filtered on the client so only the single-field status index is needed.
+                .whereIn("status", java.util.Arrays.asList(Report.STATUS_ACTIVE, Report.STATUS_MATCHED))
+                .limit(100)
                 .get()
                 .addOnSuccessListener(snapshot -> {
                     List<Report> candidates = new ArrayList<>();
@@ -122,6 +124,9 @@ public class ReportRepository {
                         }
                         if (candidate.getId() == null) {
                             candidate.setId(document.getId());
+                        }
+                        if (!oppositeType.equals(candidate.getType())) {
+                            continue;
                         }
                         if (report.getReporterId() != null && report.getReporterId().equals(candidate.getReporterId())) {
                             continue;
@@ -169,8 +174,13 @@ public class ReportRepository {
         match.setId(reference.getId());
         reference.set(match);
 
+        // Both sides now have a candidate, so both show "Ada kandidat".
         db.collection(Constants.COLLECTION_REPORTS).document(newest.getId())
                 .update("status", Report.STATUS_MATCHED);
+        if (Report.STATUS_ACTIVE.equals(candidate.getStatus())) {
+            db.collection(Constants.COLLECTION_REPORTS).document(candidate.getId())
+                    .update("status", Report.STATUS_MATCHED);
+        }
 
         int percent = (int) Math.round(score * 100);
         notificationRepository.push(

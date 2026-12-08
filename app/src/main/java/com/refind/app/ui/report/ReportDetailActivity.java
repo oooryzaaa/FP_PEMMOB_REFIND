@@ -52,6 +52,8 @@ public class ReportDetailActivity extends AppCompatActivity {
     private String loadedCounterpartId;
     /** Report whose "Lihat laporan" opened this screen; opening it again just goes back. */
     private String parentReportId;
+    /** True when Kandidat cocok opened this screen; its match link then just goes back. */
+    private boolean fromMatch;
     /** Found report the glossy "Ini barangku" claims, or null when claiming is not possible. */
     private String claimTargetId;
     private MapView mapView;
@@ -64,6 +66,7 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         reportId = getIntent().getStringExtra(Constants.EXTRA_REPORT_ID);
         parentReportId = getIntent().getStringExtra(Constants.EXTRA_PARENT_REPORT_ID);
+        fromMatch = getIntent().getBooleanExtra(Constants.EXTRA_FROM_MATCH, false);
         if (reportId == null || reportId.isEmpty()) {
             finish();
             return;
@@ -373,13 +376,14 @@ public class ReportDetailActivity extends AppCompatActivity {
         if (targetId == null || targetId.isEmpty() || targetId.equals(reportId)) {
             return;
         }
-        if (targetId.equals(parentReportId)) {
-            // We came from that report: go back instead of stacking lost -> found -> lost -> ...
+        if (fromMatch || targetId.equals(parentReportId)) {
+            // Opened from Kandidat cocok (or from that report): go back instead of stacking
+            // detail -> candidate -> detail -> ... screens.
             finish();
             return;
         }
-        Intent intent = new Intent(this, ReportDetailActivity.class);
-        intent.putExtra(Constants.EXTRA_REPORT_ID, targetId);
+        Intent intent = new Intent(this, MatchDetailActivity.class);
+        intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
         intent.putExtra(Constants.EXTRA_PARENT_REPORT_ID, reportId);
         startActivity(intent);
     }

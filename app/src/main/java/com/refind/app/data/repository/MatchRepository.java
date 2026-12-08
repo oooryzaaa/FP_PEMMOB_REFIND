@@ -87,6 +87,24 @@ public class MatchRepository {
                 });
     }
 
+    /** Live view of one match document (null when it does not exist or cannot be read). */
+    public ListenerRegistration listenMatch(String matchId, RepositoryCallback<MatchCandidate> callback) {
+        return db.collection(Constants.COLLECTION_MATCHES).document(matchId)
+                .addSnapshotListener((snapshot, error) -> {
+                    if (error != null) {
+                        callback.onError(error.getMessage());
+                        return;
+                    }
+                    MatchCandidate match = snapshot != null && snapshot.exists()
+                            ? snapshot.toObject(MatchCandidate.class)
+                            : null;
+                    if (match != null && match.getId() == null) {
+                        match.setId(snapshot.getId());
+                    }
+                    callback.onSuccess(match);
+                });
+    }
+
     public void updateStatus(String matchId, String status, RepositoryCallback<Void> callback) {
         db.collection(Constants.COLLECTION_MATCHES).document(matchId)
                 .update("status", status)

@@ -85,7 +85,12 @@ public class NotificationsFragment extends Fragment {
                 || AppNotification.TYPE_CLAIM.equals(type)
                 || AppNotification.TYPE_HANDOVER.equals(type);
         if (hasReport && notification.getRefId() != null && !notification.getRefId().isEmpty()) {
-            Intent intent = new Intent(requireContext(), ReportDetailActivity.class);
+            // Match alerts open "Kandidat cocok" (both reports side by side) for owner and finder
+            // alike; it falls back to the report detail when the alert has no match (NFC scan).
+            Class<?> target = AppNotification.TYPE_MATCH.equals(type)
+                    ? com.refind.app.ui.report.MatchDetailActivity.class
+                    : ReportDetailActivity.class;
+            Intent intent = new Intent(requireContext(), target);
             intent.putExtra(Constants.EXTRA_REPORT_ID, notification.getRefId());
             startActivity(intent);
         }
