@@ -85,6 +85,8 @@ public class ReportDetailActivity extends AppCompatActivity {
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
         binding.btnNotMine.setOnClickListener(v -> rejectCurrentMatch());
         binding.btnOpenCounterpart.setOnClickListener(v -> openCounterpartReport());
+        binding.btnReportFound.setOnClickListener(v -> reportFoundFromLost());
+        binding.btnWithdraw.setOnClickListener(v -> confirmWithdraw());
 
         registration = reportRepository.listenReport(reportId, new RepositoryCallback<Report>() {
             @Override
@@ -106,6 +108,7 @@ public class ReportDetailActivity extends AppCompatActivity {
     private void render(Report report) {
         binding.tvName.setText(report.getItemName());
         UiUtils.applyReportBadge(binding.tvBadge, report.getType());
+        UiUtils.applyStatusChip(binding.tvStatus, report.getStatus());
         binding.tvMeta.setText(UiUtils.reportMeta(report));
         binding.tvDescription.setText(report.getDescription());
         if (report.getAddress() != null && !report.getAddress().trim().isEmpty()) {
@@ -125,21 +128,36 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         boolean mine = isMine(report);
         boolean found = Report.TYPE_FOUND.equals(report.getType());
-        boolean returned = Report.STATUS_RETURNED.equals(report.getStatus());
+        boolean withdrawable = Report.canWithdraw(report.getStatus());
 
-        boolean canClaim = !mine && found && !returned
-                && (report.getStatus() == null || Report.STATUS_ACTIVE.equals(report.getStatus())
-                || Report.STATUS_MATCHED.equals(report.getStatus()));
+        boolean canClaim = !mine && found && withdrawable;
         binding.btnClaim.setVisibility(canClaim ? View.VISIBLE : View.GONE);
         binding.btnNotMine.setVisibility(canClaim ? View.VISIBLE : View.GONE);
 
         boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
         binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
+        binding.layoutClaimActions.setVisibility(canClaim || canHandover ? View.VISIBLE : View.GONE);
+
+        boolean canReportFound = !mine && Report.TYPE_LOST.equals(report.getType())
+                && Report.STATUS_ACTIVE.equals(report.getStatus());
+        binding.btnReportFound.setVisibility(canReportFound ? View.VISIBLE : View.GONE);
+        binding.btnWithdraw.setVisibility(mine && withdrawable ? View.VISIBLE : View.GONE);
 
         updateMap();
     }
 
     private void ensureMatchListener(Report report) {
+        if (Report.STATUS_CANCELLED.equals(report.getStatus())) {
+            if (matchRegistration != null) {
+                matchRegistration.remove();
+                matchRegistration = null;
+            }
+            matchListenerType = null;
+            currentMatch = null;
+            counterpartReport = null;
+            loadedCounterpartId = null;
+            return;
+        }
         String type = report.getType();
         if (type == null || type.equals(matchListenerType)) {
             return;
@@ -206,6 +224,10 @@ public class ReportDetailActivity extends AppCompatActivity {
 
     private void renderMatchCard() {
         if (binding == null || currentReport == null) {
+            return;
+        }
+        if (Report.STATUS_CANCELLED.equals(currentReport.getStatus())) {
+            binding.cardMatch.setVisibility(View.GONE);
             return;
         }
         boolean statusMatched = Report.STATUS_MATCHED.equals(currentReport.getStatus())
@@ -287,6 +309,57 @@ public class ReportDetailActivity extends AppCompatActivity {
         Intent intent = new Intent(this, ReportDetailActivity.class);
         intent.putExtra(Constants.EXTRA_REPORT_ID, targetId);
         startActivity(intent);
+    }
+
+    private void reportFoundFromLost() {
+        if (currentReport == null || !Report.TYPE_LOST.equals(currentReport.getType())
+                || !Report.STATUS_ACTIVE.equals(currentReport.getStatus()) || isMine(currentReport)) {
+            return;
+        }
+        Intent intent = new Intent(this, ReportFormActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_TYPE, Report.TYPE_FOUND);
+        intent.putExtra(Constants.EXTRA_PREFILL_ITEM_NAME, currentReport.getItemName());
+        intent.putExtra(Constants.EXTRA_PREFILL_CATEGORY, currentReport.getCategory());
+        intent.putExtra(Constants.EXTRA_PREFILL_COLOR, currentReport.getColor());
+        intent.putExtra(Constants.EXTRA_SOURCE_REPORT_NAME, currentReport.getItemName());
+        intent.putExtra(Constants.EXTRA_SOURCE_LOST_REPORT_ID, currentReport.getId());
+        startActivity(intent);
+    }
+
+    private void confirmWithdraw() {
+        if (currentReport == null || !isMine(currentReport)
+                || !Report.canWithdraw(currentReport.getStatus())) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.withdraw_report_title)
+                .setMessage(R.string.withdraw_report_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.withdraw_report, (dialog, which) -> withdrawReport())
+                .show();
+    }
+
+    private void withdrawReport() {
+        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || currentReport == null) {
+            return;
+        }
+        binding.btnWithdraw.setEnabled(false);
+        reportRepository.withdrawReport(reportId, user.getUid(), new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                Toast.makeText(ReportDetailActivity.this,
+                        R.string.withdraw_report_success, Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                binding.btnWithdraw.setEnabled(true);
+                Toast.makeText(ReportDetailActivity.this,
+                        message == null ? getString(R.string.withdraw_report_failed) : message,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void rejectCurrentMatch() {

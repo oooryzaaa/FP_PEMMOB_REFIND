@@ -168,6 +168,11 @@
                 android:text="@string/badge_lost" />
 
             <TextView
+                android:id="@+id/tvStatus"
+                style="@style/Widget.ReFind.StatusChip"
+                android:layout_marginTop="8dp" />
+
+            <TextView
                 android:id="@+id/tvMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -245,35 +250,58 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/background"
-        android:baselineAligned="false"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:paddingHorizontal="@dimen/screen_margin"
         android:paddingTop="12dp"
         android:paddingBottom="16dp">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnNotMine"
-            style="@style/Widget.ReFind.Button.Secondary"
-            android:layout_width="0dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:text="@string/not_mine"
+            android:id="@+id/btnReportFound"
+            style="@style/Widget.ReFind.Button.Primary"
+            android:layout_width="match_parent"
+            android:text="@string/report_found_from_lost"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClaim"
-            style="@style/Widget.ReFind.Button.Primary"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:text="@string/this_is_mine" />
+            android:id="@+id/btnWithdraw"
+            style="@style/Widget.ReFind.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_marginBottom="8dp"
+            android:text="@string/withdraw_report"
+            android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHandover"
-            style="@style/Widget.ReFind.Button.Primary"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:text="@string/confirm_handover"
-            android:visibility="gone"
-            app:icon="@drawable/ic_fingerprint" />
+        <LinearLayout
+            android:id="@+id/layoutClaimActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNotMine"
+                style="@style/Widget.ReFind.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/not_mine"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClaim"
+                style="@style/Widget.ReFind.Button.Primary"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/this_is_mine"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHandover"
+                style="@style/Widget.ReFind.Button.Primary"
+                android:layout_width="match_parent"
+                android:text="@string/confirm_handover"
+                android:visibility="gone"
+                app:icon="@drawable/ic_fingerprint" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

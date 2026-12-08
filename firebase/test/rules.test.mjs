@@ -138,12 +138,43 @@ describe('16 required cases', () => {
     await assertFails(setDoc(doc(db(A), 'reports/new2'), report('new2', { reporterId: B })));
   });
 
+  it('finder can link a found report to another user’s active or matched lost report', async () => {
+    await assertSucceeds(setDoc(doc(db(B), 'reports/newFoundFromLost'), report('newFoundFromLost', {
+      type: 'FOUND',
+      reporterId: B,
+      sourceLostReportId: 'lostA',
+    })));
+  });
+
+  it('finder cannot link a found report to their own lost report', async () => {
+    await assertFails(setDoc(doc(db(A), 'reports/newFoundFromOwnLost'), report('newFoundFromOwnLost', {
+      type: 'FOUND',
+      reporterId: A,
+      sourceLostReportId: 'lostA',
+    })));
+  });
+
   it("#3 B changes itemName of A's report", async () => {
     await assertFails(updateDoc(doc(db(B), 'reports/lostA'), { itemName: 'Diganti' }));
   });
 
   it("#4 B changes only the status of A's report to CLAIMED", async () => {
     await assertSucceeds(updateDoc(doc(db(B), 'reports/lostA'), { status: 'CLAIMED' }));
+  });
+
+  it('reporter can withdraw their own matched report', async () => {
+    await assertSucceeds(updateDoc(doc(db(A), 'reports/lostA'), { status: 'CANCELLED' }));
+  });
+
+  it('another user cannot withdraw the reporter’s report', async () => {
+    await assertFails(updateDoc(doc(db(B), 'reports/lostA'), { status: 'CANCELLED' }));
+  });
+
+  it('reporter cannot withdraw a returned report', async () => {
+    await seed((s) => setDoc(doc(s, 'reports/returnedA'), report('returnedA', {
+      status: 'RETURNED',
+    })));
+    await assertFails(updateDoc(doc(db(A), 'reports/returnedA'), { status: 'CANCELLED' }));
   });
 
   it("#5 non-reporter reads the private verification of someone else's report", async () => {
@@ -163,6 +194,11 @@ describe('16 required cases', () => {
 
   it("#7 A claims B's found report with the right answer", async () => {
     await assertSucceeds(setDoc(doc(db(A), 'claims/claim1'), claim()));
+  });
+
+  it('claim cannot be created after the found report is withdrawn', async () => {
+    await seed((s) => updateDoc(doc(s, 'reports/foundB'), { status: 'CANCELLED' }));
+    await assertFails(setDoc(doc(db(A), 'claims/claim1'), claim()));
   });
 
   it('#8 A claims with a wrong answer', async () => {
