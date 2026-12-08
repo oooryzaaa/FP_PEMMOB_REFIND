@@ -8,6 +8,8 @@ public final class Constants {
     public static final String COLLECTION_MATCHES = "matches";
     public static final String COLLECTION_CLAIMS = "claims";
     public static final String COLLECTION_NOTIFICATIONS = "notifications";
+    /** Wrong claim answers per claimant and found report: {reportId}_{uid} -> count. */
+    public static final String COLLECTION_CLAIM_ATTEMPTS = "claimAttempts";
     /** Subcollection under reports/{id} that only the reporter can read. */
     public static final String SUBCOLLECTION_PRIVATE = "private";
     public static final String DOC_VERIFICATION = "verification";

@@ -89,6 +89,7 @@ Aturan penting:
 | `reports/{id}/private` | Subkoleksi khusus pelapor; dok `verification` berisi jawaban verifikasi | `verification` |
 | `matches` | Kandidat kecocokan Lost ↔ Found | auto ID |
 | `claims` | Klaim & verifikasi serah terima | auto ID |
+| `claimAttempts` | Jumlah jawaban verifikasi salah per pengklaim | `{reportId}_{uid}` |
 | `notifications` | Notifikasi in-app per pengguna | auto ID |
 
 ### 2.2 ERD Logis
@@ -255,6 +256,18 @@ erDiagram
 | `finderFingerprintVerified` | boolean | penemu sudah verifikasi |
 | `createdAt` | number | epoch millis |
 
+#### `claimAttempts/{reportId}_{uid}`
+
+| field | tipe | keterangan |
+|---|---|---|
+| `reportId` | string | laporan temuan yang diklaim |
+| `ownerId` | string | uid pengklaim (pemilik dokumen) |
+| `count` | number | jawaban salah, naik 1 per percobaan; klaim ditolak rules jika `>= 3` |
+| `updatedAt` | number | epoch ms |
+
+Jawaban salah tidak membuat dokumen `claims` (ditolak rules), jadi batas 3 percobaan disimpan
+di sini (plus salinan lokal SharedPreferences) agar tidak reset saat layar klaim dibuka ulang.
+
 #### `notifications/{notificationId}`
 
 | Field | Tipe | Keterangan |
@@ -306,7 +319,8 @@ Sumber: [`firebase/firestore.rules`](../firebase/firestore.rules). Diuji otomati
 | `reports` | semua user login | pelapor: bebas (tipe tetap); pihak lain: hanya `status` → `MATCHED`/`CLAIMED`/`RETURNED`; `verificationAnswer` tidak boleh ditulis |
 | `reports/{id}/private` | hanya pelapor | hanya pelapor (boleh dalam batch yang sama dengan create report) |
 | `matches` | hanya `ownerId`/`finderId` | create oleh salah satu pihak, status `NEW`; update hanya `status` oleh peserta |
-| `claims` | hanya `ownerId`/`finderId` | create oleh pengklaim, `PENDING`, `finderId` = pelapor report, `answer` cocok; transisi status dikunci per peran |
+| `claims` | hanya `ownerId`/`finderId` | create oleh pengklaim, `PENDING`, `finderId` = pelapor report, `answer` cocok, `claimAttempts.count < 3`; transisi status dikunci per peran |
+| `claimAttempts` | hanya `ownerId` | create `count == 1` dengan id `{reportId}_{uid}`; update hanya `count + 1`; tidak bisa dihapus |
 | `notifications` | hanya penerima | create oleh siapa saja (`read == false`); update hanya `read` oleh penerima |
 
 Query ke `matches`/`claims` **wajib** memfilter uid peserta, karena Firestore menolak seluruh

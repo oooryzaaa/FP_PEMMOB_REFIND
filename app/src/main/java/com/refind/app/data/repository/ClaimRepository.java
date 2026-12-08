@@ -45,6 +45,40 @@ public class ClaimRepository {
                 });
     }
 
+    /** Document id of the failed-answer counter for one claimant on one found report. */
+    public static String attemptsDocId(String reportId, String uid) {
+        return reportId + "_" + uid;
+    }
+
+    /**
+     * Wrong verification answers already used by {@code uid} on {@code reportId}. A wrong answer
+     * creates no claim (rules refuse it), so the count lives in its own document; otherwise
+     * leaving and reopening the claim screen would hand out three fresh attempts.
+     * Reports 0 when the document is missing or cannot be read.
+     */
+    public void getFailedAttempts(String reportId, String uid, RepositoryCallback<Integer> callback) {
+        db.collection(Constants.COLLECTION_CLAIM_ATTEMPTS).document(attemptsDocId(reportId, uid))
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    Long count = snapshot.exists() ? snapshot.getLong("count") : null;
+                    callback.onSuccess(count == null ? 0 : count.intValue());
+                })
+                .addOnFailureListener(e -> callback.onSuccess(0));
+    }
+
+    /** Stores the new wrong-answer count (rules only let it grow by one). */
+    public void recordFailedAttempt(String reportId, String uid, int count) {
+        java.util.Map<String, Object> data = new java.util.HashMap<>();
+        data.put("reportId", reportId);
+        data.put("ownerId", uid);
+        data.put("count", count);
+        data.put("updatedAt", System.currentTimeMillis());
+        db.collection(Constants.COLLECTION_CLAIM_ATTEMPTS).document(attemptsDocId(reportId, uid))
+                .set(data)
+                .addOnFailureListener(e -> android.util.Log.w("ClaimRepository",
+                        "Could not store failed claim attempt: " + e.getMessage()));
+    }
+
     /** Newest claim on {@code reportId} that {@code uid} takes part in (owner or finder). */
     public ListenerRegistration listenClaimForReport(String reportId, String uid,
                                                      RepositoryCallback<Claim> callback) {

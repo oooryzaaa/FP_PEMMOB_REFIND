@@ -17,3 +17,6 @@ local.properties
 /exports/document.html
 /exports/diagrams/
 /app/google-services.json
+
+# Git Bash crash dumps
+*.stackdump

@@ -67,6 +67,9 @@ public class MatchDetailActivity extends AppCompatActivity {
     private String listenedLostId;
     private String listenedFoundId;
     private boolean resolvedOnce;
+    /** Wrong claim answers this user already used on the found report (owner only). */
+    private int failedAttempts;
+    private String attemptsLoadedFor;
     private MapView mapView;
 
     @Override
@@ -168,9 +171,30 @@ public class MatchDetailActivity extends AppCompatActivity {
         }
         resolvedOnce = true;
         match = data;
+        loadFailedAttempts(data.getFoundReportId());
         listenLost(data.getLostReportId());
         listenFound(data.getFoundReportId());
         render();
+    }
+
+    private void loadFailedAttempts(String foundReportId) {
+        if (isEmpty(foundReportId) || foundReportId.equals(attemptsLoadedFor)) {
+            return;
+        }
+        attemptsLoadedFor = foundReportId;
+        int local = com.refind.app.ui.claim.ClaimViewModel.localFailedAttempts(this, foundReportId, uid);
+        failedAttempts = local;
+        claimRepository.getFailedAttempts(foundReportId, uid, new RepositoryCallback<Integer>() {
+            @Override
+            public void onSuccess(Integer remote) {
+                failedAttempts = Math.max(local, remote == null ? 0 : remote);
+                render();
+            }
+
+            @Override
+            public void onError(String message) {
+            }
+        });
     }
 
     private void listenLost(String id) {
@@ -299,6 +323,11 @@ public class MatchDetailActivity extends AppCompatActivity {
                 binding.btnPrimary.setIconResource(R.drawable.ic_fingerprint);
                 binding.btnPrimary.setOnClickListener(v -> confirmHandover());
             }
+        } else if (owner && failedAttempts >= com.refind.app.ui.claim.ClaimViewModel.MAX_ATTEMPTS) {
+            // Out of verification attempts: no way to claim, only to dismiss the candidate.
+            note = R.string.claim_rejected;
+            showSecondary = true;
+            binding.btnSecondary.setText(R.string.not_mine);
         } else if (owner) {
             note = R.string.match_note_owner;
             showSecondary = true;
@@ -319,7 +348,8 @@ public class MatchDetailActivity extends AppCompatActivity {
         // Clock while someone still has to act, check once the pair is settled.
         boolean settled = note == R.string.match_note_returned
                 || note == R.string.match_note_closed
-                || note == R.string.match_note_rejected;
+                || note == R.string.match_note_rejected
+                || note == R.string.claim_rejected;
         binding.tvNote.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 settled ? R.drawable.ic_check : R.drawable.ic_clock, 0, 0, 0);
         androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(binding.tvNote,
@@ -501,6 +531,12 @@ public class MatchDetailActivity extends AppCompatActivity {
         super.onResume();
         if (mapView != null) {
             mapView.onResume();
+        }
+        if (match != null) {
+            // Back from the claim screen: the attempts may have run out meanwhile.
+            attemptsLoadedFor = null;
+            loadFailedAttempts(match.getFoundReportId());
+            render();
         }
     }
 

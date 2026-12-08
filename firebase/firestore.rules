@@ -65,10 +65,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Wrong verification answers per claimant and found report ({reportId}_{uid}). A wrong
+    // answer creates no claim, so this is what keeps the 3-attempt limit across sessions.
+    match /claimAttempts/{attemptId} {
+      allow read: if signedIn() && resource.data.ownerId == uid();
+      allow create: if signedIn()
+        && attemptId == request.resource.data.reportId + '_' + uid()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.count == 1;
+      allow update: if signedIn()
+        && resource.data.ownerId == uid()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.reportId == resource.data.reportId
+        && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+
     match /claims/{claimId} {
       allow read: if signedIn() && isParticipant(resource.data);
       allow create: if signedIn()
         && request.resource.data.ownerId == uid()
+        && (!exists(/databases/$(database)/documents/claimAttempts/$(request.resource.data.reportId + '_' + uid()))
+          || get(/databases/$(database)/documents/claimAttempts/$(request.resource.data.reportId + '_' + uid())).data.count < 3)
         && request.resource.data.ownerId != request.resource.data.finderId
         && request.resource.data.status == 'PENDING'
         && request.resource.data.finderId ==
