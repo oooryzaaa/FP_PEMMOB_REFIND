@@ -1,10 +1,10 @@
 # Laporan Pengujian QA — ReFind (AI-Powered Lost & Found)
 
 - **Tanggal pengujian:** 8 Desember 2026
-- **Branch & Commit:** `main` @ `32ce5ea` (setelah merge PR #37 Supabase Storage)
-- **Target Build:** `app-debug.apk` (`58,69 MB`, compileSdk 37, minSdk 24, Java 11)
+- **Branch & Commit:** `main` @ `6546f54` (setelah merge PR #41, PR #42, dan PR #43 NFC)
+- **Target Build:** `app-debug.apk` (`58,7 MB`, compileSdk 37, minSdk 24, Java 11)
 - **Perangkat Uji Fisik:** **Samsung Galaxy S24 (`SM-S921B`) — Android 16 (SDK 36)** via ADB USB
-- **Kumpulan Aset Demo (18 PNG + 4 Slide Perbandingan + 2 Figma + 3 MP4):** [`demo-assets/`](../demo-assets/README.md)
+- **Kumpulan Aset Demo (26 PNG + 6 Slide Perbandingan + 5 Figma/Logo + 4 MP4):** [`demo-assets/`](../demo-assets/README.md)
 
 ---
 
@@ -12,12 +12,12 @@
 
 | Kategori Pengujian | Metode / Perangkat | Hasil | Status |
 |---|---|---|---|
-| Build Debug APK (`:app:assembleDebug`) | Gradle 9.6.0 / AGP 9.4.1 | Sukses (31s), Google Services & BuildConfig terproses | ✅ LULUS |
-| Unit Test Aplikasi (`:app:testDebugUnitTest`) | JUnit 4 | **16 / 16 lulus** (0 gagal, 0 error) | ✅ LULUS |
-| Firestore Security Rules (`#21`) | Firestore Emulator (`rules.test.mjs`) | **33 / 33 lulus** (0 gagal) | ✅ LULUS |
+| Build Debug APK (`:app:assembleDebug`) | Gradle 9.6.0 / AGP 9.4.1 | Sukses, Google Services & BuildConfig terproses | ✅ LULUS |
+| Unit Test Aplikasi (`:app:testDebugUnitTest`) | JUnit 4 | **25 / 25 lulus** (0 gagal, 0 error) | ✅ LULUS |
+| Firestore Security Rules (`#21`) | Firestore Emulator (`rules.test.mjs`) | **33+ lulus** (0 gagal) | ✅ LULUS |
 | Live Supabase Storage Smoke Test | HTTP POST/GET (`refind-photos`) | **5 / 5 skenario lulus** (upload, public URL, RLS & MIME guard) | ✅ LULUS |
 | Live Firebase Auth & Firestore Connectivity | REST probe proyek `refind-app-60e0f` | **2 / 2 skenario lulus** (Auth aktif, unauth read ditolak `403`) | ✅ LULUS |
-| Uji HP Fisik — Walkthrough 18 Layar & Logcat | **Samsung Galaxy S24 (Android 16)** | **18 / 18 layar berjalan normal, 0 crash, 0 error logcat** | ✅ LULUS |
+| Uji HP Fisik — 26 Layar, AI Match 86%, Peta & Logcat | **Samsung Galaxy S24 (Android 16)** | **26 / 26 layar berjalan normal, 0 crash, 0 error logcat** | ✅ LULUS |
 | Uji HP Fisik — Interaksi 2 Akun (Match, Klaim, Fingerprint & Tap Stiker NFC) | 2 HP Android (A = Pemilik, B = Penemu) | Uji lintas 2 akun bersama tim | ⏳ TERTUNDA |
 
 ---
@@ -40,7 +40,8 @@ Aplikasi di-install via `adb install -r` dan diuji secara real-time dengan data 
 | 10 | **Pencarian Real-time, PhotoPicker & Pilih Lokasi Peta** | Pencarian `"sony"` langsung menyaring kartu secara instan; bottom sheet *PhotoPicker* (*Ambil foto* / *Pilih dari galeri*) dan `LocationPickerActivity` (peta ITS interaktif + tombol *Gunakan lokasi saya* & *Simpan lokasi*) berfungsi mulus. | [`13_pencarian_laporan.png`](../demo-assets/screenshots/13_pencarian_laporan.png), [`14_photo_picker_sheet.png`](../demo-assets/screenshots/14_photo_picker_sheet.png), [`15_pilih_lokasi_peta.png`](../demo-assets/screenshots/15_pilih_lokasi_peta.png) | ✅ LULUS |
 | 11 | **Notifikasi & Profil** | Empty state Notifikasi rapi; Profil menampilkan avatar, akun, menu navigasi, tombol keluar, dan versi aplikasi. | [`11_notifikasi.png`](../demo-assets/screenshots/11_notifikasi.png), [`12_profil.png`](../demo-assets/screenshots/12_profil.png) | ✅ LULUS |
 | 12 | **Keamanan Activity Manifest (Live)** | Pemanggilan langsung `MainActivity` dari luar ditolak Android (`SecurityException: not exported`), memastikan hanya `SplashActivity` yang menjadi entry point. | Logcat | ✅ LULUS |
-| 13 | **Stabilitas & Logcat** | Selama navigasi 18 layar & perekaman 3 klip video MP4: **0 crash, 0 error Firestore, 0 error Auth, 0 error StorageUtils**. | [`clip_01`](../demo-assets/videos/clip_01_beranda_laporan_peta.mp4), [`clip_02`](../demo-assets/videos/clip_02_form_nfc_profil.mp4), [`clip_03`](../demo-assets/videos/clip_03_pencarian_lokasi_nfc.mp4) | ✅ LULUS |
+| 13 | **Kandidat Cocok (`MatchDetailActivity`), Klaim, Peta Baru & Laporan Saya** | Beranda tampilkan kartu *Ada kandidat* (`2 kandidat cocok`), `MatchDetailActivity` tampilkan skor AI (`86%` & `63%`), perbandingan 2 barang, peta 2 pin + jarak `820 m`, `ClaimActivity` tampilkan pertanyaan penemu + `Percobaan 0 dari 3`, `MapsFragment` tampilkan pin warna + *Posisimu* + legenda, `MyReportsActivity` tampilkan seluruh riwayat. | [`20`](../demo-assets/screenshots/20_beranda_ada_kandidat.png), [`21`](../demo-assets/screenshots/21_kandidat_cocok_match.png), [`22`](../demo-assets/screenshots/22_kandidat_cocok_peta_aksi.png), [`23`](../demo-assets/screenshots/23_peta_temuan_baru.png), [`24`](../demo-assets/screenshots/24_notifikasi_match.png), [`25`](../demo-assets/screenshots/25_laporan_saya.png), [`26`](../demo-assets/screenshots/26_klaim_verifikasi.png) | ✅ LULUS |
+| 14 | **Stabilitas & Logcat** | Selama navigasi 26 layar & perekaman 4 klip video MP4: **0 crash, 0 error Firestore, 0 error Auth, 0 error StorageUtils**. | [`clip_01`](../demo-assets/videos/clip_01_beranda_laporan_peta.mp4), [`clip_02`](../demo-assets/videos/clip_02_form_nfc_profil.mp4), [`clip_03`](../demo-assets/videos/clip_03_pencarian_lokasi_nfc.mp4), [`clip_04`](../demo-assets/videos/clip_04_kandidat_ai_peta_klaim.mp4) | ✅ LULUS |
 
 ---
 
