@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
+  <defs>
+    <linearGradient id="refindGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F25BB0"/>
+      <stop offset="0.55" stop-color="#D81B7A"/>
+      <stop offset="1" stop-color="#9E0F57"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 48 L28 16 L46 33 Q60 29 74 33 L92 16 L98 48 Q104 98 60 104 Q16 98 22 48 Z" fill="url(#refindGloss)"/>
+  <ellipse cx="48" cy="38" rx="20" ry="7" fill="#FFFFFF" opacity="0.4"/>
+  <line x1="86" y1="74" x2="106" y2="94" stroke="#F7EEF8" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="43" cy="62" r="15" fill="#170E1A" stroke="#F7EEF8" stroke-width="5"/>
+  <circle cx="77" cy="62" r="15" fill="#170E1A" stroke="#F7EEF8" stroke-width="5"/>
+  <circle cx="47" cy="66" r="5.5" fill="#F7EEF8"/>
+  <circle cx="81" cy="66" r="5.5" fill="#F7EEF8"/>
+  <path d="M56.5 80 L63.5 80 L60 86 Z" fill="#FCD34D"/>
+</svg>
