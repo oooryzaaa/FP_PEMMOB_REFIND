@@ -34,12 +34,15 @@ Format: `1080×2340`, 8 Mbps, durasi ~18 detik per klip (klik file → klik **Do
 
 ---
 
-## 3. Aset Utama Figma (`figma/`)
+## 3. Logo & Aset Utama Figma (`figma/`)
 
-| File | Resolusi | Kegunaan di PPT |
+| File | Resolusi / Format | Kegunaan di PPT & Video |
 |---|---|---|
-| [`gsm-design-system.png`](figma/gsm-design-system.png) | `1600×2240` | Slide **Design System (GSM)** — palet Dark Magenta, tipografi Nunito, komponen tombol/chip/input |
-| [`user-flow.png`](figma/user-flow.png) | Full board | Slide **Arsitektur & User Flow End-to-End** |
+| [`refind-logo-transparent.png`](figma/refind-logo-transparent.png) | `1024×1024` PNG transparan | Logo ReFind bebas latar — cocok ditempel di slide PPT, Canva, atau watermark video |
+| [`refind-logo-icon.png`](figma/refind-logo-icon.png) | `1024×1024` PNG rounded icon | Ikon aplikasi ReFind latar Dark Magenta — cocok untuk cover PPT & thumbnail video |
+| [`refind-logo.svg`](figma/refind-logo.svg) | Vektor SVG | Versi vektor asli untuk skala bebas |
+| [`gsm-design-system.png`](figma/gsm-design-system.png) | `1600×2240` PNG | Slide **Design System (GSM)** — palet Dark Magenta, tipografi Nunito, komponen tombol/chip/input |
+| [`user-flow.png`](figma/user-flow.png) | Full board PNG | Slide **Arsitektur & User Flow End-to-End** |
 
 *(Seluruh 20 layar desain Figma satuan lainnya juga tersedia di [`docs/figma/`](../docs/figma/).)*
 
