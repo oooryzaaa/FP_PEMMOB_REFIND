@@ -874,10 +874,10 @@
       l: ['Prompt "Barang punya stiker NFC?" → langsung buka Scan NFC', 'Foto barang temuan (Kamera / Galeri)', 'Kartu pertanyaan & jawaban verifikasi rahasia untuk melindungi pemilik asli']
     },
     detail: {
-      badge: 'FIGMA · DETAIL-KANDIDAT.PNG',
-      t: 'Detail Kandidat Kecocokan',
-      d: 'Mengikuti docs/figma/detail-kandidat.png & detail-kandidat-tanpa-foto.png.',
-      l: ['Kartu skor AI besar (87% dengan foto, 72% tanpa foto) + chip alasan kecocokan', 'Perbandingan foto berdampingan ("Laporanmu" vs "Barang temuan")', 'Peta jarak lokasi 2 pin dengan garis putus-putus magenta ("120 m")', 'Baris info penemu tanpa data pribadi + catatan verifikasi', 'Tombol sekunder "Bukan milikku" + tombol glossy "Ini barangku"']
+      badge: 'AI MATCHING · KANDIDAT COCOK',
+      t: 'Kandidat Cocok & Skor AI',
+      d: 'Menampilkan skor kecocokan AI (ML Kit 30% + Teks 25% + Kategori 20% + Warna 15% + Haversine 10%, ambang ≥ 55%) dengan filter anti salah cocok (cap 45% jika nama beda total tanpa bukti foto ≥ 40%).',
+      l: ['Kartu skor AI besar (87% dengan foto, 72% tanpa foto) + chip alasan kecocokan', 'Perbandingan foto berdampingan ("Laporanmu" vs "Barang temuan")', 'Peta jarak lokasi 2 pin dengan garis putus-putus magenta ("120 m")', 'Baris info penemu tanpa data pribadi + opsi Tarik Laporan bagi pelapor', 'Tombol sekunder "Bukan milikku" + tombol glossy "Ini barangku"']
     },
     reports: {
       badge: 'PR #27 · FEED & PENCARIAN',
@@ -887,9 +887,9 @@
     },
     maps: {
       badge: 'OSMDROID · PETA TEMUAN',
-      t: 'Peta Temuan',
-      d: 'Dibuka dari tile "Peta temuan" di Beranda (bukan tab bottom nav) sesuai DESIGN.md bagian 5.8.',
-      l: ['Peta gelap dengan marker lokasi hilang (outline) & temuan (magenta)', 'Kartu pratinjau laporan di bagian bawah — tap untuk membuka detail', 'Atribusi OpenStreetMap (osmdroid, tanpa API key)']
+      t: 'Peta Temuan (OpenStreetMap)',
+      d: 'Dibuka dari tile "Peta temuan" di Beranda menggunakan osmdroid tanpa API key berbayar.',
+      l: ['Pin berkode warna: Hilang (merah), Temuan (magenta), dan Posisimu (biru)', 'Kartu pratinjau laporan di bagian bawah — tap untuk membuka detail', 'Jarak Haversine ikut dipakai dalam perhitungan skor AI Matching']
     },
     picker: {
       badge: 'GPS · PILIH LOKASI',
@@ -898,22 +898,22 @@
       l: ['Pin magenta tetap di tengah peta saat menggeser lokasi', 'Pratinjau nama lokasi di bagian bawah peta', 'Tombol sekunder "Gunakan lokasi saya" + CTA glossy "Simpan lokasi"']
     },
     nfc: {
-      badge: 'SENSOR NFC · SCAN',
-      t: 'Scan Stiker NFC',
-      d: 'Dibuka langsung dari tombol glossy tengah "Scan" di floating bottom nav.',
-      l: ['Animasi pulse magenta + instruksi mendekatkan HP ke stiker NFC', 'State siap, berhasil (menampilkan barang terdaftar), dan gagal (maks. 3× → buat laporan temuan)', 'Tersedia tombol simulasi untuk pengujian di emulator']
+      badge: 'SENSOR NFC · READERMODE',
+      t: 'Scan Tag NFC (Hybrid NDEF & UID)',
+      d: 'Menggunakan NfcAdapter.enableReaderMode (NFC-A/B/F/V/Barcode) dengan fallback UID hardware (UID-HEX) untuk tag read-only (KTM, e-Money, keychain RFID).',
+      l: ['Animasi pulse magenta + getar singkat (haptic) saat tag terbaca', 'Auto-prefill form laporan temuan & kirim notifikasi otomatis ke pemilik', 'Jika gagal scan 3×, tersedia tombol lanjut lapor manual']
     },
     claim: {
-      badge: 'VERIFIKASI · 3 PERCOBAAN',
-      t: 'Klaim & Pertanyaan Verifikasi',
-      d: 'Pemilik menjawab pertanyaan rahasia dari penemu (maksimal 3 percobaan) sebelum verifikasi sidik jari.',
-      l: ['Ketik jawaban "kucing" (atau "hitam") untuk lolos ke prompt Fingerprint', 'Jawaban lain akan mengurangi sisa percobaan hingga state ditolak (0/3)', 'Verifikasi biometrik via BiometricPrompt + fallback PIN perangkat']
+      badge: 'VERIFIKASI 2 LAPIS · BIOMETRIC',
+      t: 'Klaim & Verifikasi Rahasia',
+      d: 'Lapis 1: jawaban rahasia tersimpan di private/verification & dijaga Firestore Rules (maks. 3× salah di claimAttempts). Lapis 2: BiometricPrompt dua arah.',
+      l: ['Ketik jawaban "kucing" (atau "hitam") untuk lolos ke prompt Fingerprint', 'Jawaban lain mengurangi sisa percobaan hingga otomatis ditolak (0/3)', 'Verifikasi sidik jari dua arah via BiometricPrompt (BIOMETRIC_WEAK | DEVICE_CREDENTIAL)']
     },
     returned: {
-      badge: 'BIOMETRIK · RETURNED',
+      badge: 'TRANSAKSI FIRESTORE · SELESAI',
       t: 'Serah Terima Selesai',
-      d: 'Status akhir setelah pemilik dan penemu sama-sama memverifikasi fingerprint.',
-      l: ['Chip subtle bubble "Returned" hijau (#86EFAC di atas #12301F)', 'Status laporan diperbarui menjadi RETURNED dan klaim COMPLETED']
+      d: 'Setelah pemilik dan penemu sama-sama verifikasi sidik jari, ClaimRepository menutup laporan hilang & temuan sekaligus dalam satu transaksi Firestore.',
+      l: ['Chip subtle bubble "Returned" hijau (#86EFAC di atas #12301F)', 'Kedua laporan otomatis ditutup dan keluar dari daftar laporan aktif']
     },
     notifications: {
       badge: 'REALTIME · FIRESTORE',
@@ -928,10 +928,10 @@
       l: ['Kartu barang kompak + chip status NFC terpasang', 'CTA glossy "Daftarkan barang" untuk menambah barang & menulis tag NDEF']
     },
     itemform: {
-      badge: 'TULIS NDEF · NFC',
-      t: 'Daftarkan Barang',
-      d: 'Formulir pendaftaran barang pribadi sekaligus opsi pemasangan stiker NFC.',
-      l: ['Input foto, nama barang, kategori, warna, dan deskripsi', 'Toggle "Hubungkan stiker NFC" bergaya Material 3 magenta']
+      badge: 'TULIS NDEF / BIND UID · NFC',
+      t: 'Daftarkan Barang & Tag NFC',
+      d: 'Formulir pendaftaran barang pribadi dengan writeOrBindTag(): otomatis menulis NDEF atau mengikat UID hardware untuk tag read-only.',
+      l: ['Input foto (Supabase Storage), nama barang, kategori, warna, dan deskripsi', 'Toggle "Hubungkan stiker/keychain NFC" bergaya Material 3 magenta']
     },
     profile: {
       badge: 'PROFIL PENGGUNA',

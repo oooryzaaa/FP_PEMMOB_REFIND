@@ -309,7 +309,7 @@ flowchart TB
 
 | Komponen | Metode / Rumus | Acuan Implementasi |
 |---|---|---|
-| Skor kemiripan AI Matching | `score = 0.30·kategori + 0.20·warna + 0.25·label_ML + 0.15·teks + 0.10·lokasi`; ambang kandidat cocok `>= 0.55` dari maks. 20 laporan lawan jenis terbaru. | [SimilarityScorer.java](app/src/main/java/com/refind/app/ml/SimilarityScorer.java) |
+| Skor kemiripan AI Matching | `score = 0.30·label_ML + 0.25·teks + 0.20·kategori + 0.15·warna + 0.10·lokasi` (filter label generik & warna di stopwords + cap `0.45` saat nama barang konflik); ambang kandidat cocok `>= 0.55` dari maks. 20 laporan lawan jenis terbaru. | [SimilarityScorer.java](app/src/main/java/com/refind/app/ml/SimilarityScorer.java) |
 | Kemiripan warna | Jarak Euclidean RGB ternormalisasi (`1 - dist / 441.6729`) dari warna dominan foto (`dominantColorHex`) atau peta warna teks Indonesia (17 warna). | `SimilarityScorer.colorSimilarity` |
 | Kemiripan label ML &amp; teks | Indeks Jaccard (`\|A ∩ B\| / \|A ∪ B\|`) pada label on-device ML Kit serta token kata kunci nama + deskripsi (dengan penyaringan *stopwords* ID/EN). | `SimilarityScorer.labelSimilarity`, `textSimilarity` |
 | Kedekatan geografis | Jarak Haversine (km): `<= 1 km` bernilai `1.0`, `>= 5 km` bernilai `0.0`, interpolasi linear `(5 - km) / 4` di antaranya. | `SimilarityScorer.haversineKm` |
