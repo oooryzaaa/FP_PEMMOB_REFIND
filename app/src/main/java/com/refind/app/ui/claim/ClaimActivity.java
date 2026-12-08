@@ -121,7 +121,7 @@ public class ClaimActivity extends AppCompatActivity {
         if (BiometricHelper.canAuthenticate(this)) {
             BiometricHelper.show(this,
                     getString(R.string.fingerprint_title),
-                    getString(R.string.fingerprint_subtitle),
+                    getString(R.string.claim_fingerprint_subtitle),
                     new BiometricHelper.Callback() {
                         @Override
                         public void onSuccess() {
@@ -136,7 +136,7 @@ public class ClaimActivity extends AppCompatActivity {
         } else {
             new AlertDialog.Builder(this)
                     .setTitle(R.string.fingerprint_title)
-                    .setMessage(R.string.fingerprint_subtitle)
+                    .setMessage(R.string.claim_fingerprint_subtitle)
                     .setPositiveButton(android.R.string.ok,
                             (dialog, which) -> viewModel.approveAfterBiometric(reportId))
                     .setNegativeButton(android.R.string.cancel, null)

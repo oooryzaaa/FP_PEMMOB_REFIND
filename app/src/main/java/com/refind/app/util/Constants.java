@@ -15,6 +15,8 @@ public final class Constants {
     public static final String EXTRA_REPORT_TYPE = "extra_report_type";
     public static final String EXTRA_REPORT_ID = "extra_report_id";
     public static final String EXTRA_MATCH_ID = "extra_match_id";
+    /** Report that opened this detail screen, so "Buka" on it goes back instead of looping. */
+    public static final String EXTRA_PARENT_REPORT_ID = "extra_parent_report_id";
     public static final String EXTRA_ITEM_ID = "extra_item_id";
     public static final String EXTRA_NFC_TAG_ID = "extra_nfc_tag_id";
     public static final String EXTRA_NFC_SCAN_ONLY = "extra_nfc_scan_only";

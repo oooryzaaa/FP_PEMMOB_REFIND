@@ -217,7 +217,7 @@ erDiagram
 | `address` | string? | nama tempat/alamat dari reverse geocode atau input pengguna (opsional, digunakan untuk pencarian lokasi) |
 | `occurredAt` | number | waktu kejadian |
 | `verificationQuestion` | string? | **khusus FOUND**: pertanyaan rahasia |
-| `status` | string | `ACTIVE` → `MATCHED` → `CLAIMED` → `RETURNED` / `EXPIRED` |
+| `status` | string | `ACTIVE` → `MATCHED` → `CLAIMED` → `RETURNED` / `EXPIRED`; `CLOSED` = dicabut pelapor (dari `ACTIVE`/`MATCHED`) |
 | `mlLabels` | array<string> | top-5 label ML Kit |
 | `dominantColorHex` | string? | warna dominan foto, mis. `#1A1A1A` |
 | `createdAt` | number | epoch millis |
@@ -447,8 +447,13 @@ com.refind.app
    notifikasi (jika ada) → detail.
 2. **Lapor temuan**: sama, ditambah pertanyaan & jawaban verifikasi (wajib).
 3. **Scan NFC**: tag → `nfcTagId` → lookup item → notifikasi pemilik + penemu → klaim.
-4. **Klaim**: pemilik menjawab pertanyaan (maks 3x) → fingerprint pemilik → status `APPROVED` →
-   penemu konfirmasi fingerprint → report `RETURNED`, match `ACCEPTED`, claim `COMPLETED`.
+4. **Klaim**: pemilik bisa klaim langsung dari laporan hilangnya sendiri (atau dari laporan temuan) →
+   menjawab pertanyaan (maks 3x) → fingerprint pemilik → claim `APPROVED`, report temuan **dan**
+   report hilang pasangannya `CLAIMED`, match `ACCEPTED` → penemu konfirmasi fingerprint → kedua
+   report `RETURNED`, claim `COMPLETED`. Laporan `CLAIMED`/`RETURNED` keluar dari daftar aktif dan
+   tetap terlihat di Profil → Laporan saya.
+4b. **Cabut laporan**: pelapor menekan "Cabut laporan" → report `CLOSED` (keluar dari daftar &
+   matching) dan match `NEW` miliknya ditandai `REJECTED`.
 5. **Notifikasi**: dokumen `notifications` realtime → unread dot pada bottom nav → daftar
    notifikasi → buka detail. Badge angka jumlah belum dibaca dan FCM masih rencana (#24).
 

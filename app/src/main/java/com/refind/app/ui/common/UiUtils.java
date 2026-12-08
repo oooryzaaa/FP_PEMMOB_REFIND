@@ -40,6 +40,9 @@ public final class UiUtils {
         } else if (Report.STATUS_RETURNED.equals(status)) {
             applyChip(view, R.string.status_returned, R.drawable.bg_chip_returned,
                     R.color.status_returned_text, R.drawable.ic_check);
+        } else if (Report.STATUS_CLOSED.equals(status)) {
+            applyChip(view, R.string.status_closed, R.drawable.bg_chip_error,
+                    R.color.status_error_text, R.drawable.ic_error);
         } else if (Report.STATUS_EXPIRED.equals(status)) {
             applyChip(view, R.string.status_expired, R.drawable.bg_chip_error,
                     R.color.status_error_text, R.drawable.ic_error);

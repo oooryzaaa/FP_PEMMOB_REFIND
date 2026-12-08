@@ -47,8 +47,8 @@ public class ProfileFragment extends Fragment {
 
         binding.btnItems.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ItemsActivity.class)));
-        binding.btnReports.setOnClickListener(v ->
-                ((MainActivity) requireActivity()).selectTab(R.id.nav_reports));
+        binding.btnReports.setOnClickListener(v -> startActivity(
+                new Intent(requireContext(), com.refind.app.ui.report.MyReportsActivity.class)));
 
         binding.btnLogout.setOnClickListener(v -> {
             new AuthRepository().logout();

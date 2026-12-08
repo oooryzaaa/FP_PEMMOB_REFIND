@@ -29,6 +29,12 @@ public class DashboardViewModel extends ViewModel {
     private final MutableLiveData<Integer> activeCount = new MutableLiveData<>(0);
     private final MutableLiveData<Integer> matchCount = new MutableLiveData<>(0);
     private final MutableLiveData<String> userName = new MutableLiveData<>("");
+    /** Newest open (NEW) match of the user, opened by "Lihat kandidat". */
+    private final MutableLiveData<MatchCandidate> latestMatch = new MutableLiveData<>();
+
+    public LiveData<MatchCandidate> getLatestMatch() {
+        return latestMatch;
+    }
 
     private ListenerRegistration reportRegistration;
     private ListenerRegistration matchRegistration;
@@ -75,11 +81,16 @@ public class DashboardViewModel extends ViewModel {
             @Override
             public void onSuccess(List<MatchCandidate> data) {
                 int count = 0;
+                MatchCandidate newest = null;
                 for (MatchCandidate match : data) {
                     if (MatchCandidate.STATUS_NEW.equals(match.getStatus())) {
                         count++;
+                        if (newest == null) {
+                            newest = match; // data is sorted newest first
+                        }
                     }
                 }
+                latestMatch.postValue(newest);
                 matchCount.postValue(count);
             }
 

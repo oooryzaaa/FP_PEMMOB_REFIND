@@ -187,12 +187,16 @@ public class ReportRepository {
                 lost.getId());
     }
 
+    /**
+     * Open reports (ACTIVE or MATCHED) for the Laporan tab and the map. MATCHED stays visible:
+     * a report with a candidate is still unresolved, and hiding it made the candidate vanish
+     * from the list right when the owner went looking for it. The type filter runs on the
+     * client so the query needs only the single-field status index.
+     */
     public ListenerRegistration listenActiveReports(String type, RepositoryCallback<List<Report>> callback) {
+        boolean filterType = type != null && !type.isEmpty() && !"ALL".equals(type);
         Query query = db.collection(Constants.COLLECTION_REPORTS)
-                .whereEqualTo("status", Report.STATUS_ACTIVE);
-        if (type != null && !type.isEmpty() && !"ALL".equals(type)) {
-            query = query.whereEqualTo("type", type);
-        }
+                .whereIn("status", java.util.Arrays.asList(Report.STATUS_ACTIVE, Report.STATUS_MATCHED));
         return query.addSnapshotListener((snapshot, error) -> {
             if (error != null) {
                 callback.onError(error.getMessage());
@@ -205,6 +209,9 @@ public class ReportRepository {
                     if (report != null) {
                         if (report.getId() == null) {
                             report.setId(document.getId());
+                        }
+                        if (filterType && !type.equals(report.getType())) {
+                            continue;
                         }
                         reports.add(report);
                     }
@@ -301,6 +308,36 @@ public class ReportRepository {
                     callback.onSuccess(report);
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    /**
+     * Reporter withdraws their own report: status CLOSED (drops out of every list and of
+     * matching), and its open match candidates are rejected so the other side stops seeing them.
+     */
+    public void withdrawReport(Report report, String uid, RepositoryCallback<Void> callback) {
+        db.collection(Constants.COLLECTION_REPORTS).document(report.getId())
+                .update("status", Report.STATUS_CLOSED)
+                .addOnSuccessListener(unused -> {
+                    rejectOpenMatches(report, uid);
+                    callback.onSuccess(null);
+                })
+                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    private void rejectOpenMatches(Report report, String uid) {
+        boolean lost = Report.TYPE_LOST.equals(report.getType());
+        db.collection(Constants.COLLECTION_MATCHES)
+                .whereEqualTo(lost ? "lostReportId" : "foundReportId", report.getId())
+                .whereEqualTo(lost ? "ownerId" : "finderId", uid)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    for (DocumentSnapshot document : snapshot.getDocuments()) {
+                        String status = document.getString("status");
+                        if (MatchCandidate.STATUS_NEW.equals(status)) {
+                            document.getReference().update("status", MatchCandidate.STATUS_REJECTED);
+                        }
+                    }
+                });
     }
 
     public void updateStatus(String reportId, String status, RepositoryCallback<Void> callback) {

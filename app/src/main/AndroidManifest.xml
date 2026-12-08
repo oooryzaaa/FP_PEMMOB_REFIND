@@ -68,6 +68,9 @@
             android:name=".ui.item.ItemsActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.report.MyReportsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.item.ItemFormActivity"
             android:exported="false"
             android:launchMode="singleTop"

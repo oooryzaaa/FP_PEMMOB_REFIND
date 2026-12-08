@@ -181,6 +181,20 @@
                 android:layout_marginTop="8dp"
                 android:textAppearance="@style/TextAppearance.ReFind.Body" />
 
+            <TextView
+                android:id="@+id/tvStatusNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:drawablePadding="12dp"
+                android:padding="@dimen/card_padding"
+                android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
+                android:textColor="@color/text"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_check"
+                app:drawableTint="@color/primary" />
+
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.ReFind.Card"
                 android:layout_width="match_parent"
@@ -236,6 +250,16 @@
                 android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
                 app:drawableStartCompat="@drawable/ic_fingerprint"
                 app:drawableTint="@color/primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWithdraw"
+                style="@style/Widget.ReFind.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:text="@string/withdraw_report"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 
@@ -265,7 +289,8 @@
             style="@style/Widget.ReFind.Button.Primary"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:text="@string/this_is_mine" />
+            android:text="@string/this_is_mine"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHandover"

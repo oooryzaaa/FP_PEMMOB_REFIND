@@ -50,6 +50,10 @@ public class ReportDetailActivity extends AppCompatActivity {
     private MatchCandidate currentMatch;
     private Report counterpartReport;
     private String loadedCounterpartId;
+    /** Report whose "Lihat laporan" opened this screen; opening it again just goes back. */
+    private String parentReportId;
+    /** Found report the glossy "Ini barangku" claims, or null when claiming is not possible. */
+    private String claimTargetId;
     private MapView mapView;
 
     @Override
@@ -59,6 +63,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         reportId = getIntent().getStringExtra(Constants.EXTRA_REPORT_ID);
+        parentReportId = getIntent().getStringExtra(Constants.EXTRA_PARENT_REPORT_ID);
         if (reportId == null || reportId.isEmpty()) {
             finish();
             return;
@@ -73,18 +78,11 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnOpenMaps.setOnClickListener(v -> openMaps());
-        binding.btnClaim.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ClaimActivity.class);
-            intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
-            if (currentMatch != null && currentMatch.getId() != null) {
-                // Lets the handover mark this match ACCEPTED.
-                intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
-            }
-            startActivity(intent);
-        });
+        binding.btnClaim.setOnClickListener(v -> openClaim());
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
         binding.btnNotMine.setOnClickListener(v -> rejectCurrentMatch());
         binding.btnOpenCounterpart.setOnClickListener(v -> openCounterpartReport());
+        binding.btnWithdraw.setOnClickListener(v -> confirmWithdraw());
 
         registration = reportRepository.listenReport(reportId, new RepositoryCallback<Report>() {
             @Override
@@ -121,22 +119,111 @@ public class ReportDetailActivity extends AppCompatActivity {
         }
 
         ensureMatchListener(report);
+        loadCounterpartIfNeeded();
         renderMatchCard();
+        renderActions();
+        updateMap();
+    }
 
+    private static boolean isOpen(Report report) {
+        String status = report.getStatus();
+        return status == null || Report.STATUS_ACTIVE.equals(status)
+                || Report.STATUS_MATCHED.equals(status);
+    }
+
+    /**
+     * One place decides the sticky actions, so the owner can claim straight from their own lost
+     * report (no hopping to the found report and back) and finished reports show what happened.
+     */
+    private void renderActions() {
+        if (binding == null || currentReport == null) {
+            return;
+        }
+        Report report = currentReport;
         boolean mine = isMine(report);
         boolean found = Report.TYPE_FOUND.equals(report.getType());
-        boolean returned = Report.STATUS_RETURNED.equals(report.getStatus());
+        boolean open = isOpen(report);
 
-        boolean canClaim = !mine && found && !returned
-                && (report.getStatus() == null || Report.STATUS_ACTIVE.equals(report.getStatus())
-                || Report.STATUS_MATCHED.equals(report.getStatus()));
+        claimTargetId = null;
+        if (!mine && found && open) {
+            claimTargetId = reportId;
+        } else if (mine && !found && open && currentMatch != null && counterpartReport != null
+                && Report.TYPE_FOUND.equals(counterpartReport.getType())
+                && isOpen(counterpartReport)
+                && !isMine(counterpartReport)) {
+            claimTargetId = counterpartReport.getId();
+        }
+        boolean canClaim = claimTargetId != null;
         binding.btnClaim.setVisibility(canClaim ? View.VISIBLE : View.GONE);
         binding.btnNotMine.setVisibility(canClaim ? View.VISIBLE : View.GONE);
 
         boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
         binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
 
-        updateMap();
+        binding.btnWithdraw.setVisibility(mine && open ? View.VISIBLE : View.GONE);
+
+        int note = 0;
+        if (Report.STATUS_CLOSED.equals(report.getStatus())) {
+            note = R.string.report_closed_note;
+        } else if (Report.STATUS_RETURNED.equals(report.getStatus())) {
+            note = R.string.report_returned_note;
+        } else if (Report.STATUS_CLAIMED.equals(report.getStatus())) {
+            note = canHandover ? R.string.claim_waiting_handover : R.string.claim_in_progress_note;
+        }
+        if (note != 0) {
+            binding.tvStatusNote.setText(note);
+            binding.tvStatusNote.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvStatusNote.setVisibility(View.GONE);
+        }
+    }
+
+    private void openClaim() {
+        if (claimTargetId == null) {
+            return;
+        }
+        Intent intent = new Intent(this, ClaimActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_ID, claimTargetId);
+        if (currentMatch != null && currentMatch.getId() != null
+                && claimTargetId.equals(currentMatch.getFoundReportId())) {
+            // Lets approval/handover close the owner's lost report and accept this match.
+            intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
+        }
+        startActivity(intent);
+    }
+
+    private void confirmWithdraw() {
+        if (currentReport == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.withdraw_title)
+                .setMessage(R.string.withdraw_message)
+                .setPositiveButton(R.string.withdraw_confirm, (dialog, which) -> withdraw())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void withdraw() {
+        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || currentReport == null) {
+            return;
+        }
+        binding.btnWithdraw.setEnabled(false);
+        reportRepository.withdrawReport(currentReport, user.getUid(), new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                Toast.makeText(ReportDetailActivity.this, R.string.withdraw_success,
+                        Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onError(String message) {
+                binding.btnWithdraw.setEnabled(true);
+                Toast.makeText(ReportDetailActivity.this, message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void ensureMatchListener(Report report) {
@@ -159,6 +246,7 @@ public class ReportDetailActivity extends AppCompatActivity {
                         currentMatch = data;
                         loadCounterpartIfNeeded();
                         renderMatchCard();
+                        renderActions();
                     }
 
                     @Override
@@ -194,6 +282,7 @@ public class ReportDetailActivity extends AppCompatActivity {
                 }
                 counterpartReport = data;
                 renderMatchCard();
+                renderActions();
                 updateMap();
             }
 
@@ -284,8 +373,14 @@ public class ReportDetailActivity extends AppCompatActivity {
         if (targetId == null || targetId.isEmpty() || targetId.equals(reportId)) {
             return;
         }
+        if (targetId.equals(parentReportId)) {
+            // We came from that report: go back instead of stacking lost -> found -> lost -> ...
+            finish();
+            return;
+        }
         Intent intent = new Intent(this, ReportDetailActivity.class);
         intent.putExtra(Constants.EXTRA_REPORT_ID, targetId);
+        intent.putExtra(Constants.EXTRA_PARENT_REPORT_ID, reportId);
         startActivity(intent);
     }
 

@@ -33,6 +33,12 @@ public class RegisterActivity extends AppCompatActivity {
             binding.btnRegister.setEnabled(!state.loading);
             if (state.success) {
                 Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
+                // Firebase already signed the new account in: go straight to the app.
+                android.content.Intent intent = new android.content.Intent(
+                        this, com.refind.app.ui.MainActivity.class);
+                intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                        | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
                 finish();
             } else if (state.error != null && !state.error.isEmpty()) {
                 Snackbar.make(binding.getRoot(), state.error, Snackbar.LENGTH_LONG).show();
