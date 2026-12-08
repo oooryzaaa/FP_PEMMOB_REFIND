@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scan NFC: ready state with pulsing circle. -->
+<!-- Scan NFC: ready state with pulsing circle, NFC settings shortcut, and 3-fail fallback. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -67,6 +67,7 @@
             android:textAppearance="@style/TextAppearance.ReFind.Title" />
 
         <TextView
+            android:id="@+id/tvSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -74,6 +75,14 @@
             android:text="@string/nfc_waiting"
             android:textAppearance="@style/TextAppearance.ReFind.Body"
             android:textColor="@color/text_secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNfcSettings"
+            style="@style/Widget.ReFind.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/nfc_open_settings"
+            android:visibility="gone" />
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress"
@@ -86,6 +95,16 @@
             app:indicatorColor="@color/primary"
             app:trackColor="@color/border" />
     </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnFallbackFound"
+        style="@style/Widget.ReFind.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_marginBottom="8dp"
+        android:text="@string/nfc_fallback_action"
+        android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSimulate"
