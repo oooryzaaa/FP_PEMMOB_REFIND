@@ -293,6 +293,14 @@
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFoundIt"
+            style="@style/Widget.ReFind.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/found_it"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHandover"
             style="@style/Widget.ReFind.Button.Primary"
             android:layout_width="0dp"

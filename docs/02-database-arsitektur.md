@@ -464,6 +464,11 @@ com.refind.app
    upload foto (non-fatal jika Supabase belum dikonfigurasi) → simpan report → matching → kandidat +
    notifikasi (jika ada) → detail.
 2. **Lapor temuan**: sama, ditambah pertanyaan & jawaban verifikasi (wajib).
+2a. **Aku menemukan barang ini**: di detail laporan hilang milik orang lain, tombol ini membuka
+   form temuan yang sudah terisi nama/kategori/warna. Setelah dikirim, laporan temuan langsung
+   dipasangkan ke laporan hilang itu (match dibuat tanpa ambang skor, AI matching dilewati) dan
+   pemilik mendapat notifikasi "Seseorang menemukan barangmu". Pemilik tetap harus lolos
+   pertanyaan verifikasi.
 3. **Scan NFC**: tag → `nfcTagId` → lookup item → notifikasi pemilik + penemu → klaim.
 4. **Klaim**: pemilik bisa klaim langsung dari laporan hilangnya sendiri (atau dari laporan temuan) →
    menjawab pertanyaan (maks 3x) → fingerprint pemilik → claim `APPROVED`, report temuan **dan**
@@ -473,8 +478,13 @@ com.refind.app
 4a. **Kandidat cocok** (`MatchDetailActivity`): notifikasi match, kartu kandidat Dashboard, dan
    "Lihat kandidat" di detail laporan membuka satu layar yang sama untuk pemilik dan penemu (skor,
    alasan, dua laporan berdampingan, peta dua pin). Pemilik: "Bukan milikku" / "Ini barangku";
-   penemu: "Bukan barang yang sama", lalu "Konfirmasi serah terima" setelah klaim disetujui.
+   penemu hanya menunggu, lalu "Konfirmasi serah terima" setelah klaim disetujui.
    Matching juga mempertimbangkan laporan `MATCHED`, dan kedua laporan ditandai `MATCHED`.
+   Skor tanpa bukti barang (nama/deskripsi atau label foto tidak ada yang sama) dibatasi 45%,
+   dan kategori "Lainnya" hanya dihitung setengah, supaya barang berbeda di lokasi yang sama
+   tidak dianggap cocok.
+   Saat klaim disetujui, kandidat lain dari laporan hilang yang sama ditandai `REJECTED`, laporan
+   temuannya kembali `ACTIVE`, dan penemunya diberi tahu.
 4b. **Cabut laporan**: pelapor menekan "Cabut laporan" → report `CLOSED` (keluar dari daftar &
    matching) dan match `NEW` miliknya ditandai `REJECTED`.
 5. **Notifikasi**: dokumen `notifications` realtime → unread dot pada bottom nav → daftar

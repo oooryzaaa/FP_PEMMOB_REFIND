@@ -40,6 +40,9 @@ public class MapsFragment extends Fragment {
     private FragmentMapsBinding binding;
     private final ReportRepository reportRepository = new ReportRepository();
     private ListenerRegistration registration;
+    /** "Posisimu" marker; kept apart from report markers so a list refresh keeps it. */
+    private Marker myMarker;
+    private boolean centeredOnMe;
 
     @Nullable
     @Override
@@ -61,6 +64,10 @@ public class MapsFragment extends Fragment {
         mapView.invalidate();
 
         binding.btnMyLocation.setOnClickListener(v -> ensureLocationPermission());
+        if (hasLocationPermission()) {
+            // Show where the user is right away; only the button asks for permission.
+            centerOnMyLocation();
+        }
 
         registration = reportRepository.listenActiveReports(null, new RepositoryCallback<List<Report>>() {
             @Override
@@ -81,13 +88,20 @@ public class MapsFragment extends Fragment {
         MapView mapView = binding.mapView;
         clearMarkers(mapView);
         if (reports != null) {
-            for (Report report : reports) {
+            java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+            // Lost pins first, so found pins (what most people are looking for) stay on top.
+            List<Report> ordered = new java.util.ArrayList<>(reports);
+            java.util.Collections.sort(ordered, (a, b) -> Boolean.compare(
+                    !Report.TYPE_LOST.equals(a.getType()), !Report.TYPE_LOST.equals(b.getType())));
+            for (Report report : ordered) {
+                boolean lost = Report.TYPE_LOST.equals(report.getType());
                 Marker marker = new Marker(mapView);
-                marker.setPosition(new GeoPoint(report.getLatitude(), report.getLongitude()));
+                marker.setIcon(ContextCompat.getDrawable(requireContext(),
+                        lost ? R.drawable.ic_pin_lost : R.drawable.ic_pin_found));
+                marker.setPosition(spread(report.getLatitude(), report.getLongitude(), seen));
                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
                 marker.setTitle(report.getItemName());
-                marker.setSnippet(Report.TYPE_LOST.equals(report.getType())
-                        ? "Barang hilang" : "Barang temuan");
+                marker.setSnippet(getString(lost ? R.string.map_legend_lost : R.string.map_legend_found));
                 marker.setRelatedObject(report);
                 marker.setOnMarkerClickListener((clicked, map) -> {
                     if (clicked.getRelatedObject() instanceof Report) {
@@ -101,9 +115,29 @@ public class MapsFragment extends Fragment {
         mapView.invalidate();
     }
 
+    /**
+     * Reports filed from the same spot share exact coordinates and would hide each other.
+     * Every repeat of a position is moved a few dozen meters around it, so each pin stays
+     * tappable once zoomed in.
+     */
+    static GeoPoint spread(double lat, double lng, java.util.Map<String, Integer> seen) {
+        // ~11 m cells: GPS fixes taken at the same spot differ by a few meters.
+        String key = String.format(java.util.Locale.US, "%.4f,%.4f", lat, lng);
+        Integer count = seen.get(key);
+        int n = count == null ? 0 : count;
+        seen.put(key, n + 1);
+        if (n == 0) {
+            return new GeoPoint(lat, lng);
+        }
+        double radius = 0.0003 * (1 + (n - 1) / 6); // ~33 m, next ring every 6 pins
+        double angle = Math.toRadians(60 * ((n - 1) % 6));
+        return new GeoPoint(lat + radius * Math.cos(angle), lng + radius * Math.sin(angle));
+    }
+
     private void clearMarkers(MapView mapView) {
         for (int i = mapView.getOverlays().size() - 1; i >= 0; i--) {
-            if (mapView.getOverlays().get(i) instanceof Marker) {
+            if (mapView.getOverlays().get(i) instanceof Marker
+                    && mapView.getOverlays().get(i) != myMarker) {
                 mapView.getOverlays().remove(i);
             }
         }
@@ -129,7 +163,7 @@ public class MapsFragment extends Fragment {
 
     private void ensureLocationPermission() {
         if (hasLocationPermission()) {
-            centerOnMyLocation();
+            centerOnMyLocation(true);
         } else {
             requestPermissions(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -144,29 +178,55 @@ public class MapsFragment extends Fragment {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_LOCATION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                centerOnMyLocation();
+                centerOnMyLocation(true);
             } else {
                 Toast.makeText(requireContext(), R.string.location_permission_denied, Toast.LENGTH_SHORT).show();
             }
         }
     }
 
+    private void showMyMarker(GeoPoint point) {
+        MapView mapView = binding.mapView;
+        if (myMarker == null) {
+            myMarker = new Marker(mapView);
+            myMarker.setIcon(ContextCompat.getDrawable(requireContext(), R.drawable.ic_pin_me));
+            myMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+            myMarker.setTitle(getString(R.string.map_legend_me));
+            myMarker.setInfoWindow(null);
+            mapView.getOverlays().add(myMarker);
+        }
+        myMarker.setPosition(point);
+        mapView.invalidate();
+    }
+
     private void centerOnMyLocation() {
+        centerOnMyLocation(false);
+    }
+
+    private void centerOnMyLocation(boolean userAsked) {
         if (binding == null) {
             return;
         }
         new LocationHelper(requireContext()).getCurrentLocation(new LocationHelper.Callback() {
             @Override
             public void onLocation(double latitude, double longitude) {
-                if (binding != null) {
-                    binding.mapView.getController().animateTo(new GeoPoint(latitude, longitude));
+                if (binding == null) {
+                    return;
+                }
+                GeoPoint me = new GeoPoint(latitude, longitude);
+                showMyMarker(me);
+                if (!centeredOnMe || userAsked) {
+                    centeredOnMe = true;
                     binding.mapView.getController().setZoom(16.0);
+                    binding.mapView.getController().animateTo(me);
                 }
             }
 
             @Override
             public void onError(String message) {
-                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                if (userAsked && isAdded()) {
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }
@@ -195,6 +255,8 @@ public class MapsFragment extends Fragment {
         if (binding != null) {
             binding.mapView.onDetach();
         }
+        myMarker = null;
+        centeredOnMe = false;
         super.onDestroyView();
         binding = null;
     }

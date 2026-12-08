@@ -337,9 +337,8 @@ public class MatchDetailActivity extends AppCompatActivity {
             binding.btnPrimary.setIcon(null);
             binding.btnPrimary.setOnClickListener(v -> openClaim());
         } else {
+            // Finder: nothing to decide here, the owner proves ownership first.
             note = R.string.match_note_finder_wait;
-            showSecondary = true;
-            binding.btnSecondary.setText(R.string.match_not_same);
         }
         if (showSecondary) {
             binding.btnSecondary.setOnClickListener(v -> rejectMatch(owner));

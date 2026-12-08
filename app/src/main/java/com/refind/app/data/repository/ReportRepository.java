@@ -31,28 +31,37 @@ public class ReportRepository {
     private final ItemRepository itemRepository = new ItemRepository();
 
     public void createReport(Report report, Bitmap photo, RepositoryCallback<Report> callback) {
+        createReport(report, photo, null, callback);
+    }
+
+    /**
+     * {@code targetLostId}: the finder pressed "Aku menemukan barang ini" on that lost report,
+     * so the new found report is linked to it directly instead of going through AI matching.
+     */
+    public void createReport(Report report, Bitmap photo, String targetLostId,
+                             RepositoryCallback<Report> callback) {
         if (photo != null) {
             String path = "reports/" + report.getReporterId() + "/" + System.currentTimeMillis() + ".jpg";
             StorageUtils.uploadBitmap(path, photo, new RepositoryCallback<String>() {
                 @Override
                 public void onSuccess(String data) {
                     report.setPhotoUrl(data);
-                    saveReport(report, callback);
+                    saveReport(report, targetLostId, callback);
                 }
 
                 @Override
                 public void onError(String message) {
                     // Non-fatal: keep the report (and its ML Kit labels) without photoUrl.
                     report.setPhotoUploadFailed(true);
-                    saveReport(report, callback);
+                    saveReport(report, targetLostId, callback);
                 }
             });
         } else {
-            saveReport(report, callback);
+            saveReport(report, targetLostId, callback);
         }
     }
 
-    private void saveReport(Report report, RepositoryCallback<Report> callback) {
+    private void saveReport(Report report, String targetLostId, RepositoryCallback<Report> callback) {
         DocumentReference reference = db.collection(Constants.COLLECTION_REPORTS).document();
         report.setId(reference.getId());
         if (report.getCreatedAt() == 0) {
@@ -73,7 +82,11 @@ public class ReportRepository {
         }
         batch.commit()
                 .addOnSuccessListener(unused -> {
-                    runMatching(report);
+                    if (targetLostId != null && Report.TYPE_FOUND.equals(report.getType())) {
+                        linkToLostReport(report, targetLostId);
+                    } else {
+                        runMatching(report);
+                    }
                     notifyNfcOwner(report);
                     callback.onSuccess(report);
                 })
@@ -150,12 +163,44 @@ public class ReportRepository {
                         }
                     }
                     if (best != null && bestScore >= Constants.MATCH_THRESHOLD) {
-                        createMatch(report, best, bestScore);
+                        createMatch(report, best, bestScore, false);
                     }
                 });
     }
 
-    private void createMatch(Report newest, Report candidate, double score) {
+    /**
+     * The finder chose this lost report themselves: link the pair even below the AI threshold
+     * (the owner still has to pass the verification question). Falls back to AI matching when
+     * the lost report is gone, already resolved, or the finder's own.
+     */
+    private void linkToLostReport(Report found, String lostId) {
+        getReport(lostId, new RepositoryCallback<Report>() {
+            @Override
+            public void onSuccess(Report lost) {
+                boolean usable = lost != null
+                        && Report.TYPE_LOST.equals(lost.getType())
+                        && (Report.STATUS_ACTIVE.equals(lost.getStatus())
+                        || Report.STATUS_MATCHED.equals(lost.getStatus()))
+                        && lost.getReporterId() != null
+                        && !lost.getReporterId().equals(found.getReporterId());
+                if (!usable) {
+                    runMatching(found);
+                    return;
+                }
+                if (lost.getId() == null) {
+                    lost.setId(lostId);
+                }
+                createMatch(found, lost, SimilarityScorer.score(lost, found), true);
+            }
+
+            @Override
+            public void onError(String message) {
+                runMatching(found);
+            }
+        });
+    }
+
+    private void createMatch(Report newest, Report candidate, double score, boolean byFinder) {
         Report lost = Report.TYPE_LOST.equals(newest.getType()) ? newest : candidate;
         Report found = Report.TYPE_FOUND.equals(newest.getType()) ? newest : candidate;
 
@@ -183,6 +228,18 @@ public class ReportRepository {
         }
 
         int percent = (int) Math.round(score * 100);
+        if (byFinder) {
+            // The finder answered the lost report directly: tell only the owner, the finder
+            // already knows.
+            notificationRepository.push(
+                    lost.getReporterId(),
+                    "Seseorang menemukan barangmu",
+                    "Ada yang melaporkan menemukan " + lost.getItemName()
+                            + ". Buka untuk verifikasi bahwa itu barangmu.",
+                    AppNotification.TYPE_MATCH,
+                    found.getId());
+            return;
+        }
         notificationRepository.push(
                 lost.getReporterId(),
                 "Kandidat match " + percent + "%",

@@ -142,9 +142,29 @@ public class ReportViewModel extends ViewModel {
         return builder.toString();
     }
 
+    /** One-shot read for prefilling a form; {@code null} when missing or on error. */
+    public void loadReport(String reportId, java.util.function.Consumer<Report> onLoaded) {
+        repository.getReport(reportId, new RepositoryCallback<Report>() {
+            @Override
+            public void onSuccess(Report data) {
+                onLoaded.accept(data);
+            }
+
+            @Override
+            public void onError(String message) {
+                onLoaded.accept(null);
+            }
+        });
+    }
+
     public void submitReport(Report report, Bitmap photo) {
+        submitReport(report, photo, null);
+    }
+
+    /** {@code targetLostId}: lost report a found report answers directly (may be null). */
+    public void submitReport(Report report, Bitmap photo, String targetLostId) {
         submitState.setValue(new SubmitState(true, null, null));
-        repository.createReport(report, photo, new RepositoryCallback<Report>() {
+        repository.createReport(report, photo, targetLostId, new RepositoryCallback<Report>() {
             @Override
             public void onSuccess(Report data) {
                 submitState.postValue(new SubmitState(false, data, null));

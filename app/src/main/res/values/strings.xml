@@ -81,7 +81,9 @@
     <!-- Maps -->
     <string name="map_title">Peta temuan</string>
     <string name="my_location">Lokasi saya</string>
-    <string name="map_hint">Marker merah = barang hilang, hijau = barang temuan.</string>
+    <string name="map_legend_lost">Hilang</string>
+    <string name="map_legend_found">Temuan</string>
+    <string name="map_legend_me">Posisimu</string>
     <string name="location_permission_denied">Izin lokasi diperlukan untuk fitur ini</string>
 
     <!-- Notifications -->
@@ -239,6 +241,9 @@
     <string name="photo_label">Foto barang</string>
     <string name="photo_hint">ML Kit mendeteksi foto untuk mengenali barang lebih akurat.</string>
     <string name="not_mine">Bukan milikku</string>
+    <string name="found_it">Aku menemukan barang ini</string>
+    <string name="found_it_form_hint">Menjawab laporan hilang \"%1$s\". Laporan temuanmu langsung dikirim ke pemiliknya. Tambahkan foto dan pertanyaan yang hanya bisa dijawab pemilik.</string>
+    <string name="found_it_note">Kamu sudah melaporkan temuan untuk barang ini. Tunggu pemilik memverifikasi.</string>
     <string name="handover_note">Pastikan bertemu langsung dan cek barang sebelum konfirmasi.</string>
     <string name="verification_note">Jawaban verifikasi dicek tanpa membuka data pribadi penemu.</string>
     <string name="match_card_title">Kemungkinan cocok</string>

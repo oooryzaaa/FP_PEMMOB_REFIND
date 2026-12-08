@@ -82,6 +82,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnOpenMaps.setOnClickListener(v -> openMaps());
         binding.btnClaim.setOnClickListener(v -> openClaim());
+        binding.btnFoundIt.setOnClickListener(v -> openFoundForm());
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
         binding.btnNotMine.setOnClickListener(v -> rejectCurrentMatch());
         binding.btnOpenCounterpart.setOnClickListener(v -> openCounterpartReport());
@@ -158,7 +159,13 @@ public class ReportDetailActivity extends AppCompatActivity {
         }
         boolean canClaim = claimTargetId != null;
         binding.btnClaim.setVisibility(canClaim ? View.VISIBLE : View.GONE);
-        binding.btnNotMine.setVisibility(canClaim ? View.VISIBLE : View.GONE);
+        // Only a real candidate can be dismissed; browsing someone's found item has none.
+        binding.btnNotMine.setVisibility(canClaim && currentMatch != null ? View.VISIBLE : View.GONE);
+
+        // Someone else's open lost report: the viewer is a possible finder, not a claimant.
+        boolean alreadyAnswered = currentMatch != null;
+        boolean canReportFound = !mine && !found && open && !alreadyAnswered;
+        binding.btnFoundIt.setVisibility(canReportFound ? View.VISIBLE : View.GONE);
 
         boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
         binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
@@ -166,7 +173,9 @@ public class ReportDetailActivity extends AppCompatActivity {
         binding.btnWithdraw.setVisibility(mine && open ? View.VISIBLE : View.GONE);
 
         int note = 0;
-        if (Report.STATUS_CLOSED.equals(report.getStatus())) {
+        if (!mine && !found && open && alreadyAnswered) {
+            note = R.string.found_it_note;
+        } else if (Report.STATUS_CLOSED.equals(report.getStatus())) {
             note = R.string.report_closed_note;
         } else if (Report.STATUS_RETURNED.equals(report.getStatus())) {
             note = R.string.report_returned_note;
@@ -192,6 +201,17 @@ public class ReportDetailActivity extends AppCompatActivity {
             // Lets approval/handover close the owner's lost report and accept this match.
             intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
         }
+        startActivity(intent);
+    }
+
+    /** Found-report form tied to this lost report, prefilled so the finder only adds proof. */
+    private void openFoundForm() {
+        if (currentReport == null) {
+            return;
+        }
+        Intent intent = new Intent(this, ReportFormActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_TYPE, Report.TYPE_FOUND);
+        intent.putExtra(Constants.EXTRA_TARGET_LOST_ID, reportId);
         startActivity(intent);
     }
 
@@ -425,6 +445,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         }
         GeoPoint position = new GeoPoint(currentReport.getLatitude(), currentReport.getLongitude());
         Marker marker = new Marker(mapView);
+        marker.setIcon(androidx.core.content.ContextCompat.getDrawable(this, pinFor(currentReport)));
         marker.setPosition(position);
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marker.setTitle(currentReport.getItemName());
@@ -436,6 +457,8 @@ public class ReportDetailActivity extends AppCompatActivity {
             GeoPoint otherPos = new GeoPoint(
                     counterpartReport.getLatitude(), counterpartReport.getLongitude());
             Marker otherMarker = new Marker(mapView);
+            otherMarker.setIcon(androidx.core.content.ContextCompat.getDrawable(this,
+                    pinFor(counterpartReport)));
             otherMarker.setPosition(otherPos);
             otherMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             otherMarker.setTitle(counterpartReport.getItemName());
@@ -444,6 +467,11 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         mapView.getController().setCenter(position);
         mapView.invalidate();
+    }
+
+    private static int pinFor(Report report) {
+        return Report.TYPE_LOST.equals(report.getType())
+                ? R.drawable.ic_pin_lost : R.drawable.ic_pin_found;
     }
 
     private void openMaps() {
