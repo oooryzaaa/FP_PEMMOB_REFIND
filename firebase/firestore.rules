@@ -43,6 +43,10 @@ service cloud.firestore {
           && request.resource.data.type == resource.data.type)
         || (changedOnly(['status'])
           && request.resource.data.status in ['MATCHED', 'CLAIMED', 'RETURNED'])
+        // A cancelled candidate puts the other side's report back on the active list.
+        || (changedOnly(['status'])
+          && resource.data.status == 'MATCHED'
+          && request.resource.data.status == 'ACTIVE')
       );
       allow delete: if signedIn() && resource.data.reporterId == uid();
 

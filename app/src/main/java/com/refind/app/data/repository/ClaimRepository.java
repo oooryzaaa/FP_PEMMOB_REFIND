@@ -197,9 +197,48 @@ public class ClaimRepository {
                                 AppNotification.TYPE_CLAIM,
                                 claim.getReportId());
                     }
+                    if (match != null) {
+                        closeOtherCandidates(match, claim.getOwnerId());
+                    }
                     callback.onSuccess(null);
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    /**
+     * The owner got their item through {@code accepted}: every other open candidate of the same
+     * lost report is now wrong. Reject them and tell those finders, instead of leaving their
+     * found reports on "Ada kandidat" forever. Only the owner's own matches are visible here
+     * (rules); other owners' candidates on the found report see it as claimed in the UI.
+     */
+    private void closeOtherCandidates(MatchCandidate accepted, String ownerUid) {
+        if (accepted.getLostReportId() == null || ownerUid == null) {
+            return;
+        }
+        db.collection(Constants.COLLECTION_MATCHES)
+                .whereEqualTo("lostReportId", accepted.getLostReportId())
+                .whereEqualTo("ownerId", ownerUid)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    for (DocumentSnapshot document : snapshot.getDocuments()) {
+                        if (document.getId().equals(accepted.getId())
+                                || !MatchCandidate.STATUS_NEW.equals(document.getString("status"))) {
+                            continue;
+                        }
+                        document.getReference().update("status", MatchCandidate.STATUS_REJECTED);
+                        String finderId = document.getString("finderId");
+                        String foundId = document.getString("foundReportId");
+                        if (finderId != null && foundId != null) {
+                            db.collection(Constants.COLLECTION_REPORTS).document(foundId)
+                                    .update("status", Report.STATUS_ACTIVE);
+                            notificationRepository.push(finderId,
+                                    "Kandidat dibatalkan",
+                                    "Pemilik sudah menemukan barangnya lewat laporan lain. Laporan temuanmu aktif lagi.",
+                                    AppNotification.TYPE_MATCH,
+                                    foundId);
+                        }
+                    }
+                });
     }
 
     /** Called by the finder: closes the claim and both reports of the match. */
