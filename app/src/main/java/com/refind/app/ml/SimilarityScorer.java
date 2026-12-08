@@ -81,9 +81,25 @@ public final class SimilarityScorer {
     }
 
     private static final Set<String> STOPWORDS = new HashSet<>(Arrays.asList(
+            // General Indonesian & English stopwords
             "yang", "dan", "di", "ke", "dari", "untuk", "dengan", "ini", "itu", "ada", "saya", "aku",
             "kamu", "barang", "hilang", "temuan", "ditemukan", "warna", "adalah", "atau", "pada",
-            "dalam", "sebuah", "juga", "sudah", "belum", "the", "a", "an"));
+            "dalam", "sebuah", "juga", "sudah", "belum", "the", "a", "an", "merk", "merek", "tipe",
+            "jenis", "bekas", "baru",
+            // Color names (evaluated separately via colorSimilarity, excluded from text tokens)
+            "hitam", "putih", "abu", "abu-abu", "merah", "biru", "hijau", "kuning", "coklat", "cokelat",
+            "orange", "oranye", "ungu", "pink", "emas", "silver", "transparan",
+            "black", "white", "red", "blue", "green", "yellow", "brown", "purple", "gold", "clear"));
+
+    private static final Set<String> GENERIC_LABELS = new HashSet<>(Arrays.asList(
+            "product", "material", "plastic", "metal", "gadget", "electronics",
+            "electronic device", "technology", "hand", "finger", "gesture", "thumb",
+            "table", "tabletop", "wood", "font", "rectangle", "dark", "black", "white",
+            "gray", "grey", "color", "colour", "component", "everyday carry", "design",
+            "brand", "logo", "label", "indoor", "pattern", "circle", "symbol", "image",
+            "photography", "display device", "shadow", "output device", "multimedia",
+            "communication device", "input device", "office supplies", "accessory", "steel",
+            "silver", "aluminum", "leather", "textile", "object", "thing"));
 
     private static final Map<String, String> COLOR_MAP = new HashMap<>();
 
@@ -149,16 +165,26 @@ public final class SimilarityScorer {
             category = 0.5;
         }
 
-        double total = 0.30 * category + 0.20 * color + 0.25 * labels + 0.15 * text + 0.10 * location;
+        // Rebalanced weights: Specific Labels 30%, Text 25%, Category 20%, Color 15%, Location 10%.
+        // Generic attributes (Category 20% + Color 15% + Location 10% = 45% max) can never pass 55% alone.
+        double total = 0.30 * labels + 0.25 * text + 0.20 * category + 0.15 * color + 0.10 * location;
 
-        // Category, color and place alone are not evidence: two black "Lainnya" things reported
-        // in the same canteen are rarely the same item. Require the name/description or the
-        // photo labels to agree at least a little before a pair can reach the threshold.
+        Set<String> lostNameTokens = tokenize(lost.getItemName());
+        Set<String> foundNameTokens = tokenize(found.getItemName());
+        boolean hasBothNames = !lostNameTokens.isEmpty() && !foundNameTokens.isEmpty();
+        Set<String> sharedNameTokens = new HashSet<>(lostNameTokens);
+        sharedNameTokens.retainAll(foundNameTokens);
+        boolean nameMismatch = hasBothNames && sharedNameTokens.isEmpty();
+
         boolean textEvidence = !tokenize(reportText(lost)).isEmpty()
                 && !tokenize(reportText(found)).isEmpty() && text >= MIN_TEXT_EVIDENCE;
-        boolean labelEvidence = !toSet(lost.getMlLabels()).isEmpty()
-                && !toSet(found.getMlLabels()).isEmpty() && labels >= MIN_LABEL_EVIDENCE;
-        if (!textEvidence && !labelEvidence) {
+        boolean labelEvidence = !toSpecificLabels(lost.getMlLabels()).isEmpty()
+                && !toSpecificLabels(found.getMlLabels()).isEmpty() && labels >= MIN_LABEL_EVIDENCE;
+
+        // If item names disagree completely (e.g. "jam" vs "remot kipas"), cap score below threshold unless photo labels agree strongly.
+        if (nameMismatch && labels < 0.40) {
+            total = Math.min(total, NO_EVIDENCE_CAP);
+        } else if (!textEvidence && !labelEvidence) {
             total = Math.min(total, NO_EVIDENCE_CAP);
         }
 
@@ -179,7 +205,8 @@ public final class SimilarityScorer {
                 reasons.add("Warna mirip");
             }
         }
-        if (!toSet(lost.getMlLabels()).isEmpty() && !toSet(found.getMlLabels()).isEmpty() && labels >= 0.35) {
+        if (!toSpecificLabels(lost.getMlLabels()).isEmpty()
+                && !toSpecificLabels(found.getMlLabels()).isEmpty() && labels >= 0.35) {
             reasons.add("Objek foto cocok");
         }
         if (!tokenize(reportText(lost)).isEmpty() && !tokenize(reportText(found)).isEmpty() && text >= 0.25) {
@@ -288,9 +315,9 @@ public final class SimilarityScorer {
         }
     }
 
-    private static double labelSimilarity(java.util.List<String> first, java.util.List<String> second) {
-        Set<String> a = toSet(first);
-        Set<String> b = toSet(second);
+    private static double labelSimilarity(List<String> first, List<String> second) {
+        Set<String> a = toSpecificLabels(first);
+        Set<String> b = toSpecificLabels(second);
         if (a.isEmpty() && b.isEmpty()) {
             return 0.5;
         }
@@ -304,12 +331,15 @@ public final class SimilarityScorer {
         return union.isEmpty() ? 0 : (double) intersection.size() / union.size();
     }
 
-    private static Set<String> toSet(java.util.List<String> values) {
+    private static Set<String> toSpecificLabels(List<String> values) {
         Set<String> result = new HashSet<>();
         if (values != null) {
             for (String value : values) {
                 if (value != null) {
-                    result.add(value.toLowerCase(Locale.ROOT));
+                    String clean = value.toLowerCase(Locale.ROOT).trim();
+                    if (!clean.isEmpty() && !GENERIC_LABELS.contains(clean)) {
+                        result.add(clean);
+                    }
                 }
             }
         }
