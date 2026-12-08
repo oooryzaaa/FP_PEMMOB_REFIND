@@ -69,6 +69,38 @@ public class SimilarityScorerTest {
         assertTrue("Expected low score < threshold, got " + score, score < Constants.MATCH_THRESHOLD);
     }
 
+    /** Seen on device: same "Lainnya" category, same color and place, nothing else alike. */
+    @Test
+    public void differentItemsWithOnlyCategoryColorAndPlaceInCommonDoNotMatch() {
+        Report lost = buildReport(
+                Report.TYPE_LOST, "Payung lipat hitam", "Lainnya", "Hitam", null,
+                "Payung lipat hitam gagang kayu", -7.2819, 112.7951);
+        lost.setMlLabels(Collections.emptyList());
+        Report found = buildReport(
+                Report.TYPE_FOUND, "Jodoh yang hilang", "Lainnya", "Hitam", "#1A1A1A",
+                "Cantik", -7.2819, 112.7951,
+                "person", "hair");
+
+        double score = SimilarityScorer.score(lost, found);
+        assertTrue("Expected no match without item evidence, got " + score,
+                score < Constants.MATCH_THRESHOLD);
+    }
+
+    @Test
+    public void sameItemWithoutPhotosStillMatchesOnText() {
+        Report lost = buildReport(
+                Report.TYPE_LOST, "Payung lipat hitam", "Lainnya", "Hitam", null,
+                "Payung lipat hitam gagang kayu", -7.2819, 112.7951);
+        lost.setMlLabels(Collections.emptyList());
+        Report found = buildReport(
+                Report.TYPE_FOUND, "Payung hitam lipat", "Lainnya", "Hitam", null,
+                "Payung lipat hitam gagang kayu", -7.2819, 112.7951);
+        found.setMlLabels(Collections.emptyList());
+
+        double score = SimilarityScorer.score(lost, found);
+        assertTrue("Expected a match on text, got " + score, score >= Constants.MATCH_THRESHOLD);
+    }
+
     @Test
     public void scoreWithoutFinderPhotoIsLowerThanWithMatchingPhoto() {
         Report lost = buildReport(

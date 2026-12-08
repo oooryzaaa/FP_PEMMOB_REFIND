@@ -15,6 +15,9 @@ public class Report {
     public static final String STATUS_CLAIMED = "CLAIMED";
     public static final String STATUS_RETURNED = "RETURNED";
     public static final String STATUS_EXPIRED = "EXPIRED";
+    /** Withdrawn by the reporter: hidden from lists and never matched again. */
+    public static final String STATUS_CLOSED = "CLOSED";
+    /** Legacy withdrawn status kept for compatibility with existing documents and tests. */
     public static final String STATUS_CANCELLED = "CANCELLED";
 
     private String id;

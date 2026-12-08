@@ -46,6 +46,7 @@ public class ClaimActivity extends AppCompatActivity {
 
         viewModel.getAttempts().observe(this, this::renderAttempts);
         viewModel.getSubmitting().observe(this, busy -> updateVerifyEnabled());
+        viewModel.getAttemptsLoaded().observe(this, loaded -> updateVerifyEnabled());
 
         viewModel.getReport().observe(this, data -> {
             report = data;
@@ -100,7 +101,9 @@ public class ClaimActivity extends AppCompatActivity {
         binding.tvAttempts.setText(getString(R.string.attempts, attempts));
         if (attempts >= ClaimViewModel.MAX_ATTEMPTS) {
             binding.tvInfo.setText(R.string.claim_rejected);
-        } else if (renderedAttempts >= 0 && attempts > renderedAttempts) {
+        } else if (renderedAttempts >= 0 && attempts > renderedAttempts
+                && Boolean.TRUE.equals(viewModel.getAttemptsLoaded().getValue())) {
+            // Only a fresh wrong answer, not the stored count arriving on open.
             Snackbar.make(binding.getRoot(),
                     getString(R.string.wrong_answer, ClaimViewModel.MAX_ATTEMPTS - attempts),
                     Snackbar.LENGTH_LONG).show();
@@ -114,14 +117,15 @@ public class ClaimActivity extends AppCompatActivity {
         boolean busy = Boolean.TRUE.equals(viewModel.getSubmitting().getValue());
         boolean created = Boolean.TRUE.equals(viewModel.getClaimCreated().getValue());
         boolean exhausted = attempts != null && attempts >= ClaimViewModel.MAX_ATTEMPTS;
-        binding.btnVerify.setEnabled(!busy && !created && !exhausted);
+        boolean loaded = Boolean.TRUE.equals(viewModel.getAttemptsLoaded().getValue());
+        binding.btnVerify.setEnabled(loaded && !busy && !created && !exhausted);
     }
 
     private void requestFingerprint() {
         if (BiometricHelper.canAuthenticate(this)) {
             BiometricHelper.show(this,
                     getString(R.string.fingerprint_title),
-                    getString(R.string.fingerprint_subtitle),
+                    getString(R.string.claim_fingerprint_subtitle),
                     new BiometricHelper.Callback() {
                         @Override
                         public void onSuccess() {
@@ -136,7 +140,7 @@ public class ClaimActivity extends AppCompatActivity {
         } else {
             new AlertDialog.Builder(this)
                     .setTitle(R.string.fingerprint_title)
-                    .setMessage(R.string.fingerprint_subtitle)
+                    .setMessage(R.string.claim_fingerprint_subtitle)
                     .setPositiveButton(android.R.string.ok,
                             (dialog, which) -> viewModel.approveAfterBiometric(reportId))
                     .setNegativeButton(android.R.string.cancel, null)

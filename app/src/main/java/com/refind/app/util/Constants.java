@@ -8,6 +8,8 @@ public final class Constants {
     public static final String COLLECTION_MATCHES = "matches";
     public static final String COLLECTION_CLAIMS = "claims";
     public static final String COLLECTION_NOTIFICATIONS = "notifications";
+    /** Wrong claim answers per claimant and found report: {reportId}_{uid} -> count. */
+    public static final String COLLECTION_CLAIM_ATTEMPTS = "claimAttempts";
     /** Subcollection under reports/{id} that only the reporter can read. */
     public static final String SUBCOLLECTION_PRIVATE = "private";
     public static final String DOC_VERIFICATION = "verification";
@@ -20,6 +22,12 @@ public final class Constants {
     public static final String EXTRA_SOURCE_REPORT_NAME = "extra_source_report_name";
     public static final String EXTRA_SOURCE_LOST_REPORT_ID = "extra_source_lost_report_id";
     public static final String EXTRA_MATCH_ID = "extra_match_id";
+    /** Report that opened this detail screen, so "Buka" on it goes back instead of looping. */
+    public static final String EXTRA_PARENT_REPORT_ID = "extra_parent_report_id";
+    /** Set when a report detail is opened from Kandidat cocok, so its match link goes back. */
+    public static final String EXTRA_FROM_MATCH = "extra_from_match";
+    /** Lost report the finder is answering with "Aku menemukan barang ini". */
+    public static final String EXTRA_TARGET_LOST_ID = "extra_target_lost_id";
     public static final String EXTRA_ITEM_ID = "extra_item_id";
     public static final String EXTRA_NFC_TAG_ID = "extra_nfc_tag_id";
     public static final String EXTRA_NFC_SCAN_ONLY = "extra_nfc_scan_only";

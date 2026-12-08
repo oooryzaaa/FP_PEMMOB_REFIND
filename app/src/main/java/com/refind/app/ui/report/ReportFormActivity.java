@@ -49,6 +49,8 @@ public class ReportFormActivity extends AppCompatActivity {
     private Bitmap selectedPhoto;
     private String type = Report.TYPE_LOST;
     private String nfcTagId;
+    /** Set when the finder came from someone's lost report ("Aku menemukan barang ini"). */
+    private String targetLostId;
     private boolean addressManuallyEdited;
     private boolean settingAddress;
     private int addressLookupGeneration;
@@ -97,6 +99,7 @@ public class ReportFormActivity extends AppCompatActivity {
             type = getIntent().getStringExtra(Constants.EXTRA_REPORT_TYPE);
         }
         nfcTagId = getIntent().getStringExtra(Constants.EXTRA_NFC_TAG_ID);
+        targetLostId = getIntent().getStringExtra(Constants.EXTRA_TARGET_LOST_ID);
 
         boolean isFound = Report.TYPE_FOUND.equals(type);
         binding.tvTitle.setText(isFound ? R.string.form_found_title : R.string.form_lost_title);
@@ -104,7 +107,8 @@ public class ReportFormActivity extends AppCompatActivity {
         binding.groupVerification.setVisibility(isFound ? View.VISIBLE : View.GONE);
 
         setupCategoryChips();
-        applyLostReportPrefill();
+        applyIntentPrefill();
+        prefillFromTargetLost();
         setupNfcQuestion();
         setupAddressField();
         binding.tvDateTime.setText(DateUtils.format(occurredAt));
@@ -160,23 +164,16 @@ public class ReportFormActivity extends AppCompatActivity {
         }
     }
 
-    private void applyLostReportPrefill() {
+    /** Prefills fields when launched from Scan NFC with a matched registered item. */
+    private void applyIntentPrefill() {
         String itemName = getIntent().getStringExtra(Constants.EXTRA_PREFILL_ITEM_NAME);
         if (itemName != null && !itemName.trim().isEmpty()) {
             binding.etName.setText(itemName);
         }
-
         String color = getIntent().getStringExtra(Constants.EXTRA_PREFILL_COLOR);
         if (color != null && !color.trim().isEmpty()) {
             binding.etColor.setText(color);
         }
-
-        String sourceName = getIntent().getStringExtra(Constants.EXTRA_SOURCE_REPORT_NAME);
-        if (sourceName != null && !sourceName.trim().isEmpty()) {
-            binding.tvSourceReportHint.setText(getString(R.string.report_found_from_lost_hint, sourceName));
-            binding.tvSourceReportHint.setVisibility(View.VISIBLE);
-        }
-
         String category = getIntent().getStringExtra(Constants.EXTRA_PREFILL_CATEGORY);
         if (category != null) {
             for (int i = 0; i < binding.chipGroupCategory.getChildCount(); i++) {
@@ -188,6 +185,38 @@ public class ReportFormActivity extends AppCompatActivity {
                 }
             }
         }
+    }
+
+    private void prefillFromTargetLost() {
+        if (targetLostId == null || !Report.TYPE_FOUND.equals(type)) {
+            targetLostId = null;
+            return;
+        }
+        // The owner is already known, so the "Barang punya stiker NFC?" step is not needed.
+        binding.groupNfc.setVisibility(View.GONE);
+        viewModel.loadReport(targetLostId, lost -> {
+            if (lost == null || binding == null) {
+                return;
+            }
+            binding.tvTargetLost.setText(getString(R.string.found_it_form_hint, lost.getItemName()));
+            binding.tvTargetLost.setVisibility(View.VISIBLE);
+            if (textOf(binding.etName).isEmpty()) {
+                binding.etName.setText(lost.getItemName());
+            }
+            if (textOf(binding.etColor).isEmpty() && lost.getColor() != null) {
+                binding.etColor.setText(lost.getColor());
+            }
+            if (binding.chipGroupCategory.getCheckedChipId() == View.NO_ID && lost.getCategory() != null) {
+                for (int i = 0; i < binding.chipGroupCategory.getChildCount(); i++) {
+                    View child = binding.chipGroupCategory.getChildAt(i);
+                    if (child instanceof Chip
+                            && lost.getCategory().equalsIgnoreCase(((Chip) child).getText().toString().trim())) {
+                        ((Chip) child).setChecked(true);
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     private void setupNfcQuestion() {
@@ -357,11 +386,10 @@ public class ReportFormActivity extends AppCompatActivity {
             report.setVerificationQuestion(question);
             report.setVerificationAnswer(answer);
         }
-        report.setSourceLostReportId(getIntent().getStringExtra(Constants.EXTRA_SOURCE_LOST_REPORT_ID));
 
         binding.progress.setVisibility(View.VISIBLE);
         binding.btnSubmit.setEnabled(false);
-        viewModel.submitReport(report, selectedPhoto);
+        viewModel.submitReport(report, selectedPhoto, targetLostId);
     }
 
     private String textOf(android.widget.TextView input) {

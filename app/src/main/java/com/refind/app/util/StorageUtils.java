@@ -156,6 +156,8 @@ public final class StorageUtils {
     }
 
     private static void postError(RepositoryCallback<String> callback, String message) {
+        // Callers treat upload failure as non-fatal and show a generic toast; keep the cause.
+        android.util.Log.w("StorageUtils", "Photo upload failed: " + message);
         MAIN_THREAD.post(() -> callback.onError(message));
     }
 }

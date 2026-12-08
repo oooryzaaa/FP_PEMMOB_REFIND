@@ -50,6 +50,12 @@ public class ReportDetailActivity extends AppCompatActivity {
     private MatchCandidate currentMatch;
     private Report counterpartReport;
     private String loadedCounterpartId;
+    /** Report whose "Lihat laporan" opened this screen; opening it again just goes back. */
+    private String parentReportId;
+    /** True when Kandidat cocok opened this screen; its match link then just goes back. */
+    private boolean fromMatch;
+    /** Found report the glossy "Ini barangku" claims, or null when claiming is not possible. */
+    private String claimTargetId;
     private MapView mapView;
 
     @Override
@@ -59,6 +65,8 @@ public class ReportDetailActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         reportId = getIntent().getStringExtra(Constants.EXTRA_REPORT_ID);
+        parentReportId = getIntent().getStringExtra(Constants.EXTRA_PARENT_REPORT_ID);
+        fromMatch = getIntent().getBooleanExtra(Constants.EXTRA_FROM_MATCH, false);
         if (reportId == null || reportId.isEmpty()) {
             finish();
             return;
@@ -73,19 +81,11 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnOpenMaps.setOnClickListener(v -> openMaps());
-        binding.btnClaim.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ClaimActivity.class);
-            intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
-            if (currentMatch != null && currentMatch.getId() != null) {
-                // Lets the handover mark this match ACCEPTED.
-                intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
-            }
-            startActivity(intent);
-        });
+        binding.btnClaim.setOnClickListener(v -> openClaim());
+        binding.btnFoundIt.setOnClickListener(v -> openFoundForm());
         binding.btnHandover.setOnClickListener(v -> confirmHandover());
         binding.btnNotMine.setOnClickListener(v -> rejectCurrentMatch());
         binding.btnOpenCounterpart.setOnClickListener(v -> openCounterpartReport());
-        binding.btnReportFound.setOnClickListener(v -> reportFoundFromLost());
         binding.btnWithdraw.setOnClickListener(v -> confirmWithdraw());
 
         registration = reportRepository.listenReport(reportId, new RepositoryCallback<Report>() {
@@ -124,30 +124,138 @@ public class ReportDetailActivity extends AppCompatActivity {
         }
 
         ensureMatchListener(report);
+        loadCounterpartIfNeeded();
         renderMatchCard();
-
-        boolean mine = isMine(report);
-        boolean found = Report.TYPE_FOUND.equals(report.getType());
-        boolean withdrawable = Report.canWithdraw(report.getStatus());
-
-        boolean canClaim = !mine && found && withdrawable;
-        binding.btnClaim.setVisibility(canClaim ? View.VISIBLE : View.GONE);
-        binding.btnNotMine.setVisibility(canClaim ? View.VISIBLE : View.GONE);
-
-        boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
-        binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
-        binding.layoutClaimActions.setVisibility(canClaim || canHandover ? View.VISIBLE : View.GONE);
-
-        boolean canReportFound = !mine && Report.TYPE_LOST.equals(report.getType())
-                && Report.STATUS_ACTIVE.equals(report.getStatus());
-        binding.btnReportFound.setVisibility(canReportFound ? View.VISIBLE : View.GONE);
-        binding.btnWithdraw.setVisibility(mine && withdrawable ? View.VISIBLE : View.GONE);
-
+        renderActions();
         updateMap();
     }
 
+    private static boolean isOpen(Report report) {
+        String status = report.getStatus();
+        return status == null || Report.STATUS_ACTIVE.equals(status)
+                || Report.STATUS_MATCHED.equals(status);
+    }
+
+    /**
+     * One place decides the sticky actions, so the owner can claim straight from their own lost
+     * report (no hopping to the found report and back) and finished reports show what happened.
+     */
+    private void renderActions() {
+        if (binding == null || currentReport == null) {
+            return;
+        }
+        Report report = currentReport;
+        boolean mine = isMine(report);
+        boolean found = Report.TYPE_FOUND.equals(report.getType());
+        boolean open = isOpen(report);
+
+        claimTargetId = null;
+        if (!mine && found && open) {
+            claimTargetId = reportId;
+        } else if (mine && !found && open && currentMatch != null && counterpartReport != null
+                && Report.TYPE_FOUND.equals(counterpartReport.getType())
+                && isOpen(counterpartReport)
+                && !isMine(counterpartReport)) {
+            claimTargetId = counterpartReport.getId();
+        }
+        boolean canClaim = claimTargetId != null;
+        binding.btnClaim.setVisibility(canClaim ? View.VISIBLE : View.GONE);
+        // Only a real candidate can be dismissed; browsing someone's found item has none.
+        binding.btnNotMine.setVisibility(canClaim && currentMatch != null ? View.VISIBLE : View.GONE);
+
+        // Someone else's open lost report: the viewer is a possible finder, not a claimant.
+        boolean alreadyAnswered = currentMatch != null;
+        boolean canReportFound = !mine && !found && open && !alreadyAnswered;
+        binding.btnFoundIt.setVisibility(canReportFound ? View.VISIBLE : View.GONE);
+
+        boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
+        binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
+        binding.layoutClaimActions.setVisibility(
+                canClaim || canReportFound || canHandover ? View.VISIBLE : View.GONE);
+
+        binding.btnWithdraw.setVisibility(mine && open ? View.VISIBLE : View.GONE);
+
+        int note = 0;
+        if (!mine && !found && open && alreadyAnswered) {
+            note = R.string.found_it_note;
+        } else if (Report.STATUS_CLOSED.equals(report.getStatus())
+                || Report.STATUS_CANCELLED.equals(report.getStatus())) {
+            note = R.string.report_closed_note;
+        } else if (Report.STATUS_RETURNED.equals(report.getStatus())) {
+            note = R.string.report_returned_note;
+        } else if (Report.STATUS_CLAIMED.equals(report.getStatus())) {
+            note = canHandover ? R.string.claim_waiting_handover : R.string.claim_in_progress_note;
+        }
+        if (note != 0) {
+            binding.tvStatusNote.setText(note);
+            binding.tvStatusNote.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvStatusNote.setVisibility(View.GONE);
+        }
+    }
+
+    private void openClaim() {
+        if (claimTargetId == null) {
+            return;
+        }
+        Intent intent = new Intent(this, ClaimActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_ID, claimTargetId);
+        if (currentMatch != null && currentMatch.getId() != null
+                && claimTargetId.equals(currentMatch.getFoundReportId())) {
+            // Lets approval/handover close the owner's lost report and accept this match.
+            intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
+        }
+        startActivity(intent);
+    }
+
+    /** Found-report form tied to this lost report, prefilled so the finder only adds proof. */
+    private void openFoundForm() {
+        if (currentReport == null) {
+            return;
+        }
+        Intent intent = new Intent(this, ReportFormActivity.class);
+        intent.putExtra(Constants.EXTRA_REPORT_TYPE, Report.TYPE_FOUND);
+        intent.putExtra(Constants.EXTRA_TARGET_LOST_ID, reportId);
+        startActivity(intent);
+    }
+
+    private void confirmWithdraw() {
+        if (currentReport == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.withdraw_title)
+                .setMessage(R.string.withdraw_message)
+                .setPositiveButton(R.string.withdraw_confirm, (dialog, which) -> withdraw())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void withdraw() {
+        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || currentReport == null) {
+            return;
+        }
+        binding.btnWithdraw.setEnabled(false);
+        reportRepository.withdrawReport(currentReport, user.getUid(), new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                Toast.makeText(ReportDetailActivity.this, R.string.withdraw_success,
+                        Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onError(String message) {
+                binding.btnWithdraw.setEnabled(true);
+                Toast.makeText(ReportDetailActivity.this, message, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
     private void ensureMatchListener(Report report) {
-        if (Report.STATUS_CANCELLED.equals(report.getStatus())) {
+        if (Report.STATUS_CLOSED.equals(report.getStatus())
+                || Report.STATUS_CANCELLED.equals(report.getStatus())) {
             if (matchRegistration != null) {
                 matchRegistration.remove();
                 matchRegistration = null;
@@ -177,6 +285,7 @@ public class ReportDetailActivity extends AppCompatActivity {
                         currentMatch = data;
                         loadCounterpartIfNeeded();
                         renderMatchCard();
+                        renderActions();
                     }
 
                     @Override
@@ -212,6 +321,7 @@ public class ReportDetailActivity extends AppCompatActivity {
                 }
                 counterpartReport = data;
                 renderMatchCard();
+                renderActions();
                 updateMap();
             }
 
@@ -226,7 +336,8 @@ public class ReportDetailActivity extends AppCompatActivity {
         if (binding == null || currentReport == null) {
             return;
         }
-        if (Report.STATUS_CANCELLED.equals(currentReport.getStatus())) {
+        if (Report.STATUS_CLOSED.equals(currentReport.getStatus())
+                || Report.STATUS_CANCELLED.equals(currentReport.getStatus())) {
             binding.cardMatch.setVisibility(View.GONE);
             return;
         }
@@ -306,60 +417,16 @@ public class ReportDetailActivity extends AppCompatActivity {
         if (targetId == null || targetId.isEmpty() || targetId.equals(reportId)) {
             return;
         }
-        Intent intent = new Intent(this, ReportDetailActivity.class);
-        intent.putExtra(Constants.EXTRA_REPORT_ID, targetId);
+        if (fromMatch || targetId.equals(parentReportId)) {
+            // Opened from Kandidat cocok (or from that report): go back instead of stacking
+            // detail -> candidate -> detail -> ... screens.
+            finish();
+            return;
+        }
+        Intent intent = new Intent(this, MatchDetailActivity.class);
+        intent.putExtra(Constants.EXTRA_MATCH_ID, currentMatch.getId());
+        intent.putExtra(Constants.EXTRA_PARENT_REPORT_ID, reportId);
         startActivity(intent);
-    }
-
-    private void reportFoundFromLost() {
-        if (currentReport == null || !Report.TYPE_LOST.equals(currentReport.getType())
-                || !Report.STATUS_ACTIVE.equals(currentReport.getStatus()) || isMine(currentReport)) {
-            return;
-        }
-        Intent intent = new Intent(this, ReportFormActivity.class);
-        intent.putExtra(Constants.EXTRA_REPORT_TYPE, Report.TYPE_FOUND);
-        intent.putExtra(Constants.EXTRA_PREFILL_ITEM_NAME, currentReport.getItemName());
-        intent.putExtra(Constants.EXTRA_PREFILL_CATEGORY, currentReport.getCategory());
-        intent.putExtra(Constants.EXTRA_PREFILL_COLOR, currentReport.getColor());
-        intent.putExtra(Constants.EXTRA_SOURCE_REPORT_NAME, currentReport.getItemName());
-        intent.putExtra(Constants.EXTRA_SOURCE_LOST_REPORT_ID, currentReport.getId());
-        startActivity(intent);
-    }
-
-    private void confirmWithdraw() {
-        if (currentReport == null || !isMine(currentReport)
-                || !Report.canWithdraw(currentReport.getStatus())) {
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.withdraw_report_title)
-                .setMessage(R.string.withdraw_report_message)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.withdraw_report, (dialog, which) -> withdrawReport())
-                .show();
-    }
-
-    private void withdrawReport() {
-        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null || currentReport == null) {
-            return;
-        }
-        binding.btnWithdraw.setEnabled(false);
-        reportRepository.withdrawReport(reportId, user.getUid(), new RepositoryCallback<Void>() {
-            @Override
-            public void onSuccess(Void data) {
-                Toast.makeText(ReportDetailActivity.this,
-                        R.string.withdraw_report_success, Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onError(String message) {
-                binding.btnWithdraw.setEnabled(true);
-                Toast.makeText(ReportDetailActivity.this,
-                        message == null ? getString(R.string.withdraw_report_failed) : message,
-                        Toast.LENGTH_LONG).show();
-            }
-        });
     }
 
     private void rejectCurrentMatch() {
@@ -399,6 +466,7 @@ public class ReportDetailActivity extends AppCompatActivity {
         }
         GeoPoint position = new GeoPoint(currentReport.getLatitude(), currentReport.getLongitude());
         Marker marker = new Marker(mapView);
+        marker.setIcon(androidx.core.content.ContextCompat.getDrawable(this, pinFor(currentReport)));
         marker.setPosition(position);
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marker.setTitle(currentReport.getItemName());
@@ -410,6 +478,8 @@ public class ReportDetailActivity extends AppCompatActivity {
             GeoPoint otherPos = new GeoPoint(
                     counterpartReport.getLatitude(), counterpartReport.getLongitude());
             Marker otherMarker = new Marker(mapView);
+            otherMarker.setIcon(androidx.core.content.ContextCompat.getDrawable(this,
+                    pinFor(counterpartReport)));
             otherMarker.setPosition(otherPos);
             otherMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             otherMarker.setTitle(counterpartReport.getItemName());
@@ -418,6 +488,11 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         mapView.getController().setCenter(position);
         mapView.invalidate();
+    }
+
+    private static int pinFor(Report report) {
+        return Report.TYPE_LOST.equals(report.getType())
+                ? R.drawable.ic_pin_lost : R.drawable.ic_pin_found;
     }
 
     private void openMaps() {

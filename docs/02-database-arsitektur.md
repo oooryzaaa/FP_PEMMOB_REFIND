@@ -89,6 +89,7 @@ Aturan penting:
 | `reports/{id}/private` | Subkoleksi khusus pelapor; dok `verification` berisi jawaban verifikasi | `verification` |
 | `matches` | Kandidat kecocokan Lost ↔ Found | auto ID |
 | `claims` | Klaim & verifikasi serah terima | auto ID |
+| `claimAttempts` | Jumlah jawaban verifikasi salah per pengklaim | `{reportId}_{uid}` |
 | `notifications` | Notifikasi in-app per pengguna | auto ID |
 
 ### 2.2 ERD Logis
@@ -217,8 +218,7 @@ erDiagram
 | `address` | string? | nama tempat/alamat dari reverse geocode atau input pengguna (opsional, digunakan untuk pencarian lokasi) |
 | `occurredAt` | number | waktu kejadian |
 | `verificationQuestion` | string? | **khusus FOUND**: pertanyaan rahasia |
-| `sourceLostReportId` | string? | **khusus FOUND**: laporan hilang yang menjadi sumber flow “Saya menemukan barang ini”; laporan tetap melalui verifikasi klaim |
-| `status` | string | `ACTIVE` → `MATCHED` → `CLAIMED` → `RETURNED`; pelapor dapat mencabut status `ACTIVE`/`MATCHED` menjadi `CANCELLED`; laporan aktif dapat menjadi `EXPIRED` |
+| `status` | string | `ACTIVE` → `MATCHED` → `CLAIMED` → `RETURNED` / `EXPIRED`; `CLOSED` (atau legacy `CANCELLED`) = dicabut pelapor dari `ACTIVE`/`MATCHED` |
 | `mlLabels` | array<string> | top-5 label ML Kit |
 | `dominantColorHex` | string? | warna dominan foto, mis. `#1A1A1A` |
 | `createdAt` | number | epoch millis |
@@ -255,6 +255,22 @@ erDiagram
 | `ownerFingerprintVerified` | boolean | pemilik sudah verifikasi |
 | `finderFingerprintVerified` | boolean | penemu sudah verifikasi |
 | `createdAt` | number | epoch millis |
+
+#### `claimAttempts/{reportId}_{uid}`
+
+| field | tipe | keterangan |
+|---|---|---|
+| `reportId` | string | laporan temuan yang diklaim |
+| `ownerId` | string | uid pengklaim (pemilik dokumen) |
+| `count` | number | jawaban salah, naik 1 per percobaan; klaim ditolak rules jika `>= 3` |
+| `updatedAt` | number | epoch ms |
+
+Jawaban salah tidak membuat dokumen `claims` (ditolak rules), jadi batas 3 percobaan disimpan
+di sini (plus salinan lokal SharedPreferences) agar tidak reset saat layar klaim dibuka ulang.
+**Batasan demo:** penghitung ini ditulis oleh aplikasi resmi, bukan server. Klien yang
+dimodifikasi bisa melewati penghitung dan menebak berulang kali (penolakan rules sudah memberi
+tahu jawaban salah). Penegakan penuh butuh Cloud Function yang memeriksa jawaban dan menaikkan
+`count` di server; ini di luar cakupan karena proyek tidak memakai Cloud Functions.
 
 #### `notifications/{notificationId}`
 
@@ -308,7 +324,8 @@ hasil dan langkah uji manual di
 | `reports` | semua user login | pelapor: ubah laporan sendiri (tipe tetap), cabut hanya status `ACTIVE`/`MATCHED`; pencabutan menolak match dan klaim `PENDING` terkait; laporan temuan boleh menunjuk laporan hilang aktif/matched milik user lain; pihak lain: hanya `status` → `MATCHED`/`CLAIMED`/`RETURNED`; `verificationAnswer` tidak boleh ditulis |
 | `reports/{id}/private` | hanya pelapor | hanya pelapor (boleh dalam batch yang sama dengan create report) |
 | `matches` | hanya `ownerId`/`finderId` | create oleh salah satu pihak, status `NEW`; update hanya `status` oleh peserta |
-| `claims` | hanya `ownerId`/`finderId` | create oleh pengklaim hanya untuk report `FOUND` aktif/matched, `PENDING`, `finderId` = pelapor report, `answer` cocok; transisi status dikunci per peran |
+| `claims` | hanya `ownerId`/`finderId` | create oleh pengklaim hanya untuk report `FOUND` aktif/matched, `PENDING`, `finderId` = pelapor report, `answer` cocok, `claimAttempts.count < 3`; transisi status dikunci per peran |
+| `claimAttempts` | hanya `ownerId` | create `count == 1` dengan id `{reportId}_{uid}`; update hanya `count + 1`; tidak bisa dihapus |
 | `notifications` | hanya penerima | create oleh siapa saja (`read == false`); update hanya `read` oleh penerima |
 
 Query ke `matches`/`claims` **wajib** memfilter uid peserta, karena Firestore menolak seluruh
@@ -448,9 +465,29 @@ com.refind.app
    upload foto (non-fatal jika Supabase belum dikonfigurasi) → simpan report → matching → kandidat +
    notifikasi (jika ada) → detail.
 2. **Lapor temuan**: sama, ditambah pertanyaan & jawaban verifikasi (wajib).
+2a. **Aku menemukan barang ini**: di detail laporan hilang milik orang lain, tombol ini membuka
+   form temuan yang sudah terisi nama/kategori/warna. Setelah dikirim, laporan temuan langsung
+   dipasangkan ke laporan hilang itu (match dibuat tanpa ambang skor, AI matching dilewati) dan
+   pemilik mendapat notifikasi "Seseorang menemukan barangmu". Pemilik tetap harus lolos
+   pertanyaan verifikasi.
 3. **Scan NFC**: tag → `nfcTagId` → lookup item → notifikasi pemilik + penemu → klaim.
-4. **Klaim**: pemilik menjawab pertanyaan (maks 3x) → fingerprint pemilik → status `APPROVED` →
-   penemu konfirmasi fingerprint → report `RETURNED`, match `ACCEPTED`, claim `COMPLETED`.
+4. **Klaim**: pemilik bisa klaim langsung dari laporan hilangnya sendiri (atau dari laporan temuan) →
+   menjawab pertanyaan (maks 3x) → fingerprint pemilik → claim `APPROVED`, report temuan **dan**
+   report hilang pasangannya `CLAIMED`, match `ACCEPTED` → penemu konfirmasi fingerprint → kedua
+   report `RETURNED`, claim `COMPLETED`. Laporan `CLAIMED`/`RETURNED` keluar dari daftar aktif dan
+   tetap terlihat di Profil → Laporan saya.
+4a. **Kandidat cocok** (`MatchDetailActivity`): notifikasi match, kartu kandidat Dashboard, dan
+   "Lihat kandidat" di detail laporan membuka satu layar yang sama untuk pemilik dan penemu (skor,
+   alasan, dua laporan berdampingan, peta dua pin). Pemilik: "Bukan milikku" / "Ini barangku";
+   penemu hanya menunggu, lalu "Konfirmasi serah terima" setelah klaim disetujui.
+   Matching juga mempertimbangkan laporan `MATCHED`, dan kedua laporan ditandai `MATCHED`.
+   Skor tanpa bukti barang (nama/deskripsi atau label foto tidak ada yang sama) dibatasi 45%,
+   dan kategori "Lainnya" hanya dihitung setengah, supaya barang berbeda di lokasi yang sama
+   tidak dianggap cocok.
+   Saat klaim disetujui, kandidat lain dari laporan hilang yang sama ditandai `REJECTED`, laporan
+   temuannya kembali `ACTIVE`, dan penemunya diberi tahu.
+4b. **Cabut laporan**: pelapor menekan "Cabut laporan" → report `CLOSED` (keluar dari daftar &
+   matching) dan match `NEW` miliknya ditandai `REJECTED`.
 5. **Notifikasi**: dokumen `notifications` realtime → unread dot pada bottom nav → daftar
    notifikasi → buka detail. Badge angka jumlah belum dibaca dan FCM masih rencana (#24).
 

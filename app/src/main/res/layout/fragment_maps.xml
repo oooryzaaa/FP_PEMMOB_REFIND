@@ -27,12 +27,38 @@
             android:text="@string/map_title"
             android:textAppearance="@style/TextAppearance.ReFind.Title" />
 
-        <TextView
+        <com.google.android.material.chip.ChipGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/map_hint"
-            android:textAppearance="@style/TextAppearance.ReFind.BodySmall" />
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:text="@string/map_legend_lost"
+                android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
+                app:drawableStartCompat="@drawable/bg_dot_lost" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:text="@string/map_legend_found"
+                android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
+                app:drawableStartCompat="@drawable/bg_dot_found" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:text="@string/map_legend_me"
+                android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
+                app:drawableStartCompat="@drawable/bg_dot_me" />
+        </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton

@@ -52,10 +52,14 @@ service cloud.firestore {
         (resource.data.reporterId == uid()
           && request.resource.data.reporterId == uid()
           && request.resource.data.type == resource.data.type
-          && (request.resource.data.status != 'CANCELLED'
+          && (!(request.resource.data.status in ['CANCELLED', 'CLOSED'])
             || resource.data.status in ['ACTIVE', 'MATCHED']))
         || (changedOnly(['status'])
           && request.resource.data.status in ['MATCHED', 'CLAIMED', 'RETURNED'])
+        // A cancelled candidate puts the other side's report back on the active list.
+        || (changedOnly(['status'])
+          && resource.data.status == 'MATCHED'
+          && request.resource.data.status == 'ACTIVE')
       );
       allow delete: if signedIn() && resource.data.reporterId == uid();
 
@@ -78,10 +82,31 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Wrong verification answers per claimant and found report ({reportId}_{uid}). A wrong
+    // answer creates no claim, so this is what keeps the 3-attempt limit across sessions.
+    // DEMO LIMIT: the official app records each wrong answer, but a modified client can skip
+    // the counter and keep guessing (a denied create already says "wrong"). Enforcing it needs
+    // a Cloud Function that checks the answer and increments the count server-side.
+    match /claimAttempts/{attemptId} {
+      allow read: if signedIn() && resource.data.ownerId == uid();
+      allow create: if signedIn()
+        && attemptId == request.resource.data.reportId + '_' + uid()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.count == 1;
+      allow update: if signedIn()
+        && resource.data.ownerId == uid()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.reportId == resource.data.reportId
+        && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+
     match /claims/{claimId} {
       allow read: if signedIn() && isParticipant(resource.data);
       allow create: if signedIn()
         && request.resource.data.ownerId == uid()
+        && (!exists(/databases/$(database)/documents/claimAttempts/$(request.resource.data.reportId + '_' + uid()))
+          || get(/databases/$(database)/documents/claimAttempts/$(request.resource.data.reportId + '_' + uid())).data.count < 3)
         && request.resource.data.ownerId != request.resource.data.finderId
         && request.resource.data.status == 'PENDING'
         && request.resource.data.finderId ==

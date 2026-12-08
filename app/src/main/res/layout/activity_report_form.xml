@@ -42,14 +42,17 @@
             android:paddingBottom="@dimen/section_gap">
 
             <TextView
-                android:id="@+id/tvSourceReportHint"
+                android:id="@+id/tvTargetLost"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_card"
+                android:drawablePadding="12dp"
+                android:gravity="center_vertical"
                 android:padding="@dimen/card_padding"
                 android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_pin_lost" />
 
             <LinearLayout
                 android:id="@+id/groupNfc"

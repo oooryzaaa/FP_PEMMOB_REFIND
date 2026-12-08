@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.refind.app.R;
+import com.refind.app.data.model.MatchCandidate;
 import com.refind.app.data.model.Report;
 import com.refind.app.databinding.FragmentDashboardBinding;
 import com.refind.app.ui.MainActivity;
@@ -56,7 +57,7 @@ public class DashboardFragment extends Fragment {
         binding.cardFound.setOnClickListener(v -> openForm(Report.TYPE_FOUND));
         binding.cardItems.setOnClickListener(v -> startActivity(new Intent(requireContext(), ItemsActivity.class)));
         binding.cardMap.setOnClickListener(v -> ((MainActivity) requireActivity()).openMaps());
-        binding.btnSeeCandidates.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_reports));
+        binding.btnSeeCandidates.setOnClickListener(v -> openLatestCandidate());
         binding.btnEmptyLost.setOnClickListener(v -> openForm(Report.TYPE_LOST));
         binding.btnEmptyFound.setOnClickListener(v -> openForm(Report.TYPE_FOUND));
         binding.btnNotifications.setOnClickListener(v -> ((MainActivity) requireActivity()).selectTab(R.id.nav_notifications));
@@ -103,6 +104,18 @@ public class DashboardFragment extends Fragment {
         if (!trimmed.isEmpty()) {
             binding.tvAvatar.setText(trimmed.substring(0, 1).toUpperCase(Locale.ROOT));
         }
+    }
+
+    /** Opens the candidate (found report) itself; it has the claim button. */
+    private void openLatestCandidate() {
+        MatchCandidate match = viewModel.getLatestMatch().getValue();
+        if (match == null || match.getId() == null || match.getId().isEmpty()) {
+            ((MainActivity) requireActivity()).selectTab(R.id.nav_reports);
+            return;
+        }
+        Intent intent = new Intent(requireContext(), com.refind.app.ui.report.MatchDetailActivity.class);
+        intent.putExtra(Constants.EXTRA_MATCH_ID, match.getId());
+        startActivity(intent);
     }
 
     private void openForm(String type) {

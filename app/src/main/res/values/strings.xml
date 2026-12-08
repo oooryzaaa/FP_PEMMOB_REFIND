@@ -82,7 +82,9 @@
     <!-- Maps -->
     <string name="map_title">Peta temuan</string>
     <string name="my_location">Lokasi saya</string>
-    <string name="map_hint">Marker merah = barang hilang, hijau = barang temuan.</string>
+    <string name="map_legend_lost">Hilang</string>
+    <string name="map_legend_found">Temuan</string>
+    <string name="map_legend_me">Posisimu</string>
     <string name="location_permission_denied">Izin lokasi diperlukan untuk fitur ini</string>
 
     <!-- Notifications -->
@@ -125,7 +127,6 @@
     <string name="save_report">Kirim laporan</string>
     <string name="report_found_from_lost">Saya menemukan barang ini</string>
     <string name="report_found_from_lost_hint">Laporan temuan ini mengacu pada kehilangan “%1$s”. Lengkapi deskripsi, lokasi penemuan, dan pertanyaan verifikasi.</string>
-    <string name="withdraw_report">Cabut laporan</string>
     <string name="withdraw_report_title">Cabut laporan ini?</string>
     <string name="withdraw_report_message">Laporan tidak akan tampil sebagai laporan aktif atau dicocokkan lagi. Data tetap tersimpan di riwayat.</string>
     <string name="withdraw_report_success">Laporan berhasil dicabut</string>
@@ -154,10 +155,45 @@
     <string name="match_percent">%1$d%%</string>
     <string name="match_counterpart_lost">Laporan hilang cocok</string>
     <string name="match_counterpart_found">Barang temuan cocok</string>
-    <string name="match_open_counterpart">Lihat laporan</string>
+    <string name="match_open_counterpart">Lihat kandidat</string>
+    <string name="match_detail_title">Kandidat cocok</string>
+    <string name="match_ai_label">Kecocokan AI</string>
+    <string name="match_compare_title">Bandingkan barang</string>
+    <string name="match_distance_title">Jarak lokasi</string>
+    <string name="match_legend_lost">Lokasi hilang</string>
+    <string name="match_legend_found">Lokasi temuan</string>
+    <string name="match_role_your_lost">Laporanmu</string>
+    <string name="match_role_lost">Laporan kehilangan</string>
+    <string name="match_role_found">Barang temuan</string>
+    <string name="match_role_your_found">Temuanmu</string>
+    <string name="match_party_finder">Ditemukan oleh pengguna ReFind</string>
+    <string name="match_party_owner">Dilaporkan hilang oleh pengguna ReFind</string>
+    <string name="match_note_owner">Kamu akan diminta menjawab pertanyaan verifikasi dari penemu.</string>
+    <string name="match_note_finder_wait">Pemilik harus menjawab pertanyaan verifikasimu dulu. Data pribadimu tidak ditampilkan.</string>
+    <string name="match_note_owner_claimed">Klaim disetujui. Temui penemu, lalu penemu mengonfirmasi serah terima dengan sidik jari.</string>
+    <string name="match_note_finder_claimed">Pemilik sudah lolos verifikasi. Temui pemilik, lalu konfirmasi serah terima dengan sidik jarimu.</string>
+    <string name="match_note_returned">Serah terima selesai. Barang sudah kembali ke pemiliknya.</string>
+    <string name="match_note_closed">Salah satu laporan sudah dicabut, jadi kandidat ini tidak bisa dilanjutkan.</string>
+    <string name="match_note_rejected">Kandidat ini sudah ditandai tidak cocok.</string>
+    <string name="match_not_same">Bukan barang yang sama</string>
+    <string name="match_rejected_finder_toast">Kandidat ditandai tidak cocok</string>
+    <string name="match_not_available">Kandidat ini tidak ditemukan atau sudah tidak berlaku.</string>
     <string name="match_rejected_toast">Kandidat ditandai bukan milikmu</string>
     <string name="match_label">%1$d%% match</string>
     <string name="claim_not_owner">Laporan milik sendiri</string>
+    <string name="claim_fingerprint_subtitle">Konfirmasi sidik jarimu untuk mengajukan klaim barang ini.</string>
+    <string name="status_closed">Dicabut</string>
+    <string name="my_reports_title">Laporan saya</string>
+    <string name="empty_my_reports">Kamu belum pernah membuat laporan.</string>
+    <string name="withdraw_report">Cabut laporan</string>
+    <string name="withdraw_title">Cabut laporan ini?</string>
+    <string name="withdraw_message">Laporan tidak tampil lagi di daftar dan tidak dicocokkan dengan laporan lain. Kandidat yang ada ikut dibatalkan.</string>
+    <string name="withdraw_confirm">Cabut</string>
+    <string name="withdraw_success">Laporan dicabut</string>
+    <string name="report_closed_note">Laporan ini sudah dicabut oleh pelapor.</string>
+    <string name="claim_in_progress_note">Klaim disetujui. Atur pertemuan dengan penemu untuk serah terima.</string>
+    <string name="claim_waiting_handover">Pemilik sudah verifikasi. Bertemu langsung, cek barang, lalu konfirmasi serah terima.</string>
+    <string name="report_returned_note">Barang sudah dikembalikan ke pemiliknya.</string>
 
     <!-- Location picker -->
     <string name="picker_title">Pilih lokasi</string>
@@ -219,6 +255,9 @@
     <string name="photo_label">Foto barang</string>
     <string name="photo_hint">ML Kit mendeteksi foto untuk mengenali barang lebih akurat.</string>
     <string name="not_mine">Bukan milikku</string>
+    <string name="found_it">Aku menemukan barang ini</string>
+    <string name="found_it_form_hint">Menjawab laporan hilang \"%1$s\". Laporan temuanmu langsung dikirim ke pemiliknya. Tambahkan foto dan pertanyaan yang hanya bisa dijawab pemilik.</string>
+    <string name="found_it_note">Kamu sudah melaporkan temuan untuk barang ini. Tunggu pemilik memverifikasi.</string>
     <string name="handover_note">Pastikan bertemu langsung dan cek barang sebelum konfirmasi.</string>
     <string name="verification_note">Jawaban verifikasi dicek tanpa membuka data pribadi penemu.</string>
     <string name="match_card_title">Kemungkinan cocok</string>
