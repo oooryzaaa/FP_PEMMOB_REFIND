@@ -99,7 +99,7 @@ public final class SimilarityScorer {
             "brand", "logo", "label", "indoor", "pattern", "circle", "symbol", "image",
             "photography", "display device", "shadow", "output device", "multimedia",
             "communication device", "input device", "office supplies", "accessory", "steel",
-            "silver", "aluminum", "leather", "textile", "object", "thing"));
+            "silver", "aluminum", "textile", "object", "thing"));
 
     private static final Map<String, String> COLOR_MAP = new HashMap<>();
 
@@ -181,8 +181,8 @@ public final class SimilarityScorer {
         boolean labelEvidence = !toSpecificLabels(lost.getMlLabels()).isEmpty()
                 && !toSpecificLabels(found.getMlLabels()).isEmpty() && labels >= MIN_LABEL_EVIDENCE;
 
-        // If item names disagree completely (e.g. "jam" vs "remot kipas"), cap score below threshold unless photo labels agree strongly.
-        if (nameMismatch && labels < 0.40) {
+        // If item names disagree completely (e.g. "jam" vs "remot kipas"), cap score below threshold unless specific photo labels agree strongly.
+        if (nameMismatch && (!labelEvidence || labels < 0.40)) {
             total = Math.min(total, NO_EVIDENCE_CAP);
         } else if (!textEvidence && !labelEvidence) {
             total = Math.min(total, NO_EVIDENCE_CAP);

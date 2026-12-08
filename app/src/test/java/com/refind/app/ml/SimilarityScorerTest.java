@@ -180,4 +180,20 @@ public class SimilarityScorerTest {
         assertTrue("Expected score below threshold 0.55 for Jam vs Remot Kipas, got " + score,
                 score < Constants.MATCH_THRESHOLD);
     }
+
+    @Test
+    public void watchAndRemoteWithoutPhotosAndSharedPlaceWordDoNotMatch() {
+        Report jamHitam = buildReport(
+                Report.TYPE_LOST, "Jam hitam", "Elektronik", "Hitam", "#1A1A1A",
+                "Hilang di kantin pusat ITS", -7.2819, 112.7951);
+        jamHitam.setMlLabels(Collections.emptyList());
+        Report remotHitam = buildReport(
+                Report.TYPE_FOUND, "Remot Kipas hitam", "Elektronik", "Hitam", "#1A1A1A",
+                "Ditemukan di kantin pusat ITS", -7.2819, 112.7951);
+        remotHitam.setMlLabels(Collections.emptyList());
+
+        double score = SimilarityScorer.score(jamHitam, remotHitam);
+        assertTrue("Expected no match when names disagree without specific photo evidence, got " + score,
+                score < Constants.MATCH_THRESHOLD);
+    }
 }
