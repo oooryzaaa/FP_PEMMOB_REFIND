@@ -1,10 +1,14 @@
 package com.refind.app.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -27,6 +31,7 @@ import com.refind.app.ui.notification.NotificationsFragment;
 import com.refind.app.ui.profile.ProfileFragment;
 import com.refind.app.ui.report.ReportsFragment;
 import com.refind.app.util.FirebaseConfig;
+import com.refind.app.util.NotificationHelper;
 import com.refind.app.util.RepositoryCallback;
 
 import java.util.List;
@@ -73,7 +78,18 @@ public class MainActivity extends AppCompatActivity {
             binding.bottomNav.setSelectedItemId(R.id.nav_dashboard);
         }
 
+        requestNotificationPermission();
         listenUnread();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS}, 701);
+            }
+        }
     }
 
     public void selectTab(int itemId) {
@@ -124,12 +140,30 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(List<AppNotification> data) {
                         showUnreadDot(hasUnread(data));
+                        processSystemNotifications(data);
                     }
 
                     @Override
                     public void onError(String message) {
                     }
                 });
+    }
+
+    private void processSystemNotifications(List<AppNotification> data) {
+        if (data == null || data.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        for (AppNotification notification : data) {
+            if (!notification.isRead()
+                    && notification.getId() != null
+                    && !NotificationHelper.isAlreadyShown(this, notification.getId())) {
+                if (now - notification.getCreatedAt() <= 600_000) {
+                    NotificationHelper.showSystemNotification(this, notification);
+                }
+                NotificationHelper.markAsShown(this, notification.getId());
+            }
+        }
     }
 
     private boolean hasUnread(List<AppNotification> data) {

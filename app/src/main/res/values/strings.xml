@@ -91,6 +91,8 @@
     <string name="notifications_title">Notifikasi</string>
     <string name="mark_all_read">Tandai dibaca</string>
     <string name="empty_notifications">Belum ada notifikasi.</string>
+    <string name="notification_channel_name">Pemberitahuan ReFind</string>
+    <string name="notification_channel_desc">Notifikasi kecocokan barang &amp; klaim</string>
 
     <!-- Profile -->
     <string name="profile_title">Profil</string>
