@@ -67,6 +67,9 @@ service cloud.firestore {
 
     // Wrong verification answers per claimant and found report ({reportId}_{uid}). A wrong
     // answer creates no claim, so this is what keeps the 3-attempt limit across sessions.
+    // DEMO LIMIT: the official app records each wrong answer, but a modified client can skip
+    // the counter and keep guessing (a denied create already says "wrong"). Enforcing it needs
+    // a Cloud Function that checks the answer and increments the count server-side.
     match /claimAttempts/{attemptId} {
       allow read: if signedIn() && resource.data.ownerId == uid();
       allow create: if signedIn()

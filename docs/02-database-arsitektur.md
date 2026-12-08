@@ -267,6 +267,10 @@ erDiagram
 
 Jawaban salah tidak membuat dokumen `claims` (ditolak rules), jadi batas 3 percobaan disimpan
 di sini (plus salinan lokal SharedPreferences) agar tidak reset saat layar klaim dibuka ulang.
+**Batasan demo:** penghitung ini ditulis oleh aplikasi resmi, bukan server. Klien yang
+dimodifikasi bisa melewati penghitung dan menebak berulang kali (penolakan rules sudah memberi
+tahu jawaban salah). Penegakan penuh butuh Cloud Function yang memeriksa jawaban dan menaikkan
+`count` di server; ini di luar cakupan karena proyek tidak memakai Cloud Functions.
 
 #### `notifications/{notificationId}`
 
