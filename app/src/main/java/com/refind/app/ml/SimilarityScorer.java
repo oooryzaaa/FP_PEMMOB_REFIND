@@ -107,7 +107,19 @@ public final class SimilarityScorer {
         COLOR_MAP.put("transparan", "#E0E0E0");
     }
 
+    /** Minimum shared-word ratio (name + description) that counts as item evidence. */
+    static final double MIN_TEXT_EVIDENCE = 0.15;
+    /** Minimum shared ML label ratio that counts as item evidence. */
+    static final double MIN_LABEL_EVIDENCE = 0.2;
+    /** Highest score a pair without any item evidence can get (below the match threshold). */
+    static final double NO_EVIDENCE_CAP = 0.45;
+
     private SimilarityScorer() {
+    }
+
+    private static boolean isGenericCategory(String category) {
+        String value = safe(category).toLowerCase(Locale.ROOT).trim();
+        return value.equals("lainnya") || value.equals("other");
     }
 
     public static double score(Report a, Report b) {
@@ -132,7 +144,23 @@ public final class SimilarityScorer {
                 found.getLatitude(), found.getLongitude());
         double location = locationSimilarityFromDistance(distanceKm);
 
+        // "Lainnya" is a catch-all: sharing it says little about being the same item.
+        if (category >= 0.99 && isGenericCategory(lost.getCategory())) {
+            category = 0.5;
+        }
+
         double total = 0.30 * category + 0.20 * color + 0.25 * labels + 0.15 * text + 0.10 * location;
+
+        // Category, color and place alone are not evidence: two black "Lainnya" things reported
+        // in the same canteen are rarely the same item. Require the name/description or the
+        // photo labels to agree at least a little before a pair can reach the threshold.
+        boolean textEvidence = !tokenize(reportText(lost)).isEmpty()
+                && !tokenize(reportText(found)).isEmpty() && text >= MIN_TEXT_EVIDENCE;
+        boolean labelEvidence = !toSet(lost.getMlLabels()).isEmpty()
+                && !toSet(found.getMlLabels()).isEmpty() && labels >= MIN_LABEL_EVIDENCE;
+        if (!textEvidence && !labelEvidence) {
+            total = Math.min(total, NO_EVIDENCE_CAP);
+        }
 
         boolean hasLostVisual = hasVisualData(lost);
         boolean hasFoundVisual = hasVisualData(found);
