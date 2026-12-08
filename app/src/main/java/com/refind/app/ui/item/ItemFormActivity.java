@@ -1,13 +1,12 @@
 package com.refind.app.ui.item;
 
-import android.app.PendingIntent;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.nfc.NfcAdapter;
 import android.nfc.Tag;
-import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
@@ -27,6 +26,8 @@ import com.refind.app.util.Constants;
 import com.refind.app.util.PhotoPicker;
 import com.refind.app.util.RepositoryCallback;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 
 public class ItemFormActivity extends AppCompatActivity {
 
@@ -39,9 +40,8 @@ public class ItemFormActivity extends AppCompatActivity {
     private boolean waitingForNfc = false;
     private String pendingItemId;
     private NfcAdapter nfcAdapter;
-    private PendingIntent nfcPendingIntent;
-    private IntentFilter[] nfcFilters;
     private AlertDialog nfcDialog;
+    private final AtomicBoolean writingTag = new AtomicBoolean(false);
 
     private final PhotoPicker photoPicker = new PhotoPicker(this, photo -> {
         selectedPhoto = photo;
@@ -55,7 +55,6 @@ public class ItemFormActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         repository = new ItemRepository();
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-        setupNfcDispatch();
 
         editItemId = getIntent().getStringExtra(Constants.EXTRA_ITEM_ID);
         setupCategoryDropdown();
@@ -88,7 +87,7 @@ public class ItemFormActivity extends AppCompatActivity {
     }
 
     private void setupCategoryDropdown() {
-        String[] categories = {"Elektronik", "Aksesoris", "Tas", "Dokumen", "Pakaian", "Kunci", "Lainnya"};
+        String[] categories = {"Dompet", "Kunci", "Elektronik", "Tas", "Botol", "Lainnya"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1, categories);
         binding.etCategory.setAdapter(adapter);
@@ -173,19 +172,32 @@ public class ItemFormActivity extends AppCompatActivity {
         }
         pendingItemId = item.getId();
         waitingForNfc = true;
-        enableNfcDispatch();
+        writingTag.set(false);
+        enableReaderModeIfReady();
 
-        nfcDialog = new AlertDialog.Builder(this)
+        boolean enabled = nfcAdapter != null && nfcAdapter.isEnabled();
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle(R.string.nfc_toggle)
-                .setMessage(R.string.paste_tag_hint)
+                .setMessage(enabled ? R.string.paste_tag_hint : R.string.nfc_disabled)
                 .setPositiveButton(R.string.simulate_write, (dialog, which) -> simulatedWrite())
                 .setNegativeButton(R.string.skip, (dialog, which) -> finish())
                 .setOnDismissListener(dialog -> {
                     waitingForNfc = false;
-                    disableNfcDispatch();
+                    disableReaderMode();
                     nfcDialog = null;
-                })
-                .show();
+                });
+        if (!enabled) {
+            builder.setNeutralButton(R.string.nfc_open_settings, (dialog, which) -> openNfcSettings());
+        }
+        nfcDialog = builder.show();
+    }
+
+    private void openNfcSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_NFC_SETTINGS));
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
     }
 
     private void simulatedWrite() {
@@ -206,95 +218,74 @@ public class ItemFormActivity extends AppCompatActivity {
         });
     }
 
-    private void setupNfcDispatch() {
-        if (nfcAdapter == null) {
+    private void enableReaderModeIfReady() {
+        if (nfcAdapter != null && nfcAdapter.isEnabled()) {
+            nfcAdapter.enableReaderMode(this, this::onNfcTagDiscovered, NfcHelper.READER_FLAGS, null);
+        }
+    }
+
+    private void disableReaderMode() {
+        if (nfcAdapter != null) {
+            nfcAdapter.disableReaderMode(this);
+        }
+    }
+
+    private void onNfcTagDiscovered(Tag tag) {
+        if (!waitingForNfc || pendingItemId == null || !writingTag.compareAndSet(false, true)) {
             return;
         }
-        Intent intent = new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            flags |= PendingIntent.FLAG_MUTABLE;
-        }
-        nfcPendingIntent = PendingIntent.getActivity(this, 0, intent, flags);
+        NfcHelper.writeOrBindTag(tag, pendingItemId, new NfcHelper.BindCallback() {
+            @Override
+            public void onSuccess(String boundTagId, boolean writtenNdef) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    binding.getRoot().performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+                    repository.updateNfcTag(pendingItemId, boundTagId, new RepositoryCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void data) {
+                            String msg = writtenNdef
+                                    ? getString(R.string.nfc_written)
+                                    : getString(R.string.nfc_bound_uid, boundTagId);
+                            Toast.makeText(ItemFormActivity.this, msg, Toast.LENGTH_LONG).show();
+                            if (nfcDialog != null) {
+                                nfcDialog.dismiss();
+                            }
+                            finish();
+                        }
 
-        IntentFilter ndef = new IntentFilter(NfcAdapter.ACTION_NDEF_DISCOVERED);
-        try {
-            ndef.addDataType("*/*");
-        } catch (IntentFilter.MalformedMimeTypeException e) {
-            // ignore
-        }
-        nfcFilters = new IntentFilter[]{
-                ndef,
-                new IntentFilter(NfcAdapter.ACTION_TECH_DISCOVERED),
-                new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED)
-        };
-    }
+                        @Override
+                        public void onError(String message) {
+                            writingTag.set(false);
+                            Toast.makeText(ItemFormActivity.this, message, Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                });
+            }
 
-    private void enableNfcDispatch() {
-        if (nfcAdapter != null && nfcAdapter.isEnabled() && nfcPendingIntent != null) {
-            nfcAdapter.enableForegroundDispatch(this, nfcPendingIntent, nfcFilters, null);
-        }
-    }
-
-    private void disableNfcDispatch() {
-        if (nfcAdapter != null) {
-            nfcAdapter.disableForegroundDispatch(this);
-        }
+            @Override
+            public void onError(String message) {
+                runOnUiThread(() -> {
+                    writingTag.set(false);
+                    Toast.makeText(ItemFormActivity.this, message, Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (waitingForNfc) {
-            enableNfcDispatch();
+            enableReaderModeIfReady();
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        disableNfcDispatch();
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        if (!waitingForNfc || pendingItemId == null) {
-            return;
-        }
-        Tag tag = intent.getParcelableExtra(NfcAdapter.EXTRA_TAG);
-        if (tag == null) {
-            return;
-        }
-        NfcHelper.writeItemTag(tag, pendingItemId, new NfcHelper.WriteCallback() {
-            @Override
-            public void onSuccess() {
-                runOnUiThread(() -> repository.updateNfcTag(pendingItemId, pendingItemId,
-                        new RepositoryCallback<Void>() {
-                            @Override
-                            public void onSuccess(Void data) {
-                                Toast.makeText(ItemFormActivity.this,
-                                        R.string.nfc_written, Toast.LENGTH_SHORT).show();
-                                if (nfcDialog != null) {
-                                    nfcDialog.dismiss();
-                                }
-                                finish();
-                            }
-
-                            @Override
-                            public void onError(String message) {
-                                Toast.makeText(ItemFormActivity.this, message, Toast.LENGTH_SHORT).show();
-                            }
-                        }));
-            }
-
-            @Override
-            public void onError(String message) {
-                runOnUiThread(() ->
-                        Toast.makeText(ItemFormActivity.this, message, Toast.LENGTH_SHORT).show());
-            }
-        });
+        disableReaderMode();
     }
 
     private String textOf(android.widget.TextView input) {
