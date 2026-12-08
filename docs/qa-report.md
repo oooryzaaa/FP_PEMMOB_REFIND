@@ -4,7 +4,7 @@
 - **Branch & Commit:** `main` @ `32ce5ea` (setelah merge PR #37 Supabase Storage)
 - **Target Build:** `app-debug.apk` (`58,69 MB`, compileSdk 37, minSdk 24, Java 11)
 - **Perangkat Uji Fisik:** **Samsung Galaxy S24 (`SM-S921B`) — Android 16 (SDK 36)** via ADB USB
-- **Kumpulan Aset Demo (12 PNG + 2 MP4):** [`demo-assets/`](../demo-assets/README.md)
+- **Kumpulan Aset Demo (18 PNG + 4 Slide Perbandingan + 2 Figma + 3 MP4):** [`demo-assets/`](../demo-assets/README.md)
 
 ---
 
@@ -17,7 +17,7 @@
 | Firestore Security Rules (`#21`) | Firestore Emulator (`rules.test.mjs`) | **33 / 33 lulus** (0 gagal) | ✅ LULUS |
 | Live Supabase Storage Smoke Test | HTTP POST/GET (`refind-photos`) | **5 / 5 skenario lulus** (upload, public URL, RLS & MIME guard) | ✅ LULUS |
 | Live Firebase Auth & Firestore Connectivity | REST probe proyek `refind-app-60e0f` | **2 / 2 skenario lulus** (Auth aktif, unauth read ditolak `403`) | ✅ LULUS |
-| Uji HP Fisik — Walkthrough 12 Layar & Logcat | **Samsung Galaxy S24 (Android 16)** | **12 / 12 layar berjalan normal, 0 crash, 0 error logcat** | ✅ LULUS |
+| Uji HP Fisik — Walkthrough 18 Layar & Logcat | **Samsung Galaxy S24 (Android 16)** | **18 / 18 layar berjalan normal, 0 crash, 0 error logcat** | ✅ LULUS |
 | Uji HP Fisik — Interaksi 2 Akun (Match, Klaim, Fingerprint & Tap Stiker NFC) | 2 HP Android (A = Pemilik, B = Penemu) | Uji lintas 2 akun bersama tim | ⏳ TERTUNDA |
 
 ---
@@ -35,11 +35,12 @@ Aplikasi di-install via `adb install -r` dan diuji secara real-time dengan data 
 | 5 | **GPS + Reverse Geocoding (`Geocoder`)** | Koordinat GPS terbaca (`-7.28879, 112.79710`) dan otomatis terisi alamat lengkap kawasan Kampus ITS / Sukolilo, Surabaya. | [`08_form_lapor_temuan_verifikasi.png`](../demo-assets/screenshots/08_form_lapor_temuan_verifikasi.png) | ✅ LULUS |
 | 6 | **Peta Temuan (OpenStreetMap)** | Tile peta Surabaya/ITS termuat cepat, marker laporan tampil akurat, tombol *Lokasi saya* dan atribusi `© OpenStreetMap contributors` terlihat jelas. | [`05_peta_temuan.png`](../demo-assets/screenshots/05_peta_temuan.png) | ✅ LULUS |
 | 7 | **Form Lapor Hilang & Temuan** | 6 chip kategori, hint ML Kit, prompt stiker NFC, pemilih waktu & lokasi, serta panel pertanyaan verifikasi klaim tampil sesuai desain Figma & revisi microcopy PR #35. | [`06_form_lapor_hilang.png`](../demo-assets/screenshots/06_form_lapor_hilang.png), [`07_form_lapor_temuan.png`](../demo-assets/screenshots/07_form_lapor_temuan.png) | ✅ LULUS |
-| 8 | **Barang Saya (Manajemen NFC)** | Menampilkan barang terdaftar beserta foto dan status `NFC tersedia` + FAB tambah. | [`09_barang_saya_nfc.png`](../demo-assets/screenshots/09_barang_saya_nfc.png) | ✅ LULUS |
-| 9 | **Scan NFC** | Mendeteksi status hardware NFC HP secara akurat dan menampilkan panduan aktivasi / simulasi scan. | [`10_scan_nfc.png`](../demo-assets/screenshots/10_scan_nfc.png) | ✅ LULUS |
-| 10 | **Notifikasi & Profil** | Empty state Notifikasi rapi; Profil menampilkan avatar, akun, menu navigasi, tombol keluar, dan versi aplikasi. | [`11_notifikasi.png`](../demo-assets/screenshots/11_notifikasi.png), [`12_profil.png`](../demo-assets/screenshots/12_profil.png) | ✅ LULUS |
-| 11 | **Keamanan Activity Manifest (Live)** | Pemanggilan langsung `MainActivity` dari luar ditolak Android (`SecurityException: not exported`), memastikan hanya `SplashActivity` yang menjadi entry point. | Logcat | ✅ LULUS |
-| 12 | **Stabilitas & Logcat** | Selama navigasi 12 layar & perekaman 2 klip video MP4: **0 crash, 0 error Firestore, 0 error Auth, 0 error StorageUtils**. | [`clip_01`](../demo-assets/videos/clip_01_beranda_laporan_peta.mp4), [`clip_02`](../demo-assets/videos/clip_02_form_nfc_profil.mp4) | ✅ LULUS |
+| 8 | **Barang Saya & Form Daftar Barang (NFC)** | Menampilkan barang terdaftar beserta foto dan status `NFC tersedia`, serta form pendaftaran barang baru (`ItemFormActivity`). | [`09_barang_saya_nfc.png`](../demo-assets/screenshots/09_barang_saya_nfc.png), [`16_form_barang_nfc.png`](../demo-assets/screenshots/16_form_barang_nfc.png) | ✅ LULUS |
+| 9 | **Scan NFC (Mati, Aktif & Simulasi)** | Mendeteksi status NFC mati (`NFC belum aktif`), NFC aktif (`Dekatkan HP ke stiker` + animasi pulse), dan dialog *Simulasikan scan* (`ID tag`). | [`10_scan_nfc.png`](../demo-assets/screenshots/10_scan_nfc.png), [`17_scan_nfc_aktif.png`](../demo-assets/screenshots/17_scan_nfc_aktif.png), [`18_scan_nfc_simulasi.png`](../demo-assets/screenshots/18_scan_nfc_simulasi.png) | ✅ LULUS |
+| 10 | **Pencarian Real-time, PhotoPicker & Pilih Lokasi Peta** | Pencarian `"sony"` langsung menyaring kartu secara instan; bottom sheet *PhotoPicker* (*Ambil foto* / *Pilih dari galeri*) dan `LocationPickerActivity` (peta ITS interaktif + tombol *Gunakan lokasi saya* & *Simpan lokasi*) berfungsi mulus. | [`13_pencarian_laporan.png`](../demo-assets/screenshots/13_pencarian_laporan.png), [`14_photo_picker_sheet.png`](../demo-assets/screenshots/14_photo_picker_sheet.png), [`15_pilih_lokasi_peta.png`](../demo-assets/screenshots/15_pilih_lokasi_peta.png) | ✅ LULUS |
+| 11 | **Notifikasi & Profil** | Empty state Notifikasi rapi; Profil menampilkan avatar, akun, menu navigasi, tombol keluar, dan versi aplikasi. | [`11_notifikasi.png`](../demo-assets/screenshots/11_notifikasi.png), [`12_profil.png`](../demo-assets/screenshots/12_profil.png) | ✅ LULUS |
+| 12 | **Keamanan Activity Manifest (Live)** | Pemanggilan langsung `MainActivity` dari luar ditolak Android (`SecurityException: not exported`), memastikan hanya `SplashActivity` yang menjadi entry point. | Logcat | ✅ LULUS |
+| 13 | **Stabilitas & Logcat** | Selama navigasi 18 layar & perekaman 3 klip video MP4: **0 crash, 0 error Firestore, 0 error Auth, 0 error StorageUtils**. | [`clip_01`](../demo-assets/videos/clip_01_beranda_laporan_peta.mp4), [`clip_02`](../demo-assets/videos/clip_02_form_nfc_profil.mp4), [`clip_03`](../demo-assets/videos/clip_03_pencarian_lokasi_nfc.mp4) | ✅ LULUS |
 
 ---
 
