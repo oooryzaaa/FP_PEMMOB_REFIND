@@ -1,5 +1,6 @@
 package com.refind.app.data.repository;
 
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.Filter;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -22,7 +23,7 @@ public class ClaimRepository {
     private final NotificationRepository notificationRepository = new NotificationRepository();
 
     public void createClaim(Claim claim, RepositoryCallback<Claim> callback) {
-        com.google.firebase.firestore.DocumentReference reference =
+        DocumentReference reference =
                 db.collection(Constants.COLLECTION_CLAIMS).document();
         claim.setId(reference.getId());
         if (claim.getCreatedAt() == 0) {
@@ -81,6 +82,57 @@ public class ClaimRepository {
     }
 
     public void approveAfterOwnerVerification(Claim claim, String reportId, RepositoryCallback<Void> callback) {
+        findPairedReportIds(claim, reportId, (lostId, foundId) ->
+                commitApprove(claim, reportId, lostId, foundId, callback));
+    }
+
+    private interface PairedIdsCallback {
+        void onResult(String lostId, String foundId);
+    }
+
+    private void findPairedReportIds(Claim claim, String reportId, PairedIdsCallback callback) {
+        if (claim != null && claim.getMatchId() != null && !claim.getMatchId().isEmpty()) {
+            db.collection(Constants.COLLECTION_MATCHES).document(claim.getMatchId()).get()
+                    .addOnSuccessListener(matchDoc -> {
+                        if (matchDoc.exists()) {
+                            callback.onResult(matchDoc.getString("lostReportId"), matchDoc.getString("foundReportId"));
+                        } else {
+                            findPairedByReportId(reportId, callback);
+                        }
+                    })
+                    .addOnFailureListener(e -> findPairedByReportId(reportId, callback));
+        } else {
+            findPairedByReportId(reportId, callback);
+        }
+    }
+
+    private void findPairedByReportId(String reportId, PairedIdsCallback callback) {
+        db.collection(Constants.COLLECTION_MATCHES)
+                .where(Filter.or(
+                        Filter.equalTo("foundReportId", reportId),
+                        Filter.equalTo("lostReportId", reportId)))
+                .limit(1)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    if (snapshot != null && !snapshot.isEmpty()) {
+                        DocumentSnapshot matchDoc = snapshot.getDocuments().get(0);
+                        callback.onResult(matchDoc.getString("lostReportId"), matchDoc.getString("foundReportId"));
+                    } else {
+                        db.collection(Constants.COLLECTION_REPORTS).document(reportId).get()
+                                .addOnSuccessListener(reportDoc -> {
+                                    if (reportDoc.exists()) {
+                                        callback.onResult(reportDoc.getString("sourceLostReportId"), null);
+                                    } else {
+                                        callback.onResult(null, null);
+                                    }
+                                })
+                                .addOnFailureListener(e -> callback.onResult(null, null));
+                    }
+                })
+                .addOnFailureListener(e -> callback.onResult(null, null));
+    }
+
+    private void commitApprove(Claim claim, String reportId, String lostId, String foundId, RepositoryCallback<Void> callback) {
         WriteBatch batch = db.batch();
         batch.update(db.collection(Constants.COLLECTION_CLAIMS).document(claim.getId()),
                 "status", Claim.STATUS_APPROVED,
@@ -88,6 +140,14 @@ public class ClaimRepository {
                 "attempts", claim.getAttempts());
         batch.update(db.collection(Constants.COLLECTION_REPORTS).document(reportId),
                 "status", Report.STATUS_CLAIMED);
+        if (lostId != null && !lostId.isEmpty() && !lostId.equals(reportId)) {
+            batch.update(db.collection(Constants.COLLECTION_REPORTS).document(lostId),
+                    "status", Report.STATUS_CLAIMED);
+        }
+        if (foundId != null && !foundId.isEmpty() && !foundId.equals(reportId)) {
+            batch.update(db.collection(Constants.COLLECTION_REPORTS).document(foundId),
+                    "status", Report.STATUS_CLAIMED);
+        }
         batch.commit()
                 .addOnSuccessListener(unused -> {
                     if (claim.getFinderId() != null) {
@@ -104,12 +164,25 @@ public class ClaimRepository {
     }
 
     public void completeHandover(Claim claim, String reportId, RepositoryCallback<Void> callback) {
+        findPairedReportIds(claim, reportId, (lostId, foundId) ->
+                commitHandover(claim, reportId, lostId, foundId, callback));
+    }
+
+    private void commitHandover(Claim claim, String reportId, String lostId, String foundId, RepositoryCallback<Void> callback) {
         WriteBatch batch = db.batch();
         batch.update(db.collection(Constants.COLLECTION_CLAIMS).document(claim.getId()),
                 "status", Claim.STATUS_COMPLETED,
                 "finderFingerprintVerified", true);
         batch.update(db.collection(Constants.COLLECTION_REPORTS).document(reportId),
                 "status", Report.STATUS_RETURNED);
+        if (lostId != null && !lostId.isEmpty() && !lostId.equals(reportId)) {
+            batch.update(db.collection(Constants.COLLECTION_REPORTS).document(lostId),
+                    "status", Report.STATUS_RETURNED);
+        }
+        if (foundId != null && !foundId.isEmpty() && !foundId.equals(reportId)) {
+            batch.update(db.collection(Constants.COLLECTION_REPORTS).document(foundId),
+                    "status", Report.STATUS_RETURNED);
+        }
         if (claim.getMatchId() != null && !claim.getMatchId().isEmpty()) {
             batch.update(db.collection(Constants.COLLECTION_MATCHES).document(claim.getMatchId()),
                     "status", MatchCandidate.STATUS_ACCEPTED);
