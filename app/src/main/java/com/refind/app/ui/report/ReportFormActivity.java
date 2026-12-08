@@ -104,6 +104,7 @@ public class ReportFormActivity extends AppCompatActivity {
         binding.groupVerification.setVisibility(isFound ? View.VISIBLE : View.GONE);
 
         setupCategoryChips();
+        applyLostReportPrefill();
         setupNfcQuestion();
         setupAddressField();
         binding.tvDateTime.setText(DateUtils.format(occurredAt));
@@ -156,6 +157,36 @@ public class ReportFormActivity extends AppCompatActivity {
             chip.setId(View.generateViewId());
             chip.setText(category);
             binding.chipGroupCategory.addView(chip);
+        }
+    }
+
+    private void applyLostReportPrefill() {
+        String itemName = getIntent().getStringExtra(Constants.EXTRA_PREFILL_ITEM_NAME);
+        if (itemName != null && !itemName.trim().isEmpty()) {
+            binding.etName.setText(itemName);
+        }
+
+        String color = getIntent().getStringExtra(Constants.EXTRA_PREFILL_COLOR);
+        if (color != null && !color.trim().isEmpty()) {
+            binding.etColor.setText(color);
+        }
+
+        String sourceName = getIntent().getStringExtra(Constants.EXTRA_SOURCE_REPORT_NAME);
+        if (sourceName != null && !sourceName.trim().isEmpty()) {
+            binding.tvSourceReportHint.setText(getString(R.string.report_found_from_lost_hint, sourceName));
+            binding.tvSourceReportHint.setVisibility(View.VISIBLE);
+        }
+
+        String category = getIntent().getStringExtra(Constants.EXTRA_PREFILL_CATEGORY);
+        if (category != null) {
+            for (int i = 0; i < binding.chipGroupCategory.getChildCount(); i++) {
+                View child = binding.chipGroupCategory.getChildAt(i);
+                if (child instanceof Chip
+                        && category.trim().equalsIgnoreCase(((Chip) child).getText().toString().trim())) {
+                    binding.chipGroupCategory.check(child.getId());
+                    break;
+                }
+            }
         }
     }
 
@@ -326,6 +357,7 @@ public class ReportFormActivity extends AppCompatActivity {
             report.setVerificationQuestion(question);
             report.setVerificationAnswer(answer);
         }
+        report.setSourceLostReportId(getIntent().getStringExtra(Constants.EXTRA_SOURCE_LOST_REPORT_ID));
 
         binding.progress.setVisibility(View.VISIBLE);
         binding.btnSubmit.setEnabled(false);

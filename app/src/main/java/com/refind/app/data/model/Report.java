@@ -15,6 +15,7 @@ public class Report {
     public static final String STATUS_CLAIMED = "CLAIMED";
     public static final String STATUS_RETURNED = "RETURNED";
     public static final String STATUS_EXPIRED = "EXPIRED";
+    public static final String STATUS_CANCELLED = "CANCELLED";
 
     private String id;
     private String type;
@@ -31,6 +32,7 @@ public class Report {
     private String address;
     private long occurredAt;
     private String verificationQuestion;
+    private String sourceLostReportId;
     /**
      * Finder's verification answer. Local only: it is written to
      * {@code reports/{id}/private/verification} by the repository, never to the public report.
@@ -165,6 +167,14 @@ public class Report {
         this.verificationQuestion = verificationQuestion;
     }
 
+    public String getSourceLostReportId() {
+        return sourceLostReportId;
+    }
+
+    public void setSourceLostReportId(String sourceLostReportId) {
+        this.sourceLostReportId = sourceLostReportId;
+    }
+
     @Exclude
     public String getVerificationAnswer() {
         return verificationAnswer;
@@ -181,6 +191,14 @@ public class Report {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public static boolean canWithdraw(String status) {
+        return isActiveOrMatched(status);
+    }
+
+    public static boolean isActiveOrMatched(String status) {
+        return STATUS_ACTIVE.equals(status) || STATUS_MATCHED.equals(status);
     }
 
     public List<String> getMlLabels() {

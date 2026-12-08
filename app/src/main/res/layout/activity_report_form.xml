@@ -41,6 +41,16 @@
             android:paddingHorizontal="@dimen/screen_margin"
             android:paddingBottom="@dimen/section_gap">
 
+            <TextView
+                android:id="@+id/tvSourceReportHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card"
+                android:padding="@dimen/card_padding"
+                android:textAppearance="@style/TextAppearance.ReFind.BodySmall"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/groupNfc"
                 android:layout_width="match_parent"

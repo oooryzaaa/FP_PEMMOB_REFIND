@@ -15,7 +15,7 @@ Pelaporan barang hilang &amp; temuan dengan analisis foto on-device (ML Kit), pe
   <img alt="sensors" src="https://img.shields.io/badge/4%20sensor-GPS%20%C2%B7%20Kamera%20%C2%B7%20NFC%20%C2%B7%20Fingerprint-2563EB" />
   <img alt="maps" src="https://img.shields.io/badge/maps-OpenStreetMap%20(osmdroid)-059669" />
   <img alt="ui" src="https://img.shields.io/badge/ui-Dark%20Magenta%20%C2%B7%20Material%203%20%C2%B7%20Nunito-F472B6" />
-  <img alt="tests" src="https://img.shields.io/badge/build-Gradle%209.6%20%C2%B7%2013%20Unit%20Tests-16A34A" />
+  <img alt="tests" src="https://img.shields.io/badge/build-Gradle%209.6%20%C2%B7%2014%20Unit%20Tests-16A34A" />
 </p>
 
 <p align="center">
@@ -83,6 +83,7 @@ ReFind menyatukan seluruh siklus *Lost &amp; Found* ke dalam satu aplikasi Andro
 |---|---|
 | Sistem desain Dark Magenta | Seluruh layar mengikuti [DESIGN.md](DESIGN.md): mode gelap murni (`#170E1A` / `#251829`), aksen magenta (`#F472B6`), font **Nunito** (`TextAppearance.ReFind.*`), tombol utama glossy (satu per layar), status chip *subtle bubble*, dan floating pill bottom nav dengan tombol **Scan** di tengah. |
 | Beranda &amp; aksi cepat | `DashboardFragment`: grid aksi cepat 2×2 setinggi seragam (Lapor hilang, Lapor temuan, Barang saya, Peta temuan) dan daftar **Laporan aktif** yang menampilkan 5 laporan `ACTIVE`/`MATCHED` terbaru lengkap dengan badge jumlah total aktif. |
+| Laporkan temuan dari kehilangan &amp; cabut laporan | Dari detail laporan hilang aktif, penemu bisa membuka form temuan dengan nama, kategori, dan warna terisi sebagai acuan; lokasi penemuan, deskripsi, foto, serta pertanyaan verifikasi tetap diisi penemu. Pelapor dapat mencabut laporan `ACTIVE`/`MATCHED`; status `CANCELLED` menyimpannya di Firestore namun mengeluarkannya dari feed aktif dan matching berikutnya. |
 | Kamera &amp; pengunggahan foto | `PhotoPicker`: bottom sheet *Ambil foto* / *Pilih dari galeri*, izin runtime `CAMERA` (dengan fallback ke galeri jika ditolak), kompresi otomatis 1280 px + koreksi rotasi EXIF + JPEG 80%. Foto diunggah ke bucket publik Supabase; bila konfigurasi atau upload gagal, kegagalan tetap **non-fatal**, label ML Kit dihitung dari foto lokal, dan data laporan/barang tetap tersimpan di Firebase. |
 | Pencarian &amp; filter laporan | `ReportsFragment`: pencarian client-side real-time (debounce 300 ms, case-insensitive, multi-kata) pada nama, kategori, warna, deskripsi, dan lokasi, tergabung dengan filter *Semua / Hilang / Temuan*, tetap bertahan saat rotasi layar, dan menyembunyikan nav pill ketika keyboard aktif. |
 | AI Object Recognition &amp; Matching | Ekstraksi label objek on-device menggunakan ML Kit + warna dominan RGB, lalu dicocokkan terhadap hingga 20 laporan lawan jenis terbaru; skor `>= 0.55` otomatis membuat dokumen `matches` dan mengirim notifikasi ke kedua pihak. |
@@ -188,10 +189,11 @@ Seluruh dokumen rancangan, spesifikasi UI, mockup interaktif, dan berkas siap un
 1. **Register Akun A (Pemilik)** → masuk ke Beranda.
 2. Buka **Barang Saya** → daftarkan barang pribadi → aktifkan NFC → tap tag fisik atau tekan **Simulasikan tulis tag**.
 3. Kembali ke Beranda → **Lapor Hilang** → masukkan detail (mis. *Dompet kulit hitam*), ambil foto via kamera/galeri, pilih titik lokasi GPS → simpan.
-4. Logout → **Register Akun B (Penemu)** → **Lapor Temuan** dengan kategori/warna/deskripsi serupa, isi pertanyaan verifikasi (mis. *"Apa isi utama dompetnya?"*, jawaban *"KTP"*) → simpan.
+4. Logout → **Register Akun B (Penemu)** → buka laporan kehilangan Akun A → tekan **Saya menemukan barang ini**. Nama, kategori, dan warna terisi sebagai acuan; lengkapi deskripsi, foto, lokasi penemuan, dan pertanyaan verifikasi (mis. *"Apa isi utama dompetnya?"*, jawaban *"KTP"*) → simpan.
 5. **Akun A** menerima notifikasi kandidat match secara realtime → buka detail → tekan **Ini Barang Saya** → jawab pertanyaan verifikasi → konfirmasi **Fingerprint** → klaim berstatus `APPROVED`.
 6. **Akun B** membuka detail laporan temuannya → **Konfirmasi Serah Terima** → verifikasi **Fingerprint** → status laporan otomatis berubah menjadi `RETURNED`.
-7. Uji juga tombol **Scan** (tengah bottom nav) untuk memindai tag NFC (fisik maupun simulasi) pada barang yang sudah terdaftar.
+7. Untuk membatalkan laporan milik sendiri yang masih aktif/ada kandidat, buka detailnya lalu tekan **Cabut laporan** dan konfirmasi. Statusnya disimpan sebagai `CANCELLED` dan tidak lagi muncul di feed aktif.
+8. Uji juga tombol **Scan** (tengah bottom nav) untuk memindai tag NFC (fisik maupun simulasi) pada barang yang sudah terdaftar.
 
 ## Jalankan secara lokal
 
@@ -331,7 +333,7 @@ flowchart TB
 
 Verifikasi terbaru pada branch `main`:
 - **Build**: `:app:assembleDebug` **BUILD SUCCESSFUL** (Gradle 9.6.0, AGP 9.4.1, compileSdk 37, Java 11).
-- **Unit Test (13 kasus uji lulus)**:
+- **Unit Test (14 kasus uji lulus)**:
   - [ReportSearchFilterTest.java](app/src/test/java/com/refind/app/ui/report/ReportSearchFilterTest.java) (6 uji): query kosong/blank, sumber `null`, pencocokan case-insensitive nama &amp; deskripsi, pencocokan kategori/warna/lokasi, pencocokan multi-kata dengan spasi ekstra, serta normalisasi whitespace.
   - [SimilarityScorerTest.java](app/src/test/java/com/refind/app/ml/SimilarityScorerTest.java) (7 uji): skor tinggi &amp; chip alasan otomatis, barang tidak cocok di bawah threshold, skor tanpa foto lebih rendah dari skor dengan foto, simetri urutan argumen, alias warna Indonesia, format jarak meter/km, serta keamanan terhadap `null`.
 - **Uji Perangkat Fisik (PR #27)**: grid aksi cepat Dashboard pada lebar `360dp`, `412dp`, dan skala font `1.3×`, pengambilan foto kamera + fallback izin ditolak ke galeri, filter 5 laporan aktif terbaru (status `RETURNED` tersaring), serta pencarian laporan kombinasi filter *Hilang/Temuan*.
