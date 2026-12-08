@@ -46,6 +46,9 @@ public final class UiUtils {
         } else if (Report.STATUS_EXPIRED.equals(status)) {
             applyChip(view, R.string.status_expired, R.drawable.bg_chip_error,
                     R.color.status_error_text, R.drawable.ic_error);
+        } else if (Report.STATUS_CANCELLED.equals(status)) {
+            applyChip(view, R.string.status_cancelled, R.drawable.bg_chip_error,
+                    R.color.status_error_text, R.drawable.ic_close);
         } else {
             applyChip(view, R.string.status_active, R.drawable.bg_chip_active,
                     R.color.status_active_text, R.drawable.ic_clock);

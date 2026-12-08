@@ -107,6 +107,7 @@ public class ReportFormActivity extends AppCompatActivity {
         binding.groupVerification.setVisibility(isFound ? View.VISIBLE : View.GONE);
 
         setupCategoryChips();
+        applyIntentPrefill();
         prefillFromTargetLost();
         setupNfcQuestion();
         setupAddressField();
@@ -163,6 +164,29 @@ public class ReportFormActivity extends AppCompatActivity {
         }
     }
 
+    /** Prefills fields when launched from Scan NFC with a matched registered item. */
+    private void applyIntentPrefill() {
+        String itemName = getIntent().getStringExtra(Constants.EXTRA_PREFILL_ITEM_NAME);
+        if (itemName != null && !itemName.trim().isEmpty()) {
+            binding.etName.setText(itemName);
+        }
+        String color = getIntent().getStringExtra(Constants.EXTRA_PREFILL_COLOR);
+        if (color != null && !color.trim().isEmpty()) {
+            binding.etColor.setText(color);
+        }
+        String category = getIntent().getStringExtra(Constants.EXTRA_PREFILL_CATEGORY);
+        if (category != null) {
+            for (int i = 0; i < binding.chipGroupCategory.getChildCount(); i++) {
+                View child = binding.chipGroupCategory.getChildAt(i);
+                if (child instanceof Chip
+                        && category.trim().equalsIgnoreCase(((Chip) child).getText().toString().trim())) {
+                    binding.chipGroupCategory.check(child.getId());
+                    break;
+                }
+            }
+        }
+    }
+
     private void prefillFromTargetLost() {
         if (targetLostId == null || !Report.TYPE_FOUND.equals(type)) {
             targetLostId = null;
@@ -186,7 +210,7 @@ public class ReportFormActivity extends AppCompatActivity {
                 for (int i = 0; i < binding.chipGroupCategory.getChildCount(); i++) {
                     View child = binding.chipGroupCategory.getChildAt(i);
                     if (child instanceof Chip
-                            && lost.getCategory().equals(((Chip) child).getText().toString())) {
+                            && lost.getCategory().equalsIgnoreCase(((Chip) child).getText().toString().trim())) {
                         ((Chip) child).setChecked(true);
                         break;
                     }

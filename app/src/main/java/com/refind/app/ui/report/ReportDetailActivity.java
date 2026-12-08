@@ -108,6 +108,7 @@ public class ReportDetailActivity extends AppCompatActivity {
     private void render(Report report) {
         binding.tvName.setText(report.getItemName());
         UiUtils.applyReportBadge(binding.tvBadge, report.getType());
+        UiUtils.applyStatusChip(binding.tvStatus, report.getStatus());
         binding.tvMeta.setText(UiUtils.reportMeta(report));
         binding.tvDescription.setText(report.getDescription());
         if (report.getAddress() != null && !report.getAddress().trim().isEmpty()) {
@@ -169,13 +170,16 @@ public class ReportDetailActivity extends AppCompatActivity {
 
         boolean canHandover = mine && found && Report.STATUS_CLAIMED.equals(report.getStatus());
         binding.btnHandover.setVisibility(canHandover ? View.VISIBLE : View.GONE);
+        binding.layoutClaimActions.setVisibility(
+                canClaim || canReportFound || canHandover ? View.VISIBLE : View.GONE);
 
         binding.btnWithdraw.setVisibility(mine && open ? View.VISIBLE : View.GONE);
 
         int note = 0;
         if (!mine && !found && open && alreadyAnswered) {
             note = R.string.found_it_note;
-        } else if (Report.STATUS_CLOSED.equals(report.getStatus())) {
+        } else if (Report.STATUS_CLOSED.equals(report.getStatus())
+                || Report.STATUS_CANCELLED.equals(report.getStatus())) {
             note = R.string.report_closed_note;
         } else if (Report.STATUS_RETURNED.equals(report.getStatus())) {
             note = R.string.report_returned_note;
@@ -250,6 +254,18 @@ public class ReportDetailActivity extends AppCompatActivity {
     }
 
     private void ensureMatchListener(Report report) {
+        if (Report.STATUS_CLOSED.equals(report.getStatus())
+                || Report.STATUS_CANCELLED.equals(report.getStatus())) {
+            if (matchRegistration != null) {
+                matchRegistration.remove();
+                matchRegistration = null;
+            }
+            matchListenerType = null;
+            currentMatch = null;
+            counterpartReport = null;
+            loadedCounterpartId = null;
+            return;
+        }
         String type = report.getType();
         if (type == null || type.equals(matchListenerType)) {
             return;
@@ -318,6 +334,11 @@ public class ReportDetailActivity extends AppCompatActivity {
 
     private void renderMatchCard() {
         if (binding == null || currentReport == null) {
+            return;
+        }
+        if (Report.STATUS_CLOSED.equals(currentReport.getStatus())
+                || Report.STATUS_CANCELLED.equals(currentReport.getStatus())) {
+            binding.cardMatch.setVisibility(View.GONE);
             return;
         }
         boolean statusMatched = Report.STATUS_MATCHED.equals(currentReport.getStatus())

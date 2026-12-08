@@ -16,6 +16,11 @@ public final class Constants {
 
     public static final String EXTRA_REPORT_TYPE = "extra_report_type";
     public static final String EXTRA_REPORT_ID = "extra_report_id";
+    public static final String EXTRA_PREFILL_ITEM_NAME = "extra_prefill_item_name";
+    public static final String EXTRA_PREFILL_CATEGORY = "extra_prefill_category";
+    public static final String EXTRA_PREFILL_COLOR = "extra_prefill_color";
+    public static final String EXTRA_SOURCE_REPORT_NAME = "extra_source_report_name";
+    public static final String EXTRA_SOURCE_LOST_REPORT_ID = "extra_source_lost_report_id";
     public static final String EXTRA_MATCH_ID = "extra_match_id";
     /** Report that opened this detail screen, so "Buka" on it goes back instead of looping. */
     public static final String EXTRA_PARENT_REPORT_ID = "extra_parent_report_id";

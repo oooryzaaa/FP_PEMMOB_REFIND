@@ -15,6 +15,16 @@ service cloud.firestore {
       return !('verificationAnswer' in request.resource.data)
         || request.resource.data.verificationAnswer == null;
     }
+    function validSourceLostReport() {
+      return !('sourceLostReportId' in request.resource.data)
+        || request.resource.data.sourceLostReportId == null
+        || (request.resource.data.type == 'FOUND'
+          && request.resource.data.sourceLostReportId is string
+          && exists(/databases/$(database)/documents/reports/$(request.resource.data.sourceLostReportId))
+          && get(/databases/$(database)/documents/reports/$(request.resource.data.sourceLostReportId)).data.type == 'LOST'
+          && get(/databases/$(database)/documents/reports/$(request.resource.data.sourceLostReportId)).data.status in ['ACTIVE', 'MATCHED']
+          && get(/databases/$(database)/documents/reports/$(request.resource.data.sourceLostReportId)).data.reporterId != uid());
+    }
 
     match /users/{userId} {
       allow read: if signedIn();
@@ -36,11 +46,14 @@ service cloud.firestore {
         && request.resource.data.reporterId == uid()
         && request.resource.data.type in ['LOST', 'FOUND']
         && request.resource.data.status == 'ACTIVE'
+        && validSourceLostReport()
         && noAnswer();
       allow update: if signedIn() && noAnswer() && (
         (resource.data.reporterId == uid()
           && request.resource.data.reporterId == uid()
-          && request.resource.data.type == resource.data.type)
+          && request.resource.data.type == resource.data.type
+          && (!(request.resource.data.status in ['CANCELLED', 'CLOSED'])
+            || resource.data.status in ['ACTIVE', 'MATCHED']))
         || (changedOnly(['status'])
           && request.resource.data.status in ['MATCHED', 'CLAIMED', 'RETURNED'])
         // A cancelled candidate puts the other side's report back on the active list.
@@ -98,6 +111,8 @@ service cloud.firestore {
         && request.resource.data.status == 'PENDING'
         && request.resource.data.finderId ==
              get(/databases/$(database)/documents/reports/$(request.resource.data.reportId)).data.reporterId
+        && get(/databases/$(database)/documents/reports/$(request.resource.data.reportId)).data.type == 'FOUND'
+        && get(/databases/$(database)/documents/reports/$(request.resource.data.reportId)).data.status in ['ACTIVE', 'MATCHED']
         && request.resource.data.answer.trim().lower() ==
              get(/databases/$(database)/documents/reports/$(request.resource.data.reportId)/private/verification).data.answer.trim().lower();
       allow update: if signedIn() && (

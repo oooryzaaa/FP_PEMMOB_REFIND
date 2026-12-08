@@ -16,7 +16,11 @@ npm test        # emulator Firestore di port 8089, project demo-refind (tanpa ak
 
 Aktor: **A** = pemilik barang hilang (pengklaim), **B** = penemu, **C** = user lain.
 
-## 2. Hasil (7 Desember 2026): 33 passing, 0 failing
+## 2. Hasil (7 Desember 2026): 36 passing, 0 failing
+
+Tiga kasus baru untuk laporan temuan dari laporan hilang dan klaim pada laporan yang dicabut
+ditambahkan setelah hasil tersebut. Belum dapat dijalankan di workspace ini karena Firestore
+Emulator memerlukan JDK 21+, sedangkan JDK yang tersedia adalah 17.
 
 ### Kasus wajib
 

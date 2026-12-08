@@ -77,6 +77,7 @@
     <string name="status_returned">Returned</string>
     <string name="status_expired">Kedaluwarsa</string>
     <string name="status_failed">Gagal</string>
+    <string name="status_cancelled">Dicabut</string>
 
     <!-- Maps -->
     <string name="map_title">Peta temuan</string>
@@ -124,6 +125,12 @@
     <string name="answer">Jawaban rahasia</string>
     <string name="answer_hint">Contoh: Hitam</string>
     <string name="save_report">Kirim laporan</string>
+    <string name="report_found_from_lost">Saya menemukan barang ini</string>
+    <string name="report_found_from_lost_hint">Laporan temuan ini mengacu pada kehilangan “%1$s”. Lengkapi deskripsi, lokasi penemuan, dan pertanyaan verifikasi.</string>
+    <string name="withdraw_report_title">Cabut laporan ini?</string>
+    <string name="withdraw_report_message">Laporan tidak akan tampil sebagai laporan aktif atau dicocokkan lagi. Data tetap tersimpan di riwayat.</string>
+    <string name="withdraw_report_success">Laporan berhasil dicabut</string>
+    <string name="withdraw_report_failed">Laporan gagal dicabut. Coba lagi.</string>
     <string name="analyzing">Mencocokkan dengan laporan lain…</string>
     <string name="report_saved">Laporan tersimpan</string>
     <string name="report_saved_match">Laporan tersimpan · kandidat match ditemukan</string>
@@ -201,8 +208,15 @@
     <string name="simulate_scan">Simulasikan scan</string>
     <string name="nfc_not_supported">Perangkat ini tidak mendukung NFC</string>
     <string name="nfc_disabled">NFC belum aktif. Aktifkan di pengaturan.</string>
-    <string name="nfc_tag_found">Tag ditemukan</string>
+    <string name="nfc_open_settings">Aktifkan NFC</string>
+    <string name="nfc_tag_found">Barang terdaftar ditemukan</string>
+    <string name="nfc_tag_found_message">Nama: %1$s\nKategori: %2$s\nWarna: %3$s\nID Tag: %4$s\n\nLanjutkan buat laporan temuan agar pemilik langsung menerima notifikasi.</string>
+    <string name="nfc_create_found_report">Buat laporan temuan</string>
     <string name="nfc_tag_unknown">Tag belum terdaftar</string>
+    <string name="nfc_tag_unregistered">Tag %1$s terbaca, tapi belum terdaftar di ReFind (%2$d/3).</string>
+    <string name="nfc_fallback_prompt">Gagal terbaca 3 kali? Lanjutkan dengan laporan temuan.</string>
+    <string name="nfc_fallback_action">Lanjutkan dengan laporan temuan</string>
+    <string name="nfc_bound_uid">Tag NFC terhubung lewat ID kartu (%1$s)</string>
     <string name="nfc_simulate_hint">Masukkan ID tag untuk simulasi</string>
 
     <!-- Claim -->

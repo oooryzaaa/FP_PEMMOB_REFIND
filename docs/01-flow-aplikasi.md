@@ -47,6 +47,8 @@ flowchart LR
     NS --> RF
     PR --> OUT[Logout]
     OUT --> L
+    RD -->|Laporan hilang aktif| RF
+    RD -->|Laporan sendiri aktif / ada kandidat| WD[Cabut laporan]
 ```
 
 ## 3. Flow Utama
@@ -371,9 +373,9 @@ Catatan implementasi:
 | Profil | `ProfileFragment` | uid |
 | Barang saya | `ItemsActivity` | uid |
 | Form barang | `ItemFormActivity` | `itemId` (opsional) |
-| Form laporan | `ReportFormActivity` | `type` (LOST/FOUND), `nfcTagId`, `address` |
+| Form laporan | `ReportFormActivity` | `type` (LOST/FOUND), prefill + `sourceLostReportId` dari laporan hilang (opsional), `nfcTagId`, `address` |
 | Pilih lokasi | `LocationPickerActivity` | lat/lng awal |
-| Detail laporan | `ReportDetailActivity` | `reportId` (+ match score `%`, chip alasan, counterpart) |
+| Detail laporan | `ReportDetailActivity` | `reportId` (+ match score `%`, chip alasan, counterpart); laporan hilang aktif milik orang lain dapat dibalas lewat form temuan dengan prefill |
 | Scan NFC | `NfcScanActivity` | `EXTRA_NFC_SCAN_ONLY` (opsional, dari form temuan) |
 | Klaim & verifikasi | `ClaimActivity` | `reportId`, `matchId` |
 
@@ -385,6 +387,8 @@ stateDiagram-v2
     ACTIVE --> MATCHED : kandidat match ditemukan
     MATCHED --> CLAIMED : klaim disetujui
     CLAIMED --> RETURNED : fingerprint serah terima sukses
+    ACTIVE --> CANCELLED : pelapor mencabut laporan
+    MATCHED --> CANCELLED : pelapor mencabut laporan
     ACTIVE --> EXPIRED : 30 hari tanpa hasil
     MATCHED --> ACTIVE : semua kandidat ditolak
     RETURNED --> [*]
@@ -392,7 +396,7 @@ stateDiagram-v2
 
 | Entity | Status |
 |---|---|
-| Report | `ACTIVE`, `MATCHED`, `CLAIMED`, `RETURNED`, `EXPIRED` |
+| Report | `ACTIVE`, `MATCHED`, `CLAIMED`, `RETURNED`, `EXPIRED`, `CANCELLED` |
 | Match | `NEW`, `ACCEPTED`, `REJECTED` |
 | Claim | `PENDING`, `APPROVED`, `REJECTED`, `COMPLETED` |
 | Notification | — (punya flag `read`) |
