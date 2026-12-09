@@ -62,6 +62,7 @@ public class ItemFormActivity extends AppCompatActivity {
         binding.btnPhoto.setOnClickListener(v -> photoPicker.show());
         binding.ivPhoto.setOnClickListener(v -> photoPicker.show());
         binding.btnSave.setOnClickListener(v -> save());
+        binding.btnDelete.setOnClickListener(v -> confirmDelete());
 
         if (!NfcHelper.isSupported(this)) {
             binding.switchNfc.setEnabled(false);
@@ -69,6 +70,7 @@ public class ItemFormActivity extends AppCompatActivity {
 
         if (editItemId != null && !editItemId.isEmpty()) {
             binding.tvTitle.setText(R.string.edit_item);
+            binding.btnDelete.setVisibility(View.VISIBLE);
             repository.getItem(editItemId, new RepositoryCallback<Item>() {
                 @Override
                 public void onSuccess(Item data) {
@@ -124,6 +126,9 @@ public class ItemFormActivity extends AppCompatActivity {
         item.setCategory(category);
         item.setColor(textOf(binding.etColor));
         item.setDescription(textOf(binding.etDescription));
+        if (!binding.switchNfc.isChecked()) {
+            item.setNfcTagId(null);
+        }
         if (item.getCreatedAt() == 0) {
             item.setCreatedAt(System.currentTimeMillis());
         }
@@ -162,6 +167,42 @@ public class ItemFormActivity extends AppCompatActivity {
         } else {
             repository.createItem(item, selectedPhoto, callback);
         }
+    }
+
+    private void confirmDelete() {
+        if (editItemId == null || editItemId.isEmpty()) {
+            return;
+        }
+        String name = editingItem != null && editingItem.getName() != null
+                ? editingItem.getName()
+                : textOf(binding.etName);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_item_confirm_title)
+                .setMessage(getString(R.string.delete_item_confirm_message, name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.delete_item, (dialog, which) -> deleteItem())
+                .show();
+    }
+
+    private void deleteItem() {
+        binding.progress.setVisibility(View.VISIBLE);
+        binding.btnSave.setEnabled(false);
+        binding.btnDelete.setEnabled(false);
+        repository.deleteItem(editItemId, new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                Toast.makeText(ItemFormActivity.this, R.string.item_deleted, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onError(String message) {
+                binding.progress.setVisibility(View.GONE);
+                binding.btnSave.setEnabled(true);
+                binding.btnDelete.setEnabled(true);
+                Toast.makeText(ItemFormActivity.this, message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void promptNfcWrite(Item item) {

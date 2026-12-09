@@ -56,11 +56,22 @@
                 android:textColor="@color/primary" />
         </LinearLayout>
 
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_chevron"
+        <ImageButton
+            android:id="@+id/btnEdit"
+            style="@style/Widget.ReFind.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/edit_item"
+            android:src="@drawable/ic_edit"
             app:tint="@color/text_secondary" />
+
+        <ImageButton
+            android:id="@+id/btnDelete"
+            style="@style/Widget.ReFind.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/delete_item"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/status_error_text" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

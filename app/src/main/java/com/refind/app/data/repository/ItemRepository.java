@@ -143,4 +143,11 @@ public class ItemRepository {
                 .addOnSuccessListener(unused -> callback.onSuccess(null))
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
+
+    public void deleteItem(String itemId, RepositoryCallback<Void> callback) {
+        db.collection(Constants.COLLECTION_ITEMS).document(itemId)
+                .delete()
+                .addOnSuccessListener(unused -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
 }
