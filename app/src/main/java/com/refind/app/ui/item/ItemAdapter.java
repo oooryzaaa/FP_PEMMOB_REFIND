@@ -18,6 +18,8 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ViewHolder> {
 
     public interface Listener {
         void onItemClick(Item item);
+
+        void onDeleteClick(Item item);
     }
 
     private final List<Item> items = new ArrayList<>();
@@ -64,6 +66,8 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ViewHolder> {
         }
 
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+        holder.binding.btnEdit.setOnClickListener(v -> listener.onItemClick(item));
+        holder.binding.btnDelete.setOnClickListener(v -> listener.onDeleteClick(item));
     }
 
     @Override

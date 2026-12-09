@@ -246,6 +246,10 @@
     <string name="save_item">Simpan barang</string>
     <string name="nfc_written">Tag NFC berhasil ditulis</string>
     <string name="item_saved">Barang tersimpan</string>
+    <string name="delete_item">Hapus barang</string>
+    <string name="delete_item_confirm_title">Hapus barang terdaftar?</string>
+    <string name="delete_item_confirm_message">Barang \"%1$s\" akan dihapus dari daftar Barang Saya.</string>
+    <string name="item_deleted">Barang dihapus</string>
     <string name="empty_items">Belum ada barang terdaftar.</string>
     <string name="nfc_available">NFC tersedia</string>
     <string name="nfc_not_set">NFC: —</string>
